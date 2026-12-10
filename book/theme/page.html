@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="$language" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>$book_title</title>
+  <script>
+    try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark'; } catch {}
+  </script>
+  <style>
+$highlight_css
+$theme_css
+$book_css
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#documentation">$skip_label</a>
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <div class="header-context">
+          <p class="eyebrow">$context_label</p>
+          $header_link
+        </div>
+        <h1 id="pageTitle" tabindex="-1">$page_title</h1>
+        <p class="build-date">$build_label: <time id="buildDate" datetime="$built_at">$built_at</time></p>
+        <nav class="project-links" aria-label="$project_links_label">
+          <a href="https://github.com/O2eg/prompt-and-agent-engineering" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M5 3.5h6.5a1 1 0 0 1 1 1V13"/>
+              <path d="M4 2.5h6.5a1 1 0 0 1 1 1v9.5"/>
+              <path d="M4 2.5A1.5 1.5 0 0 0 2.5 4v8A1.5 1.5 0 0 1 4 10.5h8.5"/>
+            </svg>
+            <span>github.com/O2eg/prompt-and-agent-engineering</span>
+          </a>
+          <a href="https://o2eg.com/" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.5"/>
+              <path d="M2.5 8h11"/>
+              <path d="M8 2.5c1.7 1.5 2.6 3.3 2.6 5.5S9.7 12 8 13.5C6.3 12 5.4 10.2 5.4 8S6.3 4 8 2.5Z"/>
+            </svg>
+            <span>o2eg.com</span>
+          </a>
+          <a href="https://t.me/O2egg" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M14 2.5 2 7.4l4.3 1.5"/>
+              <path d="M14 2.5 9.5 13.5 6.3 8.9"/>
+              <path d="M6.3 8.9 10 5.8"/>
+            </svg>
+            <span>t.me/O2egg</span>
+          </a>
+        </nav>
+      </div>
+      <div class="header-controls">
+        <label class="theme-toggle">
+          <span>$dark_label</span>
+          <input id="themeToggle" type="checkbox" aria-label="$light_theme_label">
+          <span>$light_label</span>
+        </label>
+        <div class="edition-switch" role="group" aria-label="$language_label">$language_links</div>
+      </div>
+    </div>
+  </header>
+  <div class="page-layout">
+    <aside class="sidebar" aria-label="$contents_label">
+      <div class="sidebar-heading">
+        <strong>$contents_label</strong>
+        <div class="sidebar-actions">
+          <span id="navigationCount" class="count-badge">$chapter_count</span>
+          <button id="navigationToggle" class="navigation-toggle" type="button" aria-expanded="true"
+                  aria-controls="navigation" aria-label="$collapse_label" title="$collapse_label"
+                  data-collapse="$collapse_label" data-expand="$expand_label">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4 6 10l5 6M17 4l-5 6 5 6"/></svg>
+          </button>
+        </div>
+      </div>
+      <nav id="navigation" class="navigation" aria-label="$contents_label">$toc</nav>
+    </aside>
+    <main id="documentation" class="content" tabindex="-1">
+      <section class="search-panel" aria-label="$search_label">
+        <div class="search-row">
+          <span class="search-icon" aria-hidden="true"></span>
+          <input id="documentationSearch" type="search" autocomplete="off" spellcheck="false"
+                 placeholder="$search_placeholder" aria-label="$search_label">
+          <button id="backToTop" class="back-to-top" type="button">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4m-6 6 6-6 6 6"/></svg>
+            $top_label
+          </button>
+        </div>
+      </section>
+      <div id="emptyState" class="empty-state" role="status" hidden>
+        <strong>$empty_label</strong>
+        <p>$empty_hint</p>
+      </div>
+      <div id="app" class="projects" data-show-section="$show_section_label">
+$chapters
+      </div>
+    </main>
+  </div>
+  <footer class="footer">$offline_label</footer>
+  <script id="licenses" type="text/plain">
+$licenses
+  </script>
+  <script>
+$highlight_js
+  </script>
+  <script>
+$book_js
+  </script>
+</body>
+</html>

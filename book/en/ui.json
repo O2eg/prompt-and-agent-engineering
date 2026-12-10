@@ -1,0 +1,27 @@
+{
+  "language_name": "English",
+  "book_title": "Prompt Engineering and Agentic Software Development",
+  "contents_label": "Contents",
+  "dark_label": "Dark",
+  "light_label": "Light",
+  "light_theme_label": "Light theme",
+  "top_label": "Back to top",
+  "page_title": "Prompt Engineering and Agentic Software Development",
+  "context_label": "Large language models",
+  "header_shortcut": {
+    "id": "vi",
+    "label": "Concept map"
+  },
+  "skip_label": "Skip to the book",
+  "build_label": "Built",
+  "project_links_label": "Project links",
+  "collapse_label": "Collapse contents",
+  "expand_label": "Expand contents",
+  "search_label": "Search the book",
+  "search_placeholder": "Search the book (at least 3 characters)",
+  "empty_label": "No matches found",
+  "empty_hint": "Try a different query or clear the search.",
+  "show_section_label": "Show the entire section",
+  "offline_label": "All chapters, styles, and syntax highlighting are included in this file. You can read it offline.",
+  "language_label": "Book language"
+}
