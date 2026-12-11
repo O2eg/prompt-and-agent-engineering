@@ -1,6 +1,7 @@
 """Build a standalone HTML book for one language."""
 
 import argparse
+import base64
 import json
 import os
 import re
@@ -173,6 +174,7 @@ def build(language, output=None):
     page = template.substitute(
         quizzes=json.dumps(quizzes, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"),
         language=language, chapters=chapters, toc=md.toc, licenses=licenses, header_links=header_links,
+        favicon=base64.b64encode((THEME / "favicon.png").read_bytes()).decode("ascii"),
         leaderboards=leaderboards, leaderboards_label=escape(leaderboards_label),
         trends=trends, trends_label=escape(trends_label),
         language_links=edition_switch(edition, output),
