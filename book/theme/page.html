@@ -69,6 +69,12 @@ $book_css
           <span>$light_label</span>
         </label>
         <div class="edition-switch" role="group" aria-label="$language_label">$language_links</div>
+        <div class="header-resources">
+          <button type="button" class="resource-trigger" aria-haspopup="dialog"
+                  aria-controls="trendsDialog" hidden>$trends_label</button>
+          <button type="button" class="resource-trigger" id="openLeaderboards" aria-haspopup="dialog"
+                  aria-controls="leaderboardsDialog" hidden>$leaderboards_label</button>
+        </div>
       </div>
     </div>
   </header>
@@ -110,7 +116,25 @@ $chapters
     </main>
   </div>
   <footer class="footer">$offline_label</footer>
-  <dialog id="knowledgeDialog" class="knowledge-dialog" aria-labelledby="knowledgeTitle"
+  <dialog id="trendsDialog" class="book-dialog resource-dialog" aria-labelledby="trendsTitle">
+    <header class="dialog-header">
+      <h2 id="trendsTitle">$trends_label</h2>
+      <form method="dialog"><button class="dialog-close">$quiz_close</button></form>
+    </header>
+    <div class="resource-content trends-list">
+$trends
+    </div>
+  </dialog>
+  <dialog id="leaderboardsDialog" class="book-dialog resource-dialog" aria-labelledby="leaderboardsTitle">
+    <header class="dialog-header">
+      <h2 id="leaderboardsTitle">$leaderboards_label</h2>
+      <form method="dialog"><button class="dialog-close">$quiz_close</button></form>
+    </header>
+    <div class="resource-content leaderboards-list" tabindex="0">
+$leaderboards
+    </div>
+  </dialog>
+  <dialog id="knowledgeDialog" class="book-dialog knowledge-dialog" aria-labelledby="knowledgeTitle"
           data-start="$quiz_start" data-done="$quiz_done" data-single="$quiz_single"
           data-multiple="$quiz_multiple" data-correct="$quiz_correct" data-incorrect="$quiz_incorrect"
           data-incomplete="$quiz_incomplete" data-missing="$quiz_missing"
@@ -119,9 +143,9 @@ $chapters
           data-review="$quiz_review" data-solution="$quiz_solution" data-lesson="$quiz_lesson"
           data-countdown="$quiz_countdown" data-locked="$quiz_locked">
     <form id="knowledgeForm">
-      <header class="knowledge-header">
+      <header class="dialog-header knowledge-header">
         <h2 id="knowledgeTitle"></h2>
-        <button type="button" class="knowledge-close">$quiz_close</button>
+        <button type="button" class="dialog-close knowledge-close">$quiz_close</button>
       </header>
       <div class="knowledge-questions" role="group" aria-labelledby="knowledgeTitle" tabindex="0"></div>
       <div class="knowledge-footer">

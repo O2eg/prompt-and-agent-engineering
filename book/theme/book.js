@@ -6,6 +6,17 @@
   const input = document.getElementById('documentationSearch');
   const empty = document.getElementById('emptyState');
   const themeToggle = document.getElementById('themeToggle');
+  for (const trigger of document.querySelectorAll('.resource-trigger')) {
+    const dialog = document.getElementById(trigger.getAttribute('aria-controls'));
+    const links = dialog.querySelectorAll('a');
+    if (!links.length) continue;
+    for (const link of links) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    trigger.addEventListener('click', () => dialog.showModal());
+    trigger.hidden = false;
+  }
   const date = document.getElementById('buildDate');
   const locale = document.documentElement.lang;
   const editions = document.querySelectorAll('a.edition-link');

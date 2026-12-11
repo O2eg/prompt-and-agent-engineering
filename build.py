@@ -148,6 +148,19 @@ def build(language, output=None):
     licenses = (VENDOR / "highlight-11.11.1.LICENSE.txt").read_text(encoding="utf-8")
     template = Template((THEME / "page.html").read_text(encoding="utf-8"))
     labels = json.loads((edition / "ui.json").read_text(encoding="utf-8"))
+    leaderboards_label = labels.pop("leaderboards_label", "")
+    leaderboard_file = edition / "leaderboards.md"
+    leaderboards = ""
+    if leaderboards_label and leaderboard_file.is_file():
+        leaderboard_links = (BOOK / "leaderboard-links.md").read_text(encoding="utf-8")
+        leaderboards = markdown.markdown(
+            leaderboard_file.read_text(encoding="utf-8") + "\n" + leaderboard_links, extensions=["md_in_html"]
+        )
+    trends_label = labels.pop("trends_label", "")
+    trends = ""
+    if trends_label:
+        languages = (BOOK / "trending-languages.md").read_text(encoding="utf-8")
+        trends = markdown.markdown("\n\n".join((labels.pop("trends_intro"), languages, labels.pop("trends_note"))))
     previous_shortcut = labels.pop("header_shortcut", None)
     shortcuts = labels.pop("header_shortcuts", [previous_shortcut] if previous_shortcut else [])
     header_links = "\n".join(
@@ -160,6 +173,8 @@ def build(language, output=None):
     page = template.substitute(
         quizzes=json.dumps(quizzes, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"),
         language=language, chapters=chapters, toc=md.toc, licenses=licenses, header_links=header_links,
+        leaderboards=leaderboards, leaderboards_label=escape(leaderboards_label),
+        trends=trends, trends_label=escape(trends_label),
         language_links=edition_switch(edition, output),
         language_label=escape(labels.pop("language_label", "Language")),
         built_at=built_at.isoformat(timespec="seconds"), chapter_count=len(files),

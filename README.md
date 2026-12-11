@@ -53,6 +53,8 @@ The [publication workflow](.github/workflows/pages.yml) deploys the contents of 
 | [Section quizzes](book/quiz-sections.json) | Maps each heading ID to the questions on its knowledge check |
 | [Russian questions](book/ru/quizzes/) · [English questions](book/en/quizzes/) | Translated questions and answer options, grouped by topic |
 | [Russian interface](book/ru/ui.json) · [English interface](book/en/ui.json) | Edition title, language name, and interface labels |
+| [Leaderboard links](book/leaderboard-links.md) · [Russian descriptions](book/ru/leaderboards.md) · [English descriptions](book/en/leaderboards.md) | Shared destinations and translated groups in the header’s Leaderboards dialog |
+| [Trending languages](book/trending-languages.md) | Monthly GitHub Trending links and the source for the language selection, shared by both editions |
 | [book/theme/page.html](book/theme/page.html) | Shared HTML page template |
 | [book/theme/reference.css](book/theme/reference.css) | Shared styles from the reference document, `inventerra-documentation.html` |
 | [book/theme/](book/theme/) | Concept map styling, search, navigation, and a bundled copy of Highlight.js |
@@ -77,5 +79,7 @@ Keep the question references, option order and answer indices aligned across tra
 ## Add a language
 
 Create a `book/<language>/` directory with the translated chapters, question banks in `quizzes/`, an `order.txt` file, and a translated `ui.json`. Set `language_name` to the language’s name in that language. Keep section IDs such as `{#agent-loop}` consistent so links reach the corresponding section in each edition.
+
+For the Leaderboards dialog, translate `leaderboards.md` and its `leaderboards_label` in `ui.json`. For Trends, translate `trends_label`, `trends_intro`, and `trends_note` in the same JSON file. Keep the `[octoverse]` link reference in the note.
 
 The build discovers editions by their `order.txt` files. After adding a language, rebuild every edition so each HTML file links to the new translation. For a regional variant, use a directory such as `book/pt-BR/` and build it with `--language pt-BR`.

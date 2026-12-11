@@ -654,7 +654,7 @@ html[data-theme="light"] {
     }
   }
 }
-html:has(.knowledge-dialog[open]) {
+html:has(.book-dialog[open]) {
   overflow: hidden;
   overscroll-behavior: none;
 }
@@ -687,7 +687,7 @@ html:has(.knowledge-dialog[open]) {
   font-variant-numeric: tabular-nums;
   cursor: default;
 }
-.knowledge-action, .knowledge-close {
+.knowledge-action, .dialog-close, .resource-trigger {
   padding: .5rem .85rem;
   border: 1px solid var(--line-strong);
   border-radius: 5px;
@@ -696,7 +696,7 @@ html:has(.knowledge-dialog[open]) {
   font: inherit;
   cursor: pointer;
 }
-.knowledge-dialog {
+.book-dialog {
   box-sizing: border-box;
   width: min(48rem, calc(100% - 1.5rem));
   padding: 0;
@@ -727,14 +727,14 @@ html:has(.knowledge-dialog[open]) {
   .knowledge-dialog .knowledge-feedback { margin-block: .25rem; }
   .knowledge-footer { padding-top: .25rem; }
 }
-.knowledge-dialog::backdrop {
+.book-dialog::backdrop {
   background: rgb(0 0 0 / .48);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
 }
 .knowledge-dialog button[type="submit"] { display: block; margin-inline: auto; }
-.knowledge-header { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; padding-bottom: .5rem; }
-.knowledge-header h2 { font-size: 1.2rem; margin: .2rem 0; overflow-wrap: anywhere; }
+.dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; padding-bottom: .5rem; }
+.dialog-header h2 { font-size: 1.2rem; margin: .2rem 0; overflow-wrap: anywhere; }
 .knowledge-dialog fieldset { margin: 1rem 0; padding: .65rem .85rem; min-width: 0; border: 1px solid var(--line); }
 .knowledge-dialog legend { padding: 0 .25rem; color: var(--accent-fg); font-weight: 650; max-width: 100%; }
 .knowledge-dialog label { display: flex; align-items: baseline; gap: .6rem; padding: .35rem 0; cursor: pointer; }
@@ -754,7 +754,6 @@ html:has(.knowledge-dialog[open]) {
   font-weight: 600;
 }
 .knowledge-result:empty, .knowledge-feedback:empty { display: none; }
-@media print { .knowledge-panel, .knowledge-dialog { display: none; } }
 .project-links {
   display: flex;
   flex-wrap: wrap;
@@ -782,13 +781,44 @@ html:has(.knowledge-dialog[open]) {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.header-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; margin-inline-start: auto; }
+.header-controls { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: end; gap: 8px 12px; margin-inline-start: auto; }
+.header-resources { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.resource-trigger { padding: 5px 10px; font-size: 13px; font-weight: 700; }
+.resource-trigger:is(:hover, :focus-visible) { color: var(--accent-contrast); background: var(--accent); }
+.resource-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-height: 85vh;
+  max-height: 85dvh;
+  padding: clamp(.75rem, 3vw, 1.25rem);
+}
+.resource-content {
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--line);
+}
+.leaderboards-list details { border-bottom: 1px solid var(--line); }
+.leaderboards-list summary { padding: .8rem .35rem; cursor: pointer; font-weight: 650; }
+.leaderboards-list summary::marker { color: var(--accent-fg); }
+.leaderboards-list details[open] summary { color: var(--accent-fg); }
+.leaderboards-list ul { list-style: none; margin: 0 0 .75rem; padding: .15rem .85rem; background: var(--panel-soft); border-radius: 6px; }
+.leaderboards-list li { padding: .55rem 0; }
+.leaderboards-list li + li { border-top: 1px solid var(--line); }
+.leaderboards-list a { color: var(--accent-fg); font-weight: 600; }
+#trendsDialog { width: min(33rem, calc(100% - 1.5rem)); }
+.trends-list ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .5rem; padding: 0; list-style: none; }
+.trends-list a { color: var(--accent-fg); }
+.trends-list li a { display: block; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 5px; background: var(--panel-soft); font-weight: 600; }
+.trends-list li a:is(:hover, :focus-visible) { border-color: var(--accent-fg); }
+.trends-list p:last-child { color: var(--muted); font-size: .85rem; margin-bottom: 0; }
 .edition-switch { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; }
 .edition-switch :is(a, button) { display: grid; place-items: center; min-width: 36px; min-height: 28px; padding-inline: 5px; border: 0; border-radius: 5px; font: 700 12px/1 system-ui, sans-serif; }
 .edition-switch a { background: var(--accent); color: var(--accent-contrast); text-decoration: none; }
 .edition-switch a:hover { text-decoration: underline; }
 .edition-switch button:disabled { background: transparent; color: var(--header-muted); opacity: .7; }
-@media print { .header-controls { display: none; } }
+@media print { .header-controls, .knowledge-panel, .book-dialog[open] { display: none; } }
 .navigation ul { list-style: none; margin: 0; padding: 0; }
 .navigation a { display: block; text-decoration: none; }
 .navigation ul ul ul { padding-inline-start: 10px; }
@@ -897,7 +927,7 @@ html[data-theme="light"] .markdown-body tr td.rel-cell-synergy { color: #166534;
         </div>
         <h1 id="pageTitle" tabindex="-1">Промпт-инженерия и агентная разработка</h1>
         <div class="header-metadata">
-          <p class="build-date">Дата сборки: <time id="buildDate" datetime="2026-12-11T15:30:08+00:00">2026-12-11T15:30:08+00:00</time></p>
+          <p class="build-date">Дата сборки: <time id="buildDate" datetime="2026-12-11T16:14:56+00:00">2026-12-11T16:14:56+00:00</time></p>
           <div class="learning-progress" id="learningProgress" role="group" tabindex="0"
                aria-labelledby="progressLabel" aria-describedby="progressHint" data-summary="Тем изучено: {completed} из {total}" hidden>
             <strong id="progressLabel">Прогресс изучения</strong>
@@ -941,6 +971,12 @@ html[data-theme="light"] .markdown-body tr td.rel-cell-synergy { color: #166534;
           <span>Светлая</span>
         </label>
         <div class="edition-switch" role="group" aria-label="Язык учебника"><button type="button" lang="ru" aria-current="true" aria-label="Русский" title="Русский" disabled>RU</button> <a class="edition-link" href="../en/book.html" rel="alternate" hreflang="en" lang="en" aria-label="English" title="English">EN</a></div>
+        <div class="header-resources">
+          <button type="button" class="resource-trigger" aria-haspopup="dialog"
+                  aria-controls="trendsDialog" hidden>Тренды</button>
+          <button type="button" class="resource-trigger" id="openLeaderboards" aria-haspopup="dialog"
+                  aria-controls="leaderboardsDialog" hidden>Лидерборды</button>
+        </div>
       </div>
     </div>
   </header>
@@ -6853,7 +6889,107 @@ print(&quot;Сервис подтвердил обращение&quot;, receipt[
     </main>
   </div>
   <footer class="footer">Все главы, стили и подсветка кода встроены в этот файл. Учебник можно читать без сети.</footer>
-  <dialog id="knowledgeDialog" class="knowledge-dialog" aria-labelledby="knowledgeTitle"
+  <dialog id="trendsDialog" class="book-dialog resource-dialog" aria-labelledby="trendsTitle">
+    <header class="dialog-header">
+      <h2 id="trendsTitle">Тренды</h2>
+      <form method="dialog"><button class="dialog-close">Закрыть</button></form>
+    </header>
+    <div class="resource-content trends-list">
+<p>Выберите язык, чтобы посмотреть, какие репозитории набирают популярность в GitHub Trending за месяц.</p>
+<ul>
+<li><a href="https://github.com/trending/typescript?since=monthly">TypeScript</a></li>
+<li><a href="https://github.com/trending/python?since=monthly">Python</a></li>
+<li><a href="https://github.com/trending/javascript?since=monthly">JavaScript</a></li>
+<li><a href="https://github.com/trending/java?since=monthly">Java</a></li>
+<li><a href="https://github.com/trending/c%23?since=monthly">C#</a></li>
+<li><a href="https://github.com/trending/shell?since=monthly">Shell</a></li>
+<li><a href="https://github.com/trending/php?since=monthly">PHP</a></li>
+</ul>
+<p>Эти семь языков лидировали по числу участников на GitHub в сентябре 2026 года. <a href="https://github.blog/news-insights/octoverse/octoverse-commits-pushes-reach-new-highs-in-2026-as-developers-build-with-agents/#language-choice-has-new-influence">GitHub Octoverse 2026</a></p>
+    </div>
+  </dialog>
+  <dialog id="leaderboardsDialog" class="book-dialog resource-dialog" aria-labelledby="leaderboardsTitle">
+    <header class="dialog-header">
+      <h2 id="leaderboardsTitle">Лидерборды</h2>
+      <form method="dialog"><button class="dialog-close">Закрыть</button></form>
+    </header>
+    <div class="resource-content leaderboards-list" tabindex="0">
+<details open="open">
+<summary>Выбор модели</summary>
+<ul>
+<li><a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis · Models</a> — Сопоставьте качество, цену и скорость моделей, прежде чем выбрать несколько для своих тестов.</li>
+<li><a href="https://arena.ai/leaderboard/chat/text">Text Arena</a> — Какие ответы люди предпочитают при слепом сравнении двух моделей? Посмотрите число голосов и интервалы оценок.</li>
+<li><a href="https://crfm.stanford.edu/helm/capabilities/latest/">Stanford HELM Capabilities</a> — Сравните результаты по сценариям и откройте отдельные промпты, чтобы увидеть, за что модель получила свой балл.</li>
+<li><a href="https://livebench.ai/">LiveBench</a> — Сравните модели по результатам практических заданий, например по исправленному коду или подготовленному отчёту. Сверяйте версию набора.</li>
+<li><a href="https://epoch.ai/eci">Epoch Capabilities Index</a> — Посмотрите, как меняется общий уровень моделей по нескольким тестам и насколько уверенно можно различить соседние результаты.</li>
+<li><a href="https://www.vals.ai/benchmarks/vals_index">Vals Index</a> — Сравните точность, стоимость и время выполнения профессиональных задач. Можно посмотреть результаты отдельно по направлениям.</li>
+</ul>
+</details>
+<details>
+<summary>Код и работа с репозиторием</summary>
+<ul>
+<li><a href="https://artificialanalysis.ai/agents/coding-agents">Artificial Analysis · Coding Agents</a> — Посмотрите, как одна модель справляется с задачами в разных агентных клиентах. В таблице отдельно показана стоимость задачи.</li>
+<li><a href="https://www.swebench.com/">SWE-bench</a> — Какая доля задач из реальных репозиториев решена? Для сравнения моделей в одинаковых условиях откройте Bash Only.</li>
+<li><a href="https://labs.scale.com/leaderboard/swe_bench_pro_public_v2">SWE-Bench Pro</a> — Проверьте результаты на обновлённом публичном наборе задач из репозиториев с единым протоколом оценки.</li>
+<li><a href="https://swe-bench-live.github.io/">SWE-bench-Live</a> — Оцените исправления на задачах, собранных из GitHub. При сравнении проверьте, на какой выборке запускали агента.</li>
+<li><a href="https://www.tbench.ai/">Terminal-Bench</a> — Какая связка модели и агента доводит задачу в терминале до проверяемого результата и сколько это стоит?</li>
+<li><a href="https://livecodebench.github.io/leaderboard.html">LiveCodeBench</a> — Сравните решение задач программирования с первой попытки, отдельно по уровню сложности.</li>
+<li><a href="https://aider.chat/docs/leaderboards/">Aider Polyglot</a> — Проверьте, как модели редактируют код через Aider на упражнениях по шести языкам, включая Python, Go и Rust.</li>
+<li><a href="https://arena.ai/leaderboard/code/webdev">WebDev Arena</a> — Посмотрите, какой из двух сгенерированных веб-интерфейсов предпочитают пользователи.</li>
+</ul>
+</details>
+<details>
+<summary>Агенты и инструменты</summary>
+<ul>
+<li><a href="https://gorilla.cs.berkeley.edu/leaderboard.html">Berkeley Function Calling Leaderboard</a> — Вызывает ли модель подходящую функцию с нужными аргументами? Есть отдельные оценки для одиночных вызовов и диалогов в несколько ходов.</li>
+<li><a href="https://labs.scale.com/leaderboard/mcp_atlas">MCP Atlas</a> — Проверьте, как модель выбирает и связывает несколько инструментов, доступных через MCP-серверы.</li>
+<li><a href="https://taubench.com/">τ-bench</a> — Может ли агент поддержки уточнить запрос клиента, вызвать нужный API и соблюсти правила обслуживания?</li>
+<li><a href="https://os-world.github.io/">OSWorld</a> — Сравните агентов, которые выполняют задачи через интерфейс рабочего стола и приложений.</li>
+<li><a href="https://webarena.dev/og/">WebArena</a> — Сравните действия агентов в браузере на воспроизводимых задачах, например в интернет-магазине.</li>
+<li><a href="https://metr.org/time-horizons/">METR · Time Horizons</a> — Какой длительности задачи агент решает с вероятностью 50% или 80%? Длительность измеряют по времени, которое такая задача занимает у человека.</li>
+</ul>
+</details>
+<details>
+<summary>Инструкции, контекст и поиск по документам</summary>
+<ul>
+<li><a href="https://labs.scale.com/leaderboard/multichallenge">MultiChallenge</a> — Сохраняет ли модель инструкцию из начала диалога, когда пользователь добавляет новые детали в следующих сообщениях?</li>
+<li><a href="https://docs.google.com/spreadsheets/d/1gloUwsKiiOgrBmxbNluh-2_-vV_6RgaPji6KAD52pv0/edit">JSONSchemaBench</a> — Сравните, как модели сами формируют ответы по JSON Schema без принудительного ограничения генерации.</li>
+<li><a href="https://longbench2.github.io/">LongBench v2</a> — Какие модели извлекают ответ из длинного документа или связывают сведения из нескольких источников?</li>
+<li><a href="https://huggingface.co/spaces/mteb/leaderboard">MTEB · Embedding Leaderboard</a> — Подберите модель эмбеддингов для поиска по базе знаний. Начните со своего языка и задач Retrieval.</li>
+<li><a href="https://www.kaggle.com/facts-leaderboard">FACTS Grounding</a> — Проверьте, насколько утверждения в развёрнутом ответе модели подтверждаются предоставленным документом.</li>
+<li><a href="https://artificialanalysis.ai/evaluations/omniscience">AA-Omniscience</a> — Сравните, когда модель даёт верный ответ, признаёт пробел в знаниях или уверенно ошибается.</li>
+<li><a href="https://huggingface.co/spaces/muset-ai/DeepResearch-Bench-Leaderboard">DeepResearch Bench</a> — Сопоставьте качество исследовательских отчётов и точность ссылок, которыми агент подкрепляет выводы.</li>
+</ul>
+</details>
+<details>
+<summary>Модели для русского языка</summary>
+<ul>
+<li><a href="https://mera.a-ai.ru/ru/text/leaderboard">MERA Text</a> — Сравните модели на русскоязычных заданиях и разберите результаты по навыкам, включая рассуждение и знание культурного контекста.</li>
+<li><a href="https://llmarena.ru/leaderboard">LLM Arena RU</a> — Посмотрите, какие ответы на русском предпочитают участники слепого голосования и сколько голосов получила каждая модель.</li>
+<li><a href="https://mera.a-ai.ru/ru/code/leaderboard">MERA Code</a> — Сравните генерацию кода, тестов и русскоязычных комментариев к изменениям в коде.</li>
+</ul>
+</details>
+<details>
+<summary>Цена, скорость и популярность</summary>
+<ul>
+<li><a href="https://artificialanalysis.ai/leaderboards/providers">Artificial Analysis · API Providers</a> — Одну модель могут обслуживать разные провайдеры. Сравните их цены и задержку до начала ответа.</li>
+<li><a href="https://mlcommons.org/benchmarks/inference-datacenter/">MLPerf Inference · Datacenter</a> — Как быстро серверная конфигурация обслуживает заданную нагрузку? Сверяйте модель и сценарий измерения.</li>
+<li><a href="https://openrouter.ai/rankings">OpenRouter Rankings</a> — Оцените популярность моделей по числу обработанных токенов в OpenRouter. Этот показатель отражает использование сервиса.</li>
+</ul>
+</details>
+<details>
+<summary>SQL, изображения и другие задачи</summary>
+<ul>
+<li><a href="https://bird-bench.github.io/">BIRD · Text-to-SQL</a> — Сравните решения, переводящие запрос на обычном языке в SQL. Основная метрика проверяет результат выполнения запроса.</li>
+<li><a href="https://spider2-sql.github.io/">Spider 2.0</a> — Посмотрите, как агенты справляются с аналитическими задачами, где приходится разбираться в большой схеме и учитывать диалект SQL.</li>
+<li><a href="https://arena.ai/leaderboard/chat/vision">Vision Arena</a> — Сравните пользовательские оценки ответов моделей на вопросы по изображениям.</li>
+<li><a href="https://arcprize.org/leaderboard">ARC Prize</a> — Оцените, как система находит закономерности и осваивает новые задачи. Выберите конкретную версию ARC-AGI для сравнения.</li>
+<li><a href="https://huggingface.co/spaces/OpenEvals/find-a-leaderboard">Hugging Face · Find a Leaderboard</a> — Найдите специализированный рейтинг по языку, коду, зрению или аудио в каталоге сообщества Hugging Face.</li>
+</ul>
+</details>
+    </div>
+  </dialog>
+  <dialog id="knowledgeDialog" class="book-dialog knowledge-dialog" aria-labelledby="knowledgeTitle"
           data-start="Подтвердить знания" data-done="Изучено" data-single="Выберите один ответ."
           data-multiple="Выберите все верные ответы." data-correct="Верно" data-incorrect="Неверно"
           data-incomplete="Вы отметили только часть верных вариантов." data-missing="Выберите ответ на этот вопрос."
@@ -6862,9 +6998,9 @@ print(&quot;Сервис подтвердил обращение&quot;, receipt[
           data-review="Разобрать ответы" data-solution="Верные варианты отмечены галочкой." data-lesson="Перечитать раздел"
           data-countdown="Повторить через {time}" data-locked="Три неверных ответа. Перечитайте раздел перед новой попыткой.">
     <form id="knowledgeForm">
-      <header class="knowledge-header">
+      <header class="dialog-header knowledge-header">
         <h2 id="knowledgeTitle"></h2>
-        <button type="button" class="knowledge-close">Закрыть</button>
+        <button type="button" class="dialog-close knowledge-close">Закрыть</button>
       </header>
       <div class="knowledge-questions" role="group" aria-labelledby="knowledgeTitle" tabindex="0"></div>
       <div class="knowledge-footer">
@@ -8590,6 +8726,17 @@ function initKnowledgeChecks(scopes) {
   const input = document.getElementById('documentationSearch');
   const empty = document.getElementById('emptyState');
   const themeToggle = document.getElementById('themeToggle');
+  for (const trigger of document.querySelectorAll('.resource-trigger')) {
+    const dialog = document.getElementById(trigger.getAttribute('aria-controls'));
+    const links = dialog.querySelectorAll('a');
+    if (!links.length) continue;
+    for (const link of links) {
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    trigger.addEventListener('click', () => dialog.showModal());
+    trigger.hidden = false;
+  }
   const date = document.getElementById('buildDate');
   const locale = document.documentElement.lang;
   const editions = document.querySelectorAll('a.edition-link');

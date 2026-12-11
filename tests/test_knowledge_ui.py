@@ -51,6 +51,68 @@ class KnowledgeChecks(unittest.TestCase):
         self.assertEqual(self.page.locator("html").get_attribute("lang"), "ru")
         self.assertTrue(self.page.locator("#agent-practice-checklist").is_visible())
 
+    def test_leaderboards_dialog_in_both_editions(self):
+        page = self.page
+        expected_urls = [line.split("]: ", 1)[1] for line in
+                         (DIST.parent / "book" / "leaderboard-links.md").read_text().splitlines()]
+        for lang, width, label in (("ru", 360, "Лидерборды"), ("en", 1366, "Leaderboards")):
+            with self.subTest(lang=lang):
+                page.set_viewport_size({"width": width, "height": 700})
+                page.goto((DIST / lang / "book.html").as_uri())
+                page.locator("#themeToggle").set_checked(lang == "en")
+                button = page.get_by_role("button", name=label, exact=True)
+                switch = page.locator(".edition-switch").bounding_box()
+                box = button.bounding_box()
+                self.assertGreaterEqual(box["y"], switch["y"] + switch["height"])
+                self.assertAlmostEqual(box["x"] + box["width"], switch["x"] + switch["width"], delta=1)
+                button.focus()
+                page.keyboard.press("Enter")
+                dialog = page.get_by_role("dialog", name=label)
+                expect(dialog).to_be_visible()
+                self.assertTrue(dialog.evaluate("el => el.matches(':modal')"))
+                self.assertEqual(page.evaluate("getComputedStyle(document.documentElement).overflowY"), "hidden")
+                topics = dialog.locator("details")
+                self.assertTrue(topics.first.get_attribute("open") is not None)
+                topics.nth(1).locator("summary").click()
+                expect(topics.nth(1).get_by_text("Artificial Analysis · Coding Agents", exact=True)).to_be_visible()
+                urls = dialog.locator("a").evaluate_all("links => links.map(a => a.href)")
+                self.assertCountEqual(urls, expected_urls)
+                self.assertEqual(dialog.locator('a[target="_blank"][rel~="noopener"]').count(), len(urls))
+                listing = dialog.locator(".leaderboards-list")
+                self.assertTrue(listing.evaluate("el => el.scrollWidth <= el.clientWidth && el.scrollHeight > el.clientHeight"))
+                listing.evaluate("el => el.scrollTop = el.scrollHeight")
+                expect(dialog.locator(".dialog-close")).to_be_in_viewport()
+                page.keyboard.press("Escape")
+                expect(dialog).to_be_hidden()
+                expect(button).to_be_focused()
+                button.click()
+                dialog.locator(".dialog-close").click()
+                expect(dialog).to_be_hidden()
+
+    def test_trends_opens_monthly_language_links_in_both_editions(self):
+        languages = ["TypeScript", "Python", "JavaScript", "Java", "C#", "Shell", "PHP"]
+        for lang, label, width in (("ru", "Тренды", 320), ("en", "Trends", 1280)):
+            with self.subTest(lang=lang):
+                page = self.page
+                page.set_viewport_size({"width": width, "height": 640})
+                page.goto((DIST / lang / "book.html").as_uri())
+                button = page.get_by_role("button", name=label, exact=True)
+                button.click()
+                dialog = page.get_by_role("dialog", name=label, exact=True)
+                self.assertTrue(dialog.evaluate("el => el.matches(':modal')"))
+                expect(page.locator("#leaderboardsDialog")).to_be_hidden()
+                links = dialog.get_by_role("list").get_by_role("link")
+                self.assertEqual(links.all_text_contents(), languages)
+                for link, language in zip(links.all(), languages, strict=True):
+                    slug = "c%23" if language == "C#" else language.lower()
+                    expect(link).to_have_attribute("href", f"https://github.com/trending/{slug}?since=monthly")
+                    expect(link).to_have_attribute("target", "_blank")
+                expect(dialog.get_by_role("link", name="GitHub Octoverse 2026")).to_be_visible()
+                self.assertTrue(dialog.evaluate("el => el.scrollWidth <= el.clientWidth"))
+                page.keyboard.press("Escape")
+                expect(dialog).to_be_hidden()
+                expect(button).to_be_focused()
+
     def test_build_date_above_progress_and_localized_storage_hint(self):
         page = self.page
         for language, width, phrase in (("ru", 360, "в этом браузере"), ("en", 1280, "in this browser")):
