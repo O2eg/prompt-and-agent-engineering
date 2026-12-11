@@ -29,7 +29,7 @@ A tokenizer might split the Russian word “непредсказуемость�
 A **tokenizer** converts text into a sequence of token IDs. Several models can share a tokenizer. Changing the vocabulary or the splitting rules can produce a different sequence for exactly the same text.
 
 !!! analogy "Everyday analogy"
-    People accustomed to different languages, such as Japanese and Russian, may break the same sounds into different units. Tokenizers likewise follow their own rules for dividing text.
+    Two print shops set the word “unhappy” using stamps. One has stamps for “un” and “happy”. The other has “unh” and “appy”. The printed word is identical, but the lists of stamps differ. A tokenizer likewise uses its own vocabulary and rules. A boundary can fall even inside a familiar word part.
 
 **In practice.** Count with the tokenizer of the model you plan to use. The same prompt can take different numbers of tokens in GPT-4 and Llama, and can fit in one model’s context window while exceeding the other’s.
 
@@ -124,7 +124,7 @@ These optimizations address different costs of processing long sequences.
 - **PagedAttention** stores the KV cache in blocks allocated as a sequence grows. This reduces wasted memory when serving requests of different lengths and allows shared blocks to be reused. [Kwon et al., PagedAttention](https://arxiv.org/abs/2309.06180)
 
 !!! analogy "Everyday analogy"
-    A cook can make fewer trips to the pantry by bringing ingredients to the counter and working in batches. That is the idea behind FlashAttention. PagedAttention is closer to a stockroom manager assigning shelves as an order grows and reusing freed shelves instead of reserving an entire rack for every order.
+    A cook brings enough ingredients for several portions from the pantry and prepares them in batches. FlashAttention similarly works in blocks to reduce data transfers. For PagedAttention, picture a stockroom that assigns identical bins as an order grows. Its last bin may be only partly full. Once the order ships, other orders can use its bins.
 
 **In practice.** The model and runtime settings determine the supported length. To measure a benefit, record memory use, time to first token, and throughput at the request lengths and concurrency you expect.
 
@@ -137,17 +137,18 @@ The **context window** is the maximum sequence length, measured in tokens, avail
 !!! analogy "Everyday analogy"
     Your desk has room for only so many documents. Once it is full, making room for a new one means moving something off the desk. The size of the desk corresponds to the context window.
 
-These are the published window sizes for specific releases, as checked on December 10, 2026. Some of these models have since been retired from their public APIs.
+These examples come from Ollama’s library sorted by popularity. Each listed tag was updated between November 11 and December 11, 2026. The window sizes use the figures published for those tags. [Ollama library](https://ollama.com/library?sort=popular)
 
-| Model release | Advertised context window (tokens) |
+| Ollama model tag | Advertised context window (tokens) |
 | --- | --- |
-| GPT-4 Turbo | 128 000 |
-| Meta Llama 3 8B | 8K |
-| Llama 3.1 8B Instruct | 128K |
-| Llama 4 Scout | 10M |
-| Llama 4 Maverick | 1M |
+| [`qwen3.8:27b-dflash2-nvfp4`](https://ollama.com/library/qwen3.8/tags) | 256K |
+| [`qwen4:35b-a3b`](https://ollama.com/library/qwen4/tags) | 1M |
+| [`inkling-2-mini:26b-a5b`](https://ollama.com/library/inkling-2-mini/tags) | 1M |
+| [`medgemma2:e4b`](https://ollama.com/library/medgemma2/tags) | 128K |
+| [`medgemma2:26b`](https://ollama.com/library/medgemma2/tags) | 256K |
+| [`molmo3:4b`](https://ollama.com/library/molmo3/tags) | 16K |
 
-Window sizes can differ even within one model family. For local inference, server configuration and available memory also limit the usable length. [GPT-4 Turbo model card](https://developers.openai.com/api/docs/models/gpt-4-turbo), [Llama 3](https://huggingface.co/meta-llama/Meta-Llama-3-8B), [Llama 3.1](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct), [Scout and Maverick comparison](https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct)
+One MedGemma 2 variant has twice the context window of the other. When running locally, also check how many tokens Ollama allocated on your machine. Load the model and run `ollama ps`. The `CONTEXT` column shows the window for that run. For example, if it reads 32,768, a 40,000-token request already exceeds the window even if the model card lists 256K. [How Ollama allocates context](https://docs.ollama.com/context-length)
 
 **What happens when the input is too long?** The interface decides. For example, in the OpenAI Responses API, `truncation=disabled` returns a 400 error for oversized input. With `auto`, the service can drop earlier conversation items. Count the input including the template and leave room for the answer. [The truncation parameter](https://developers.openai.com/api/reference/python/resources/responses/methods/create)
 
@@ -158,7 +159,7 @@ Window sizes can differ even within one model family. For local inference, serve
 Perplexity measures how surprising a text is to a model. Lower perplexity means the model assigned higher probabilities to the tokens that actually occurred. Higher perplexity means the sequence was less predictable.
 
 !!! analogy "Everyday analogy"
-    Try completing “I went to the …”. “Store” might be easy to anticipate. “Quantum superposition” would be surprising. Perplexity summarizes that kind of surprise over a whole text.
+    Try predicting the words of a familiar recipe as you uncover them one at a time. After “season to”, you might expect “taste”. An unusual phrase is more surprising. Perplexity summarizes how predictable the tokens were to the model across the whole text. Even a recipe with the quantities mixed up can sound predictable.
 
 **Connection to [Mirostat](#72-mirostat).** If the mean token surprise is H bits, perplexity is 2 raised to the power H. A low value tells you how well the model predicted this text. Factual accuracy requires its own evaluation.
 

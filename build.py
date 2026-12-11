@@ -27,9 +27,17 @@ class Anchors(HTMLParser):
         super().__init__()
         self.ids = set()
         self.targets = set()
+        self.headings = set()
+        self.in_article = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "article":
+            self.in_article = True
+        if self.in_article and tag in {"h1", "h2", "h3", "h4", "h5", "h6"}:
+            if not attrs.get("id"):
+                raise ValueError("A textbook heading needs a stable section ID")
+            self.headings.add(attrs["id"])
         if "id" in attrs:
             anchor = attrs["id"]
             if anchor in self.ids:
@@ -38,6 +46,34 @@ class Anchors(HTMLParser):
         href = attrs.get("href", "")
         if tag == "a" and href.startswith("#") and len(href) > 1:
             self.targets.add(unquote(href[1:]))
+
+    def handle_endtag(self, tag):
+        if tag == "article":
+            self.in_article = False
+
+
+def load_quizzes(edition):
+    sections = json.loads((BOOK / "quiz-sections.json").read_text(encoding="utf-8"))
+    questions = {}
+    for path in sorted((edition / "quizzes").glob("*.json")):
+        for topic, group in json.loads(path.read_text(encoding="utf-8")).items():
+            options = group["options"]
+            if (not all(isinstance(s, str) and s.strip() for s in options)
+                    or len(set(options)) != len(options) or len(options) < 4):
+                raise ValueError(f"{path}: invalid answer options for {topic}")
+            for number, item in enumerate(group["questions"], 1):
+                ref = f"{topic}.{number}"
+                answers = item["answers"]
+                if (ref in questions or not item["prompt"].strip()
+                        or not 0 < len(answers) < len(options)
+                        or len(set(answers)) != len(answers)
+                        or any(type(i) is not int or not 0 <= i < len(options) for i in answers)):
+                    raise ValueError(f"{path}: invalid quiz question {ref}")
+                questions[ref] = {**item, "options": options}
+    for section, refs in sections.items():
+        if not 2 <= len(refs) <= 5 or len(set(refs)) != len(refs) or set(refs) - questions.keys():
+            raise ValueError(f"Invalid quiz for section {section}: {refs}")
+    return {"sections": sections, "questions": questions}
 
 
 def edition_switch(edition, output):
@@ -97,6 +133,7 @@ def build(language, output=None):
         "book_css": THEME / "book.css",
         "highlight_js": VENDOR / "highlight-11.11.1.min.js",
         "book_js": THEME / "book.js",
+        "knowledge_js": THEME / "knowledge.js",
     }
     parts = {key: path.read_text(encoding="utf-8") for key, path in assets.items()}
     licenses = (VENDOR / "highlight-11.11.1.LICENSE.txt").read_text(encoding="utf-8")
@@ -110,7 +147,9 @@ def build(language, output=None):
     )
     epoch = os.environ.get("SOURCE_DATE_EPOCH")
     built_at = datetime.fromtimestamp(int(epoch), timezone.utc) if epoch is not None else datetime.now(timezone.utc)
+    quizzes = load_quizzes(edition)
     page = template.substitute(
+        quizzes=json.dumps(quizzes, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"),
         language=language, chapters=chapters, toc=md.toc, licenses=licenses, header_links=header_links,
         language_links=edition_switch(edition, output),
         language_label=escape(labels.pop("language_label", "Language")),
@@ -120,6 +159,9 @@ def build(language, output=None):
     anchors = Anchors()
     anchors.feed(page)
     anchors.close()
+    unmatched = anchors.headings.symmetric_difference(quizzes["sections"])
+    if unmatched:
+        raise ValueError("Quiz sections and headings differ: " + ", ".join(sorted(unmatched)))
     missing = sorted(anchors.targets - anchors.ids)
     if missing:
         raise ValueError("Отсутствуют цели ссылок: " + ", ".join(missing))

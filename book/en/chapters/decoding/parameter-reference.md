@@ -107,7 +107,7 @@ Tail-free sampling estimates where the descending probability sequence enters it
 When XTC triggers and several candidates clear the threshold, it removes the most probable candidates in that group while keeping at least one member. If only one token clears the threshold, there is nothing to exclude under this rule.
 
 !!! analogy "Everyday analogy"
-    Imagine a quiz game in which the team has to set aside its most obvious answer. It must come up with a less predictable alternative that still fits. Or try making a salad without the usual tomatoes and cucumbers: the result might be interesting or inedible.
+    In a quiz game the host sometimes asks the team to set aside the most obvious of several popular guesses. A less popular guess stays in play and still needs checking. If just one guess qualifies as popular, the rule leaves it alone. XTC similarly changes the candidates available for the next token.
 
     **Experimental sampler.** Unsuitable settings can sharply reduce quality. Test the effect on your own task.
 

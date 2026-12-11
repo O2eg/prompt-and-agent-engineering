@@ -4,6 +4,10 @@
 
 To read offline, download the [dist/](dist/) directory and open `ru/book_LLM.html` or `en/book_LLM.html`. Keep the two folders side by side so the language switch works offline. The highlighted language button on the right side of the header opens the other edition. With JavaScript enabled, switching languages from a section link takes you to the same section in the other edition.
 
+Each section ends with a knowledge check of two to five questions. Select one answer for a radio question or all applicable answers for a checkbox question. Answer every question correctly to mark that section **Learned**. Three incorrect answers close the quiz and start a one-minute countdown on its button. Each submitted question counts at most once per check. Blank answers and resubmitting an unchanged selection do not add mistakes. When the countdown ends, the section opens for a fresh attempt.
+
+The header shows the total number of mistakes across all topics. Two incorrectly answered questions add two to this total. It carries over after a cooldown or a successful attempt. The browser saves this total, unfinished selections, cooldowns and completed checks locally. The two editions share progress when served from the same origin. When opening local HTML files, storage sharing between files depends on the browser.
+
 ## Build the book
 
 Create a Python virtual environment and install the build dependency.
@@ -45,6 +49,8 @@ git subtree push --prefix=dist origin gh-pages
 | --- | --- |
 | [Russian chapters](book/ru/chapters/) · [English chapters](book/en/chapters/) | The four parts of the book in Markdown |
 | [Russian chapter order](book/ru/order.txt) · [English chapter order](book/en/order.txt) | One chapter path per line, relative to the language directory |
+| [Section quizzes](book/quiz-sections.json) | Maps each heading ID to the questions on its knowledge check |
+| [Russian questions](book/ru/quizzes/) · [English questions](book/en/quizzes/) | Translated questions and answer options, grouped by topic |
 | [Russian interface](book/ru/ui.json) · [English interface](book/en/ui.json) | Edition title, language name, and interface labels |
 | [book/theme/page.html](book/theme/page.html) | Shared HTML page template |
 | [book/theme/reference.css](book/theme/reference.css) | Shared styles from the reference document, `inventerra-documentation.html` |
@@ -59,8 +65,14 @@ Each “Everyday analogy” is expanded when the page opens, including when Java
     Describe a familiar situation and explain how it relates to the topic.
 ```
 
+## Edit a knowledge check
+
+Give each new heading a stable ID and list two to five question references for it in `book/quiz-sections.json`. A reference such as `nucleus.2` means the second question in the `nucleus` group. Each group in the language's `quizzes/*.json` has an `options` list and a `questions` list. A question's `answers` contains the zero-based indices of all correct options. The page shuffles the display order independently for each question.
+
+Keep the question references, option order and answer indices aligned across translations so a reader can continue in either edition. Preserve existing references for wording corrections. When replacing a question with one that assesses a different skill, give it a new reference. Each build checks that every section has a quiz and that every referenced answer exists.
+
 ## Add a language
 
-Create a `book/<language>/` directory with the translated chapters, an `order.txt` file, and a translated `ui.json`. Set `language_name` to the language’s name in that language. Keep section IDs such as `{#agent-loop}` consistent so links reach the corresponding section in each edition.
+Create a `book/<language>/` directory with the translated chapters, question banks in `quizzes/`, an `order.txt` file, and a translated `ui.json`. Set `language_name` to the language’s name in that language. Keep section IDs such as `{#agent-loop}` consistent so links reach the corresponding section in each edition.
 
 The build discovers editions by their `order.txt` files. After adding a language, rebuild every edition so each HTML file links to the new translation. For a regional variant, use a directory such as `book/pt-BR/` and build it with `--language pt-BR`.

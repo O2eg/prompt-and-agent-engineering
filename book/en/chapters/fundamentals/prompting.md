@@ -165,7 +165,7 @@ ReAct is one way to organize tool use. If the steps are known in advance, the ap
 The model drafts an answer, checks it, and revises it. A second call might ask, “Check your previous answer for errors.”
 
 !!! analogy "Everyday analogy"
-    Think of rereading an essay after writing it. A second pass gives you a chance to catch something you missed in the first draft.
+    On rereading an estimate you notice that delivery is missing. A second pass helped catch the omission. To verify the revised estimate, check its items against the order and recalculate the total. A model’s revised answer likewise needs an independent source, calculation or test.
 
 **In practice.** Try this for code, where the model might spot a bug, or for extraction, where it can revisit the source to look for missing fields.
 

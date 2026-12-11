@@ -32,9 +32,10 @@
   const byHeading = new Map();
   function addScope(element, title, parent, pathNode = null) {
     const link = links.get(title.id);
+    const navTitle = link && document.createElement('span');
     const path = pathNode?.textContent || '';
     const scope = {
-      element, title, parent, link, pathNode, children: [], blocks: [],
+      element, title, parent, link, navTitle, pathNode, children: [], blocks: [],
       text: fold(title.textContent + ' ' + path)
     };
     scopes.push(scope);
@@ -42,6 +43,9 @@
     if (parent) parent.children.push(scope);
     if (link) {
       link.className = parent ? 'nav-document-button' : 'nav-project-button';
+      navTitle.className = 'nav-title';
+      navTitle.append(...link.childNodes);
+      link.append(navTitle);
       if (!parent) {
         link.parentElement.classList.add('nav-project');
         const label = document.createElement('span');
@@ -126,6 +130,7 @@
     }
   }
 
+  initKnowledgeChecks(scopes);
   const chapters = scopes.filter(scope => !scope.parent);
   let currentLink = null;
   let scrollFrame = 0;
@@ -312,6 +317,7 @@
     }
   });
   document.addEventListener('keydown', event => {
+    if (event.target.closest('dialog[open]')) return;
     const editing = event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName);
     if ((event.key === '/' && !editing && !event.ctrlKey && !event.metaKey && !event.altKey) ||
         (event.key.toLowerCase() === 'k' && (event.ctrlKey || event.metaKey))) {

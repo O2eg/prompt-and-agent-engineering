@@ -1,0 +1,361 @@
+{
+  "sampler-order-cases": {
+    "options": ["The previous leader can lose to another token before truncation","The highest-scoring continuation allowed by the grammar will be chosen","Applying the filters in sequence can leave fewer candidates than either alone","Any positive penalty necessarily removes the token from the vocabulary","A token excluded by every filter can reappear in the final random draw"],
+    "questions": [
+      {"prompt":"The current leader occurred earlier. A repeat penalty runs before top_k=1. What can happen?","answers":[0]},
+      {"prompt":"The top-scoring token is forbidden by the grammar. With distinct remaining scores, how will pure greedy decoding continue?","answers":[1]},
+      {"prompt":"An engineer enables min-P and top-P in the same chain. What should they expect about the size of the surviving candidate set?","answers":[2]}
+    ]
+  },
+  "sampling-measurement": {
+    "options": ["Fraction of steps with exactly one candidate left","Frequency of unwanted repetitions and fraction of outputs retaining all required fields","Only the mean final answer length","Probability of the first token before filtering","Average time to load the model onto the server"],
+    "questions": [
+      {"prompt":"You raised min-P. Which trace measurement shows how often the decoder has no choice left?","answers":[0]},
+      {"prompt":"A repeat penalty reduced redundant phrases, but users report missing fields. What should be compared before and after the change?","answers":[1]}
+    ]
+  },
+  "schema-counterexample": {
+    "options": ["Change only Famous person from YES to NO in the input record and expect true","Accept any object with a Boolean can_be_used field as correct","Check the field type and compare its value with the rule for the record","Require false in the schema for every record and measure the valid JSON rate","Change both the input feature and the rule in the instruction at the same time"],
+    "questions": [
+      {"prompt":"The classifier returned false for Famous person: YES. Which paired check catches an implementation that always returns false?","answers":[0]},
+      {"prompt":"The model returned valid JSON with can_be_used set to true. What should the test do before counting the record as correct?","answers":[2]}
+    ]
+  },
+  "pipeline": {
+    "options": ["Adjust candidate scores","Filter candidates","Choose the next token","Generate the whole answer before filtering","Retrain the output layer"],
+    "questions": [
+      {"prompt":"Which operations can occur between a logits vector and appending one token?","answers":[0,1,2]},
+      {"prompt":"Scores and filters have already produced a shortlist. What completes this decoding step?","answers":[2]}
+    ]
+  },
+  "temperature": {
+    "options": ["Sharpen the distribution","Flatten the distribution","Preserve the relative ordering of finite logits","Add previously filtered tokens back","Verify the chosen label"],
+    "questions": [
+      {"prompt":"For a fixed set of unequal logits, what does lowering a positive temperature do?","answers":[0,2]},
+      {"prompt":"You raise temperature above 1 with logits and candidates fixed. How do probability ratios change?","answers":[1]}
+    ]
+  },
+  "temp-math": {
+    "options": ["2","4","8","16","1"],
+    "questions": [
+      {"prompt":"A logit is 4 and T is 0.5. What number enters softmax for that candidate after temperature scaling?","answers":[2]},
+      {"prompt":"With the same logit of 4 and T raised to 2, what is the scaled logit?","answers":[0]}
+    ]
+  },
+  "topk": {
+    "options": ["Only the highest-ranked candidate","The two highest-ranked candidates","Candidates covering 90% of the mass","Candidates above a fraction of the leader","All candidates at the current stage"],
+    "questions": [
+      {"prompt":"Scores are distinct and four tokens survive earlier filters. What remains just after top_k = 2?","answers":[1]},
+      {"prompt":"What is available to sample if top_k = 1 acts on these candidates?","answers":[0]}
+    ]
+  },
+  "nucleus": {
+    "options": ["A only","A and B","A, B and C","All four","B and C only"],
+    "questions": [
+      {"prompt":"Probabilities are A=.50, B=.30, C=.15, D=.05. Which smallest leading set reaches top_p=.75?","answers":[1]},
+      {"prompt":"For the same probabilities, which set first reaches top_p=.90?","answers":[2]}
+    ]
+  },
+  "minp": {
+    "options": ["0.02","0.08","0.20","0.40","0.60"],
+    "questions": [
+      {"prompt":"The leader has probability .40 and min_p=.20. What is the cutoff probability?","answers":[1]},
+      {"prompt":"The leader is at .40 and the cutoff is .08. Which of the listed probabilities are between the cutoff and the leader, inclusive?","answers":[1,2,3]}
+    ]
+  },
+  "minp-shape": {
+    "options": ["The cutoff rises as the leader becomes stronger","Several near-tied leaders may remain","Exactly k tokens always remain","The retained mass is fixed","A numeric min_p equals an absolute probability floor"],
+    "questions": [
+      {"prompt":"At fixed positive min_p, what happens to the threshold as the leader's probability doubles?","answers":[0]},
+      {"prompt":"At min_p=.9, what can happen if three candidates have nearly identical probabilities?","answers":[1]}
+    ]
+  },
+  "greedy-choice": {
+    "options": ["Choose the locally highest-scoring allowed token","Get more repeatable labels under fixed conditions","Guarantee the best full sequence","Guarantee the correct business decision","Guarantee identical output on all hardware"],
+    "questions": [
+      {"prompt":"Which choice defines greedy generation even if the eventual sentence is poor?","answers":[0]},
+      {"prompt":"Why might an engineer begin comparing two classifiers with greedy decoding?","answers":[1]}
+    ]
+  },
+  "seed-repro": {
+    "options": ["Fix the pseudorandom initial state","Keep the model, runtime and settings fixed","Eliminate every hardware difference","Change the greedy maximum with a different seed","Replace independent test records with random seeds"],
+    "questions": [
+      {"prompt":"What does setting a seed do for a sampled run?","answers":[0]},
+      {"prompt":"Which choices make a sampling experiment more readily repeatable?","answers":[0,1]}
+    ]
+  },
+  "grammar-mask": {
+    "options": ["Exclude continuations incompatible with the current prefix","Choose the best still-valid continuation in greedy mode","Override the grammar for the raw top token","Use the grammar to decide factual truth","Append invalid text and fix it after generation"],
+    "questions": [
+      {"prompt":"What does a grammar enforce at the next generation step?","answers":[0]},
+      {"prompt":"The top raw logit belongs to an illegal token. Which token should constrained greedy decoding select?","answers":[1]}
+    ]
+  },
+  "grammar-debug": {
+    "options": ["Test a minimal valid example against the grammar","Inspect the stop reason and token limit","Add more grammar alternatives regardless of the contract","Assume every valid prefix is a complete object","Raise temperature to repair malformed rules"],
+    "questions": [
+      {"prompt":"A grammar rejects the intended object even offline. Which check isolates the rule error?","answers":[0]},
+      {"prompt":"The server emitted a valid prefix and stopped before the closing brace. What would you inspect first?","answers":[1]}
+    ]
+  },
+  "repetition": {
+    "options": ["Strength of repeat_penalty","Size of the repeat_last_n lookback","Output token budget","Context capacity","Temperature"],
+    "questions": [
+      {"prompt":"Which setting changes how strongly a seen token is discouraged, keeping the history window fixed?","answers":[0]},
+      {"prompt":"A token occurred 100 tokens ago but the configured lookback is 64. Which setting controls whether it is counted?","answers":[1]}
+    ]
+  },
+  "counts": {
+    "options": ["Presence penalty","Frequency penalty","Top-P","Stop sequence","Top-K"],
+    "questions": [
+      {"prompt":"With only this positive penalty active, once and five times in the window incur the same additive penalty. Which is it?","answers":[0]},
+      {"prompt":"Which additive penalty grows with the number of occurrences in the lookback window?","answers":[1]}
+    ]
+  },
+  "stop": {
+    "options": ["An output-token limit","A matched stop string","An end-of-generation token","An increase in input token count","A change of seed during decoding"],
+    "questions": [
+      {"prompt":"Which events can end a generation in the server described here?","answers":[0,1,2]},
+      {"prompt":"What condition can span token boundaries and leave its matched text out of the returned output?","answers":[1]}
+    ]
+  },
+  "bias": {
+    "options": ["Add a bias to a token ID's score","Check the target model's token IDs","Assume a word always has one ID","Make a positive boost a hard requirement","Change every spelling through one ID"],
+    "questions": [
+      {"prompt":"What does a numeric logit bias do before selection?","answers":[0]},
+      {"prompt":"A bias worked on one tokenizer but misses the word with a leading space. What should you inspect?","answers":[1]}
+    ]
+  },
+  "mirostat": {
+    "options": ["Target average surprise (tau)","Adaptation rate (eta)","Maximum output length","Minimum number of returned labels","Rank cutoff k fixed forever"],
+    "questions": [
+      {"prompt":"Which control sets the level of surprise Mirostat tries to maintain?","answers":[0]},
+      {"prompt":"Which control changes how strongly it reacts to the observed surprise?","answers":[1]}
+    ]
+  },
+  "mirostat-mode": {
+    "options": ["Estimate k from the distribution shape","Filter by an adaptive surprise threshold","Use a separate temperature–Mirostat branch","Apply every ordinary top-K/top-P stage as well","Disable grammar validity checks"],
+    "questions": [
+      {"prompt":"Which operation identifies Mirostat v1 in the implementation discussed?","answers":[0]},
+      {"prompt":"Which choices describe v2 in the referenced common sampler?","answers":[1,2]}
+    ]
+  },
+  "dry": {
+    "options": ["Penalize a repeated sequence as it grows","Set DRY sequence breakers","Use a grammar to require newlines","Disable all repetition checks using a newline breaker","Set the random seed for each line"],
+    "questions": [
+      {"prompt":"An unwanted four-word phrase keeps recurring. What distinguishes DRY from a penalty on one seen token?","answers":[0]},
+      {"prompt":"How can you stop DRY tracking a phrase across a line boundary?","answers":[1]},
+      {"prompt":"The output contract mandates a line break. Which option expresses that requirement?","answers":[2]}
+    ]
+  },
+  "rope": {
+    "options": ["Check the model's positional scaling configuration","Test retrieval at distant positions","Assume larger n_ctx guarantees long-range quality","Treat scaling as adding new training examples","Ignore the extra KV memory"],
+    "questions": [
+      {"prompt":"Which model-specific configuration matters when extending a RoPE model's working context?","answers":[0]},
+      {"prompt":"The server accepts a longer prompt. How do you verify it can still use information far apart in the input?","answers":[1]}
+    ]
+  },
+  "chain-order": {
+    "options": ["A later sampler acts only on survivors","A filter can change a later threshold's input","Temperature restores removed candidates","All filter orders are equivalent","A seed determines the candidate set regardless of filters"],
+    "questions": [
+      {"prompt":"Top-K has left one candidate. Why can increasing temperature later fail to add variety?","answers":[0]},
+      {"prompt":"Why record sampler order when reproducing a configuration?","answers":[0,1]}
+    ]
+  },
+  "json-api": {
+    "options": ["Send json_schema with the request","Read the generated text from content and parse it","Read business fields directly from HTTP status","Interpret schema validation as a correct label","Skip checking for truncated output"],
+    "questions": [
+      {"prompt":"Which field supplies a JSON Schema to the book's native /completion example?","answers":[0]},
+      {"prompt":"A successful native completion contains a JSON object as generated text. How does the consumer obtain its fields?","answers":[1]}
+    ]
+  },
+  "creative": {
+    "options": ["Allow multiple plausible continuations","Evaluate samples for variety and coherence","Use top_k=1 as a reliable way to increase variety","Judge the setting from one lucky story","Assume high temperature ensures originality"],
+    "questions": [
+      {"prompt":"A chat or story task permits different good answers. Which sampling choice makes such variation possible?","answers":[0]},
+      {"prompt":"How should you check whether your looser creative configuration actually helps?","answers":[1]}
+    ]
+  },
+  "codegen": {
+    "options": ["Run the generated code on specified cases","Check behavior and interface boundaries","Accept successful parsing as proof","Trust a low temperature as a correctness guarantee","Measure only the comment count"],
+    "questions": [
+      {"prompt":"Which check directly tests a generated function on its documented input?","answers":[0]},
+      {"prompt":"Which evidence makes comparing two code-generation settings meaningful?","answers":[0,1]}
+    ]
+  },
+  "baseline": {
+    "options": ["Start from a recorded baseline","Vary one setting at a time","Change model and all filters together","Tune on a single favorable output","Skip recording the runtime version"],
+    "questions": [
+      {"prompt":"What gives a failing configuration a useful point of comparison?","answers":[0]},
+      {"prompt":"Which choices help attribute an observed change to a sampler setting?","answers":[0,1]}
+    ]
+  },
+  "dynamic": {
+    "options": ["Entropy of the current distribution","dynatemp_range","dynatemp_exponent","Number of words typed by the user","Previous request's latency"],
+    "questions": [
+      {"prompt":"Which signal drives dynamic temperature in this sampler?","answers":[0]},
+      {"prompt":"Which controls set the range and shape of the adaptation?","answers":[1,2]}
+    ]
+  },
+  "sigma": {
+    "options": ["Top-N-Sigma","Top-K","Top-P","Min-P","Typical sampling"],
+    "questions": [
+      {"prompt":"Which filter sets its cutoff using the maximum logit and the standard deviation of logits?","answers":[0]},
+      {"prompt":"Which filter would preserve exactly two leading positions regardless of logit spread, given four distinct candidates and k=2?","answers":[1]}
+    ]
+  },
+  "typical": {
+    "options": ["Closeness of token surprise to distribution entropy","Probability rank alone","Surprise far below the average can also be atypical","The character length of the token","The token's training frequency alone"],
+    "questions": [
+      {"prompt":"What criterion does locally typical sampling use to rank candidates?","answers":[0]},
+      {"prompt":"Why might the most probable token fail to lead the typicality ranking?","answers":[2]}
+    ]
+  },
+  "historical": {
+    "options": ["Check whether the chosen runtime still implements TFS","Pin an implementation that supports the historical experiment","Assume an old configuration flag still works","Treat TFS as an alias for top-P","Assume an ignored flag changes generation"],
+    "questions": [
+      {"prompt":"An old recipe specifies tfs_z. What is the first compatibility check?","answers":[0]},
+      {"prompt":"The current binary lacks TFS. What reproduces the old algorithm rather than silently dropping it?","answers":[1]}
+    ]
+  },
+  "xtc": {
+    "options": ["xtc_probability","xtc_threshold","repeat_last_n","mirostat_tau","n_predict"],
+    "questions": [
+      {"prompt":"Which XTC setting controls how often exclusion is attempted?","answers":[0]},
+      {"prompt":"Which XTC setting identifies high-probability candidates considered for exclusion?","answers":[1]}
+    ]
+  },
+  "filter-kind": {
+    "options": ["Limit candidate rank","Limit cumulative probability mass","Penalize a recurring sequence","Adjust a particular token's score","Stop after an agreed string"],
+    "questions": [
+      {"prompt":"You know the target token ID and want to raise its score. Which intervention matches logit_bias?","answers":[3]},
+      {"prompt":"Unwanted long phrases recur across paragraphs. What does DRY target?","answers":[2]}
+    ]
+  },
+  "compare-decoding": {
+    "options": ["Compare label errors on the same records","Track how often each complete label appears","Treat a rare token as impossible whenever its probability falls","Infer factual correctness from a lower temperature","Change the grammar in just one comparison arm"],
+    "questions": [
+      {"prompt":"What measures whether lower temperature improves this classifier?","answers":[0]},
+      {"prompt":"The same input is sampled with several seeds. Which observation estimates variation on that input?","answers":[1]}
+    ]
+  },
+  "greedy-risk": {
+    "options": ["A stable but wrong label","Reduced sampling variability","A guarantee of global sequence optimality","A guarantee that the rules were in context","An independent verification of the business rule"],
+    "questions": [
+      {"prompt":"The highest valid token encodes a wrong decision. What can repeated greedy runs produce?","answers":[0]},
+      {"prompt":"Why is greedy decoding useful for a baseline when diagnosing inconsistent labels?","answers":[1]}
+    ]
+  },
+  "penalty-math": {
+    "options": ["0","0.5","1","1.5","3"],
+    "questions": [
+      {"prompt":"Only a presence penalty of 0.5 is active. How much is subtracted for a token seen three times in the window?","answers":[1]},
+      {"prompt":"Only a frequency penalty of 0.5 is active. How much is subtracted for the same three occurrences?","answers":[3]}
+    ]
+  },
+  "generation-end": {
+    "options": ["Reached n_predict","Matched the literal stop string","Produced an EOS/EOG token","Selected a different top-K","Exceeded the number of whitespace-separated words"],
+    "questions": [
+      {"prompt":"The native completion reports stop type “limit.” What most directly explains a 32-token cut-off in the example?","answers":[0]},
+      {"prompt":"The configured stop string appears across two generated tokens. Which event ends the response?","answers":[1]}
+    ]
+  },
+  "troubleshoot": {
+    "options": ["Check the stop reason before increasing length","Use a simple recorded configuration as a baseline","Tune every sampler before reproducing the symptom","Conclude a schema is wrong from a truncated prefix","Use repeated seed changes to fix missing source data"],
+    "questions": [
+      {"prompt":"JSON ends at the same token count each time. Which observation would distinguish truncation from a grammar error?","answers":[0]},
+      {"prompt":"A teammate sends a long list of settings with no control run. What should you establish before tuning?","answers":[1]}
+    ]
+  },
+  "dictate": {
+    "options": ["A permissible next token","The unmasked top token","A completed valid object","The correct real-world answer","A verified source record"],
+    "questions": [
+      {"prompt":"One constrained decoding step succeeds. What has the grammar established at that instant?","answers":[0]},
+      {"prompt":"Which candidate can be displaced by grammatical constraints even with greedy selection?","answers":[1]}
+    ]
+  },
+  "filter-example": {
+    "options": ["A only","B only","A or B","Any token in the original vocabulary","No tokens"],
+    "questions": [
+      {"prompt":"A filter retained only A and B, both with positive probabilities. With ordinary sampling, which can be drawn?","answers":[2]},
+      {"prompt":"A scores strictly higher than B. With the same shortlist and greedy selection, what can be chosen?","answers":[0]}
+    ]
+  },
+  "config-fit": {
+    "options": ["A reproducible greedy baseline","A schema or grammar matching the required structure","Allow probabilistic variation and compare samples","Use a seed to enforce valid syntax","Raise penalties until facts become accurate"],
+    "questions": [
+      {"prompt":"Which starting point makes sense for measuring a small fixed-label classifier before tuning?","answers":[0]},
+      {"prompt":"The consuming application requires specific JSON keys and types. Which addition most directly helps enforce the format?","answers":[1]}
+    ]
+  },
+  "argmax-seed": {
+    "options": ["The same unique maximum wins","A different seed necessarily changes the result","A tie or runtime difference deserves investigation","The highest full-sequence probability is guaranteed","Greedy mode validates the chosen status"],
+    "questions": [
+      {"prompt":"Under fixed scores and a unique maximum, what happens to a greedy decision if only the seed changes?","answers":[0]},
+      {"prompt":"Two purportedly greedy runs differ. What possibility is worth checking before attributing the result to randomness?","answers":[2]}
+    ]
+  },
+  "lookback": {
+    "options": ["Within a 64-token lookback","Outside a 64-token lookback","Always penalized because it occurred somewhere in the prompt","Counted only if it was a complete word","Always counted twice"],
+    "questions": [
+      {"prompt":"A candidate last occurred 80 tokens back with repeat_last_n=64. Where is that occurrence?","answers":[1]},
+      {"prompt":"A different candidate occurred 12 tokens back in the same configuration. Where is it?","answers":[0]}
+    ]
+  },
+  "history-score": {
+    "options": ["A previously seen token can still be selected","A hard ban on every repeated token","A neutral multiplicative repeat penalty","Automatic detection of duplicated meaning","A new grammar constraint"],
+    "questions": [
+      {"prompt":"What remains possible when a positive repetition penalty merely lowers a token's relative score?","answers":[0]},
+      {"prompt":"What does repeat_penalty=1 mean for the multiplicative penalty?","answers":[2]}
+    ]
+  },
+  "mirostat-branch": {
+    "options": ["Temperature and Mirostat","The full ordinary top-K/top-P chain","Grammar validity checks when a grammar is active","A fixed-size beam","A learned preference model"],
+    "questions": [
+      {"prompt":"Which sampler branch is constructed in the referenced runtime when mirostat=2?","answers":[0]},
+      {"prompt":"Which constraint can still restrict that branch to a single permitted continuation?","answers":[2]}
+    ]
+  },
+  "grammar-boundary": {
+    "options": ["A valid prefix cut short by n_predict","A complete object suitable for parsing","A change in factual ground truth","The length in words","Automatic completion beyond the token budget"],
+    "questions": [
+      {"prompt":"In the recorded one-token run, only an opening fragment was returned. What did that demonstrate?","answers":[0]},
+      {"prompt":"What does the consumer require even if every emitted token passed a grammar check?","answers":[1]}
+    ]
+  },
+  "json-type": {
+    "options": ["A JSON Boolean","A JSON string","An incomplete object","A schema-valid but potentially incorrect decision","A validated reference record"],
+    "questions": [
+      {"prompt":"The schema requires a Boolean but the output contains \"false\" in quotation marks. What type was actually returned?","answers":[1]},
+      {"prompt":"The output now contains an unquoted false and passes the schema. What conclusion follows before consulting the rule and input?","answers":[3]}
+    ]
+  },
+  "contexts-example": {
+    "options": ["200 tokens","400 tokens","600 tokens","800 tokens","1,000 tokens"],
+    "questions": [
+      {"prompt":"A 1,000-token window already holds a fully formatted 600-token prompt. How much capacity is left for generation, ignoring other limits?","answers":[1]},
+      {"prompt":"A tool response adds 200 more tokens to that input. How much of the same window remains?","answers":[0]}
+    ]
+  },
+  "topk-after": {
+    "options": ["The remaining leader is the only possible draw","Previously discarded tokens stay unavailable","Higher temperature resurrects discarded tokens","Min-P always restores enough total mass for diversity","A new seed changes which tokens passed an earlier rank cutoff"],
+    "questions": [
+      {"prompt":"An earlier filter keeps precisely one token. Which outcome is possible at the final sampling step?","answers":[0]},
+      {"prompt":"Why compare intermediate candidate sets before blaming the last sampler for a missing token?","answers":[1]}
+    ]
+  },
+  "fixed-output": {
+    "options": ["A one-token budget may cut off a longer JSON object","Even an exact grammar does not extend the output budget","A valid first token guarantees a complete object","One token always equals one character","A grammar automatically requests missing tokens after the limit"],
+    "questions": [
+      {"prompt":"The grammar spells out one allowed object, and the budget is one token. What can still happen on this run?","answers":[0,1]},
+      {"prompt":"Why can a strict output grammar and stop_type=limit be observed together?","answers":[1]}
+    ]
+  },
+  "xtc-candidates": {
+    "options": ["A, B, C and D","B, C and D","B only","C and D","A and B"],
+    "questions": [
+      {"prompt":"A, B, C and D have probabilities 0.60, 0.25, 0.10 and 0.05. XTC fires at threshold 0.20 and keeps one qualifying candidate. Which tokens remain available?","answers":[1]},
+      {"prompt":"With the same probabilities of 0.60, 0.25, 0.10 and 0.05, the XTC threshold rises to 0.50. Which candidates remain after XTC alone?","answers":[0]}
+    ]
+  }
+}

@@ -1,0 +1,379 @@
+{
+  "session-transfer": {
+    "options": ["Wait for the background operation to finish or stop it before handing over write access","Transfer a snapshot of the working copy with local changes, new files and the journal","Send only the branch name and expect new files to appear in a clean checkout","Give the second agent write access to the same files while the first is finishing","Mark unsaved changes as complete based on the previous agent's last message"],
+    "questions": [
+      {"prompt":"The client stopped responding, but a program it launched is still editing files. What should happen before another agent takes over?","answers":[0]},
+      {"prompt":"The replacement agent starts in a separate environment. The required tests and journal exist only as new uncommitted files. What should be handed over?","answers":[1]}
+    ]
+  },
+  "agent-cost-accounting": {
+    "options": ["3 × (1,900 + 300) = 6,600 tokens","1,900 + 3 × 300 = 2,800 tokens","3 × 300 = 900 tokens","1,900 + 300 = 2,200 tokens","3 × 1,900 = 5,700 tokens"],
+    "questions": [
+      {"prompt":"Three agent calls each used 1,900 input and 300 output tokens. What was the total token volume up to acceptance?","answers":[0]}
+    ]
+  },
+  "cached-window": {
+    "options": ["The prefix still takes up context space, and cached input is priced at its applicable rate","The prefix occupies space only on the first call and frees the window on every later call","Caching turns input tokens into output tokens for billing","The context window automatically grows by the number of cached tokens","Cost can be estimated by charging every input and output token at the cached-input rate"],
+    "questions": [
+      {"prompt":"On the next agent call a long prefix hits the cache. How should it be treated when budgeting for context space and cost?","answers":[0]}
+    ]
+  },
+  "skill-verification": {
+    "options": ["Compare the candidate version's hash against a value from a trusted source","Test the update with synthetic orders and no production credentials","Record the revision and both stores' responses in a Markdown journal under md_protocols/","Trust the hash solely because it arrived with the unverified copy","Save time by testing on a single real order with full permissions"],
+    "questions": [
+      {"prompt":"A checksum arrived with the new skill copy. How can you verify that it matches the intended version?","answers":[0]},
+      {"prompt":"You have read the update's code. Which two steps test its behavior and leave a reproducible record?","answers":[1,2]}
+    ]
+  },
+  "recovery-boundaries": {
+    "options": ["Report that the local journal contains no record of the original operation","Leave the outcome pending reconciliation with the service","Look up the current order status with the operator's permissions","Create another ticket with a new key to obtain a receipt","Report the stored ticket number as the current status of the order"],
+    "questions": [
+      {"prompt":"You run resume before send in a fresh empty directory. Which result accurately reflects the information available?","answers":[0]},
+      {"prompt":"The operation key survived, but the service is temporarily unavailable during reconciliation. What can you do without risking a duplicate ticket?","answers":[1]},
+      {"prompt":"Yesterday the service confirmed ticket T17. Today the customer asks whether the order is ready for pickup right now. What should you do?","answers":[2]}
+    ]
+  },
+  "review-followup": {
+    "options": ["Compare the revision, input data, commands and environment","Agree on release scope with the requirement owner and record the decision","Save the recheck as a new Markdown file in md_reviews/ linking the finding and the fixed revision","Close the finding by a majority vote among reviewers","Replace the original report with 'fixed', removing the original input and revision"],
+    "questions": [
+      {"prompt":"A reviewer reproduces the failure, but the same command passes for the implementer. What should they compare before editing code?","answers":[0]},
+      {"prompt":"Review reveals a missing scenario, and the participants disagree on whether this release promises it. How should the decision be made?","answers":[1]},
+      {"prompt":"On the fixed revision the reviewer reran the original case and checked the other store. Where should the reviewer record the evidence so it complements the original finding?","answers":[2]}
+    ]
+  },
+  "removal-evidence": {
+    "options": ["Inspect handler registration, scheduled jobs and public entry points","Find the consumer of the old format and establish its contract","Compare behavior before and after a small change using an input that exercises the path","Delete both the handler and its test to get a green build","Treat the absence of calls in the current module as sufficient evidence"],
+    "questions": [
+      {"prompt":"A search for an old import handler finds no calls by name. Which two investigations can reveal who still uses it?","answers":[0,1]},
+      {"prompt":"The handler's purpose is understood. Which check shows whether removing it changed supported behavior?","answers":[2]}
+    ]
+  },
+  "workflow-tradeoffs": {
+    "options": ["Narrow the rule's scope and repeat the comparison on a fresh task","Attribute the observation to the combination of client and model","Include the cost of all attempts and the number of engineer interventions","Count only the least expensive successful run","Attribute the entire improvement to the new AGENTS.md entry"],
+    "questions": [
+      {"prompt":"A new rule helps fix searches on the first attempt but triggers unnecessary checks for help-text edits. What should the engineer try next?","answers":[0]},
+      {"prompt":"The before and after runs used different agent clients and different models. To what can a difference between the two configurations be attributed?","answers":[1]},
+      {"prompt":"A new instruction required three attempts and human intervention, although the final attempt was cheap. What belongs in the cost report?","answers":[2]}
+    ]
+  },
+  "verifier-contract": {
+    "options": ["Check with the requirement owner whether the behavior is promised","Check the actual release revision in a clean working copy","Infer deliberate gaming from a single mismatch","Replace the expected result with the implementation's output","Check the reviewer's locally modified branch in place of the release revision"],
+    "questions": [
+      {"prompt":"A hidden test demands stripping hyphens from an order number. The spec only promises to handle spaces. How should this discrepancy be resolved?","answers":[0]},
+      {"prompt":"Another agent change landed after acceptance, so the release will use a new commit. Which check now establishes readiness?","answers":[1]}
+    ]
+  },
+  "stores": {
+    "options": ["“Ready for pickup” at Depot","“Shipped” at Passage","The first status found across all stores","A single globally unique A-17","The same status in both stores"],
+    "questions": [
+      {"prompt":"An operator at Passage enters A-17. What does the reference data say should be displayed?","answers":[1]},
+      {"prompt":"Which two observations together exercise the store part of this lookup key?","answers":[0,1]}
+    ]
+  },
+  "loop": {
+    "options": ["Reproduce the reported result","Change one condition that distinguishes the hypotheses","Record the observed output","Treat the agent's intended command as completed","Edit both suspected causes before measuring anything"],
+    "questions": [
+      {"prompt":"What establishes a baseline before asking the agent to edit the lookup?","answers":[0]},
+      {"prompt":"Two explanations still fit the symptom after several edits. How can the engineer decide between them?","answers":[1,2]}
+    ]
+  },
+  "method": {
+    "options": ["A small reproduction and regression test","A time-boxed investigation","Agree a spec with the requirement owner","Implement both interpretations by default","Split work between agents before agreeing on behavior"],
+    "questions": [
+      {"prompt":"Nobody knows how an older register encodes an order number. Which first step reduces that uncertainty?","answers":[1]},
+      {"prompt":"Support and warehouse disagree on whether 0017 and 17 identify the same order. Who or what resolves this?","answers":[2]},
+      {"prompt":"A known input reliably gives the neighboring store's status and the expected value is agreed. How can you begin?","answers":[0]}
+    ]
+  },
+  "spec": {
+    "options": ["An observable rule and an acceptance example","A decision from the owner on ambiguous behavior","A particular loop implementation as the product requirement","A promise that all tests are green","An agent's unverified interpretation"],
+    "questions": [
+      {"prompt":"What should md_specs/order-status.md provide to both the implementer and the reviewer?","answers":[0]},
+      {"prompt":"Two stored rows collapse to one normalized key. What should settle the expected behavior before coding?","answers":[1]}
+    ]
+  },
+  "research": {
+    "options": ["Trace the existing caller and data source","Record the agreed plan in the feature spec","Add a duplicate import field immediately","Treat an unanswered contract question as settled","Rewrite the whole service before tracing it"],
+    "questions": [
+      {"prompt":"A shipping client may already resolve tracking numbers. What should the read-only investigation do first?","answers":[0]},
+      {"prompt":"The engineer and agent have now agreed how to preserve old orders. Where should the implementation plan go?","answers":[1]}
+    ]
+  },
+  "harness": {
+    "options": ["A local entry point and fictional records","A repeatable test command","Production credentials for every session","A longer model prompt instead of a missing executable","Unrestricted access to the user's home directory"],
+    "questions": [
+      {"prompt":"Which resources are enough to exercise the prototype lookup in the project harness?","answers":[0,1]},
+      {"prompt":"An engineer wants another client to repeat yesterday's verification. Which part of the harness captures how to run it?","answers":[1]}
+    ]
+  },
+  "permissions": {
+    "options": ["Enforce store access in the service for the actual caller","Give the test process only the capabilities it needs","Trust the store name supplied by the model","Let a tool description authorize every record","Treat a successful login as access to every store"],
+    "questions": [
+      {"prompt":"A logged-in operator asks for another store's record. Which check decides whether it may be read?","answers":[0]},
+      {"prompt":"The local exercise only needs fictional records. How should the agent's execution permissions be set?","answers":[1]}
+    ]
+  },
+  "rules": {
+    "options": ["AGENTS.md","AGENT.md without a configured fallback","AGENTS.override.md","md_reviews/latest.md","An arbitrary filename mentioned in a previous chat"],
+    "questions": [
+      {"prompt":"Which standard filename does Codex discover for ordinary project instructions?","answers":[0]},
+      {"prompt":"In the same directory, which recognized file takes precedence over ordinary AGENTS.md?","answers":[2]}
+    ]
+  },
+  "records": {
+    "options": ["md_specs/","md_protocols/","md_reviews/","Only the agent's chat history","An unrelated temporary script"],
+    "questions": [
+      {"prompt":"Where does a timestamped Markdown account of executed commands, outcomes and the next step belong?","answers":[1]},
+      {"prompt":"Another agent has independently verified a regression. Where does its Markdown review belong?","answers":[2]},
+      {"prompt":"Where does the agreed Markdown specification for a new feature go before implementation?","answers":[0]}
+    ]
+  },
+  "orientation": {
+    "options": ["Read project rules and follow a short orientation route","Return a Markdown summary in the chat","Start implementing a feature from a previous conversation","Write a review before seeing the assignment","Run the whole test suite as part of read-only orientation"],
+    "questions": [
+      {"prompt":"What belongs in the reusable S.MD orientation prompt?","answers":[0]},
+      {"prompt":"How should the agent finish the book's first read-only visit before receiving a task?","answers":[1]}
+    ]
+  },
+  "workflow-eval": {
+    "options": ["Repeat the same tasks under each rule in fresh sessions on copies of the same revision, keeping the model, tools, permissions and limits fixed","Count accepted results, interventions and cost","Change the model as well as the instructions and attribute everything to the instructions","Keep only the best attempt","Use the length of the skill as a quality score"],
+    "questions": [
+      {"prompt":"How would you isolate the effect of changing one project rule?","answers":[0]},
+      {"prompt":"Which observations tell you whether the change actually helped the engineer?","answers":[1]}
+    ]
+  },
+  "suite": {
+    "options": ["Run the operator's real command","Check both stdout and exit code","Treat any nonzero application exit as a failing test","Delete the second store's case as redundant","Test only the helper function's name"],
+    "questions": [
+      {"prompt":"Two one-off scripts are being consolidated. What should the new tests preserve from the original operator checks?","answers":[0,1]},
+      {"prompt":"A documented miss prints “Order not found” and exits with 1. What must a passing test check?","answers":[1]}
+    ]
+  },
+  "readonly": {
+    "options": ["Copy the records before lookup","Compare all records after a hit and a miss","Check only the displayed status","Start a new process and infer the old process kept its state","Check only the number of records"],
+    "questions": [
+      {"prompt":"How can you verify the promise that lookup leaves order records unchanged?","answers":[0,1]},
+      {"prompt":"A bug rewrites a status without adding or removing rows. Which observation reveals it?","answers":[1]}
+    ]
+  },
+  "padded": {
+    "options": ["Passage with the padded number “ a-17 ”","Passage with the exact number “A-17”","Depot with the padded number “ a-17 ”","Expect “Shipped” and exit 0","Expect a miss and exit 1"],
+    "questions": [
+      {"prompt":"The mutant skips trimming input only at Passage. Which input distinguishes it from the working version?","answers":[0]},
+      {"prompt":"Which input and expected outcome form the fifth permanent regression test?","answers":[0,3]}
+    ]
+  },
+  "agent-budget": {
+    "options": ["Send the relevant excerpt and path to the full log","Reserve space for tools and the reply","Paste the entire repository into every request","Count only the assistant's final sentence","Assume a summary proves the tests passed"],
+    "questions": [
+      {"prompt":"Only three lines explain a failure in a long log. What should the next session receive first?","answers":[0]},
+      {"prompt":"The first prompt fits the context window. What capacity will the investigation still need?","answers":[1]}
+    ]
+  },
+  "handoff": {
+    "options": ["Identify the accessible working copy, including uncommitted changes","Repeat the last recorded check","Trust an unfinished chat message as proof of a fix","Assume a branch name includes untracked files","Let two agents write the same working tree simultaneously"],
+    "questions": [
+      {"prompt":"The first client hit its quota. What does its replacement need before it can continue a local edit?","answers":[0]},
+      {"prompt":"Which steps establish what actually survived an interrupted session?","answers":[0,1]}
+    ]
+  },
+  "milestone": {
+    "options": ["A small behavior the operator can try end to end","The spec’s scenario table identifying the first unfinished case, linked to the last check’s revision, input and result","A count of lines the agent wrote","A list of internal layers touched","The implementer's promise to finish tomorrow"],
+    "questions": [
+      {"prompt":"Which milestone gives the engineer a usable stopping point between sessions?","answers":[0]},
+      {"prompt":"What starting information helps the next agent pick up the first unfinished milestone?","answers":[1]}
+    ]
+  },
+  "entropy": {
+    "options": ["Find every implementation of the comparison rule","Compare behavior across real callers","Count files alone as proof of duplication","Merge functions solely because they look alike","Remove all short helpers to reduce line count"],
+    "questions": [
+      {"prompt":"Support fixed trimming but warehouse still misses the same order. What should the review inventory?","answers":[0]},
+      {"prompt":"Before sharing a helper, how can you tell which apparent duplication hides different contracts?","answers":[1]}
+    ]
+  },
+  "refactor": {
+    "options": ["Normalize the number for lookup only","Preserve the original number for the printed label","Print the normalized key everywhere","Change the missing-order contract while simplifying","Ignore the warehouse caller"],
+    "questions": [
+      {"prompt":"Which use of normalization enables case-insensitive lookup?","answers":[0]},
+      {"prompt":"Which two behaviors must survive sharing the comparison rule with the warehouse?","answers":[0,1]}
+    ]
+  },
+  "dead": {
+    "options": ["Check framework discovery and registration","Verify the names and count of executed tests","Delete every method with no direct call site","Trust a green run irrespective of test count","Treat infrequent execution as unreachability"],
+    "questions": [
+      {"prompt":"A search finds no callers for a test method. Which check could reveal a real caller?","answers":[0]},
+      {"prompt":"Renaming test_spaces_in_passage_input leaves the suite green. What shows coverage was lost?","answers":[1]}
+    ]
+  },
+  "review": {
+    "options": ["The exact candidate revision and agreed behavior","A reproducible failing input with expected and actual output","Only the author's confidence","A list of preferred design patterns without callers","A different revision chosen for convenience"],
+    "questions": [
+      {"prompt":"What should all independent reviewers receive to make their findings comparable?","answers":[0]},
+      {"prompt":"Which evidence makes a claim that Passage exposes another store's status actionable?","answers":[1]}
+    ]
+  },
+  "review-close": {
+    "options": ["Group reports by underlying cause","Recheck the original input on the fixed revision","Count two reviewers as two separate defects","Mark a finding closed when the patch is proposed","Settle behavioral disputes by vote"],
+    "questions": [
+      {"prompt":"Two reviewers describe different symptoms of the same missing store comparison. How should you consolidate their findings?","answers":[0]},
+      {"prompt":"What evidence justifies closing the finding after the implementer's change?","answers":[1]}
+    ]
+  },
+  "delegate": {
+    "options": ["Assign one bounded question about actual callers","Ask for a file and concrete compatibility test","Delegate the whole release decision by default","Give the researcher shared write ownership","Treat an unverified list of callers as complete"],
+    "questions": [
+      {"prompt":"Support requests JSON instead of text. Which research assignment is suitable for a subagent?","answers":[0]},
+      {"prompt":"The subagent says changing stdout will break a script. What evidence should the main agent request?","answers":[1]}
+    ]
+  },
+  "skill": {
+    "options": ["Describe the trigger and procedure in SKILL.md","Check discovery in the actual client","Assume every client scans the same directory","Turn a one-off command into a required global workflow","Treat a skill as an executable permission grant"],
+    "questions": [
+      {"prompt":"A check recurs across feature changes. What makes it reusable as a skill?","answers":[0]},
+      {"prompt":"A skill worked in Claude Code but is absent from a different agent. What should you verify?","answers":[1]}
+    ]
+  },
+  "skill-update": {
+    "options": ["Review the source and pinned revision","Inspect any newly executed scripts","Approve solely because the skill name is unchanged","Run the initial test with production credentials","Infer safety from the number of installations"],
+    "questions": [
+      {"prompt":"A skill update moves instructions into a shell script. What changes the basis for trusting it?","answers":[0,1]},
+      {"prompt":"The name and description are unchanged. Where would you look for newly introduced side effects?","answers":[1]}
+    ]
+  },
+  "tool-eval": {
+    "options": ["Check both tools against the same expected outcomes for a match, a missing order and input with surrounding spaces","Count actual service calls as well","Compare by tool name alone","Use different records for each implementation","Assume one paginated response contains every order"],
+    "questions": [
+      {"prompt":"How do you compare the correctness of a paginated scan and a direct order lookup?","answers":[0]},
+      {"prompt":"Both tools produce the right status. Which additional observation shows the operational cost of scanning?","answers":[1]}
+    ]
+  },
+  "ticket": {
+    "options": ["Reuse the saved operation key","Ask the service whether the ticket exists","Create a fresh operation whenever the local ticket field is empty","Assume an empty local field proves remote failure","Return the intended ticket number before confirmation"],
+    "questions": [
+      {"prompt":"The server created T17 but its reply never reached the local session. What should resume do?","answers":[0,1]},
+      {"prompt":"The operation key is known and the local ticket number is empty. Which source can resolve that uncertainty?","answers":[1]}
+    ]
+  },
+  "self-assess": {
+    "options": ["Use evidence from a recent completed task","Pick a practice that addresses an observed failure","Mark everything adopted because the terms are familiar","Require every optional practice for every change","Count tutorial chapters read as operational evidence"],
+    "questions": [
+      {"prompt":"What supports marking a practice as regularly used in your project?","answers":[0]},
+      {"prompt":"You spent half an hour reconstructing a stopped session. How should that experience guide your next checklist choice?","answers":[1]}
+    ]
+  },
+  "approaches": {
+    "options": ["Test-driven development","Spec-driven development","A time-boxed spike","Contract-first development","Running more agents by default"],
+    "questions": [
+      {"prompt":"You first encode a known failure as a failing test, make it pass, then refactor. Which approach is this?","answers":[0]},
+      {"prompt":"Two components will be implemented separately and must agree on request and response shapes. Which starting point captures that dependency?","answers":[3]}
+    ]
+  },
+  "fixture": {
+    "options": ["The pair (store, normalized number)","The number alone across all stores","A miss for B-04 at Passage","The first record with a similar status","A fallback search across all stores"],
+    "questions": [
+      {"prompt":"What identifies an order in the exercise data when A-17 appears twice?","answers":[0]},
+      {"prompt":"Only Depot has B-04. What should the operator at Passage observe?","answers":[2]}
+    ]
+  },
+  "harness-diagnosis": {
+    "options": ["Check the session's available executable and working directory","Inspect which instructions were loaded","Use the last recorded revision to resume after a quota failure","Assume every failure originates in model weights","Delete a failing acceptance check"],
+    "questions": [
+      {"prompt":"The agent chose the correct test command but the executable cannot be found. Which layer do you inspect first?","answers":[0]},
+      {"prompt":"The client runs commands correctly but repeatedly overlooks the repository's rules. What should the engineer check?","answers":[1]}
+    ]
+  },
+  "diff-review": {
+    "options": ["Trace the store argument from caller to comparison","Check how a padded stored number is normalized","Count code lines and approve the shorter version","Infer success from the Depot-only example","Treat “not found” in one example as proof of proper isolation"],
+    "questions": [
+      {"prompt":"Both stores return Depot's status for A-17. What would an interface reviewer trace?","answers":[0]},
+      {"prompt":"Depot's B-04 disappears even after passing the correct store. Which separate defect should you investigate?","answers":[1]}
+    ]
+  },
+  "skill-detail": {
+    "options": ["A description specifying when the skill applies","Steps that produce observable evidence","Assume the agent loads every supporting file at startup","Put secrets into the skill for convenience","Require the current client's slash command in every client"],
+    "questions": [
+      {"prompt":"What helps a client choose check-orders for a matching request?","answers":[0]},
+      {"prompt":"What distinguishes a usable checking procedure from a skill that merely says “review the order”?","answers":[1]}
+    ]
+  },
+  "resume-state": {
+    "options": ["Compare the logged revision with the working copy","Re-run the last verified user-facing scenario","Trust a checked box in isolation","Treat every uncommitted file as discarded","Implement the next feature before checking the previous one"],
+    "questions": [
+      {"prompt":"The log and working directory seem to disagree after a handoff. What establishes which snapshot is being examined?","answers":[0]},
+      {"prompt":"The previous milestone is marked complete. What confirms it still works before the next change?","answers":[1]}
+    ]
+  },
+  "client-change": {
+    "options": ["Check whether the replacement uses the same unavailable service","Confirm access to the actual local changes","Assume a different interface always has separate quota","Hand out concurrent write access before stopping the old process","Rely solely on the old chat's last sentence"],
+    "questions": [
+      {"prompt":"During vendor maintenance, why might a different agent interface fail in exactly the same way?","answers":[0]},
+      {"prompt":"The replacement runs elsewhere and sees the branch but not the new test file. What must be established before resuming?","answers":[1]}
+    ]
+  },
+  "journal-detail": {
+    "options": ["A timestamped Markdown file in md_protocols/","The revision and uncommitted changes","The observed command result and next step","A reconstructed account based only on chat intentions","Credentials needed to reproduce production access"],
+    "questions": [
+      {"prompt":"Which artifact is the session's development log?","answers":[0]},
+      {"prompt":"What should that log preserve so another agent can verify where to continue?","answers":[1,2]}
+    ]
+  },
+  "resource-auth": {
+    "options": ["The caller's verified identity","A resource-level permission check for the requested store","A store copied from the user's free text as sole authority","Possession of the tool's schema alone","The first store in the list"],
+    "questions": [
+      {"prompt":"What should the service combine before disclosing the selected store's order?","answers":[0,1]},
+      {"prompt":"The caller is authenticated but selects a different store. Which decision is still required?","answers":[1]}
+    ]
+  },
+  "mutation": {
+    "options": ["Make a small known-bad edit in an isolated copy","Check that a targeted test fails only on the altered version","Change the expected output to match the mutant","Ship the mutant if the original suite passes","Replace all user-facing checks with internal call counts"],
+    "questions": [
+      {"prompt":"How does the acceptance chapter deliberately test for a blind spot in the suite?","answers":[0]},
+      {"prompt":"What evidence shows the additional case genuinely distinguishes the two implementations?","answers":[1]}
+    ]
+  },
+  "independent": {
+    "options": ["Keep reference outcomes under the verifier's control","Accept multiple implementations satisfying the contract","Require one exact internal call count without a requirement","Let the candidate update expectations after each failure","Assume the author and reviewer made different assumptions"],
+    "questions": [
+      {"prompt":"Which choice stops the process being tested from redefining its own acceptance target?","answers":[0]},
+      {"prompt":"One solution uses an index and another scans rows. What should the checker do when both fulfill the lookup contract?","answers":[1]}
+    ]
+  },
+  "signals": {
+    "options": ["One business rule has diverged across modules","Every new caller needs a separate bug fix","The project has two files instead of one","Every helper has exactly one caller","A comment happens to appear twice"],
+    "questions": [
+      {"prompt":"Support normalizes spaces but warehouse no longer does. Which signal of entropy is present?","answers":[0]},
+      {"prompt":"What maintenance cost suggests that several copies of policy need a shared owner?","answers":[1]}
+    ]
+  },
+  "sketch": {
+    "options": ["A small user-visible slice","A check and known state for the next session","A half-written adapter without a caller","A longer list of files edited","Starting all pending milestones in parallel"],
+    "questions": [
+      {"prompt":"Which kind of milestone lets the operator give meaningful feedback before the whole feature is complete?","answers":[0]},
+      {"prompt":"What should accompany a completed slice before an engineer hands off the next slice?","answers":[1]}
+    ]
+  },
+  "instruction-files": {
+    "options": ["Read the root AGENTS.md, then services/import/AGENTS.override.md. Use the import directory’s instruction for that command","Both files in services/import after the root file","Only services/import/AGENTS.override.md because it replaces the entire root file","Read services/import/AGENTS.override.md, then the root AGENTS.md. Use the root instruction","Only read services/import/AGENTS.md because the standard filename takes priority in the working directory"],
+    "questions": [
+      {"prompt":"Codex starts in services/import. The root has AGENTS.md, and services/import has nonempty AGENTS.md and AGENTS.override.md files. Which project files will it read, and which instruction applies if they disagree about a command?","answers":[0]}
+    ]
+  },
+  "skill-loading": {
+    "options": ["Read names and descriptions first, open the selected SKILL.md, then load the resources the task needs","Load every SKILL.md and its attachments at startup, then choose by name","Execute each discovered skill’s scripts and then compare their results","Load only the description and reconstruct the commands from it","Load all skills’ examples first and consult descriptions only on error"],
+    "questions": [
+      {"prompt":"A client has dozens of skills. With progressive loading, how does it find the order-check instructions while conserving context?","answers":[0]}
+    ]
+  },
+  "tool-run-cost": {
+    "options": ["Include calls, retries and tokens across all runs, and track elapsed time and correctly completed tasks","Compare the duration of each tool’s last successful call","Compare only the mean number of pages for orders that were found","Remove the cost of runs whose output failed acceptance","Count every HTTP 200 as a correct completion when computing costs"],
+    "questions": [
+      {"prompt":"Direct lookup reads fewer pages, but the agent makes more retries. How do you compare cost per accepted result with the old tool on the same set of orders?","answers":[0]}
+    ]
+  },
+  "instruction-fallback": {
+    "options": ["Add AGENT.md to project_doc_fallback_filenames and start a new project session","Place AGENT.md beside a nonempty AGENTS.md and expect Codex to read both","List AGENT.md in .gitignore so Codex discovers it at startup","Link to AGENT.md from the README and expect automatic instruction import","Start a new session with default settings, relying on the similar filenames"],
+    "questions": [
+      {"prompt":"In another project the only instruction file is named AGENT.md. How can you configure Codex to read it automatically while keeping that filename?","answers":[0]}
+    ]
+  }
+}

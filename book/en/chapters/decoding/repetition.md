@@ -80,7 +80,7 @@ logit[token] -= frequency_penalty * count(token)
 ```
 
 !!! analogy "Everyday analogy"
-    Think of repeated parking offenses. A single warning that never changes resembles a presence penalty. A charge that grows with the number of offenses resembles a frequency penalty: each additional repetition increases the deduction.
+    At a copy shop each copy of a page costs two cents. One copy adds two cents to the bill and three add six. With a positive frequency penalty, each occurrence of a token likewise adds the same amount to the deduction. A presence penalty is like a one-time fee for the first copy of each distinct page.
 
 ### Comparing repeat, presence, and frequency penalties {#repeat-presence-frequency-penalty}
 

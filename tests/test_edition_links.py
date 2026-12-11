@@ -1,6 +1,7 @@
 """Check language navigation in the two distributed offline books."""
 
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import unittest
 
@@ -16,6 +17,10 @@ class BookPage(HTMLParser):
         self.alternates = {}
         self.anchors = set()
         self.chapters = []
+        self.headings = set()
+        self.in_article = False
+        self.in_quizzes = False
+        self.quiz_data = ""
         self.feed(path.read_text(encoding="utf-8"))
         self.close()
 
@@ -31,9 +36,45 @@ class BookPage(HTMLParser):
             self.anchors.add(attrs["id"])
         if tag == "article":
             self.chapters.append(attrs["data-path"])
+            self.in_article = True
+        if self.in_article and tag in {"h1", "h2", "h3", "h4", "h5", "h6"}:
+            self.headings.add(attrs["id"])
+        if tag == "script" and attrs.get("id") == "knowledgeBank":
+            self.in_quizzes = True
+
+    def handle_endtag(self, tag):
+        if tag == "article":
+            self.in_article = False
+        if tag == "script":
+            self.in_quizzes = False
+
+    def handle_data(self, data):
+        if self.in_quizzes:
+            self.quiz_data += data
 
 
 class EditionLinks(unittest.TestCase):
+    def test_quizzes_cover_headings_and_preserve_answers_across_languages(self):
+        banks = {}
+        for language in ("ru", "en"):
+            page = BookPage(DIST / language / "book_LLM.html")
+            bank = banks[language] = json.loads(page.quiz_data)
+            self.assertEqual(page.headings, set(bank["sections"]))
+            used = set()
+            for section, refs in bank["sections"].items():
+                with self.subTest(section=section, lang=language):
+                    self.assertGreaterEqual(len(set(refs)), 2)
+                    self.assertLessEqual(len(refs), 5)
+                    self.assertEqual(len(set(refs)), len(refs))
+                    used.update(refs)
+            self.assertEqual(used, set(bank["questions"]))
+        self.assertEqual(banks["ru"]["sections"], banks["en"]["sections"])
+        for ref, ru in banks["ru"]["questions"].items():
+            with self.subTest(ref=ref):
+                en = banks["en"]["questions"][ref]
+                self.assertEqual(len(ru["options"]), len(en["options"]))
+                self.assertEqual(sorted(ru["answers"]), sorted(en["answers"]))
+
     def test_offline_switch_and_shared_sections(self):
         paths = {code: DIST / code / "book_LLM.html" for code in ("ru", "en")}
         pages = {code: BookPage(path) for code, path in paths.items()}

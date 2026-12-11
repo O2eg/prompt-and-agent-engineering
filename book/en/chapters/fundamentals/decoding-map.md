@@ -48,7 +48,7 @@ Use this map as a reference. On a first reading, start with the [decoding walkth
 
 The grammar checks whether the selected token is allowed and participates in resampling if necessary. Stages that need probabilities use softmax. [An example where order matters](#12-sampler-chain)
 
-<h3>How the parameters interact</h3>
+### How the parameters interact {#decoding-interactions}
 
 The table describes the ordinary common sampler and its separate Mirostat branch. Color highlights compatible structural constraints and combinations where order or cumulative filtering deserves attention.
 

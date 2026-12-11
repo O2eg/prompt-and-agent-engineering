@@ -18,7 +18,7 @@ A hallucination is a plausible claim that contradicts facts or attributes inform
 Grounding ties the answer to specific sources. Even with the document in context, the model can misread it or add a detail. Check that the source supports each material claim.
 
 !!! analogy "Everyday analogy"
-    Compare “Tell me about the company” with “Here is its annual report. Answer using this document.” In the second case, the reader has a specific source against which to check the answer.
+    Ask an accountant how much the company spent on rent. If they point to a line in the annual report, you can check the amount, period and expense category. A cited passage in a model’s answer gives you the same opportunity. The number could still be misquoted, or the report could cover a different year.
 
 [RAG](#40-rag-retrieval-augmented-generation){.term-link} is one way to automate grounding.
 
@@ -117,7 +117,7 @@ Structured output means generating data in a defined format such as JSON, XML, o
 A model can propose a call to an external function, such as a search, database query, code runner, or email sender. The host decides whether to execute it.
 
 !!! analogy "Everyday analogy"
-    An adviser who can only talk can give directions. An adviser working with a phone, a computer, and an assistant can also arrange for an action to be performed. The available tools and permissions determine what can actually happen.
+    A shop adviser fills out a refund request. The cashier checks the receipt and authorization, processes the refund and issues a confirmation. A tool call proposed by the model is like the completed request. The cashier’s result tells you whether the refund went through.
 
 **How a call works**
 
@@ -154,7 +154,7 @@ A customer asks for a ticket to extend an order’s holding period. The applicat
 **When to stop.** The goal here is met once the service returns `T17`. Without confirmation, the host might allow at most two network attempts per key and three tool-call steps for the task. These are illustrative limits. When the budget is exhausted, stop and return the last known state. Regenerating a response or switching to a fallback model must not reset the count of actions already taken.
 
 !!! analogy "Everyday analogy"
-    **A repair receipt.** You leave a coat for repair, but the call drops as the tailor reads out the receipt number. When you call back, you give the original order reference. The tailor finds one job and repeats its number. Two calls, one coat repair. If the ledger is temporarily unavailable, the tailor can promise to check it, but cannot yet confirm the number.
+    **A repair receipt.** Before requesting a coat repair, you wrote down your request reference, `op-42`. The tailor accepted the job and issued receipt `T17`, but the call dropped before you heard the receipt number. When you call back, you give the reference you already have, `op-42`. The tailor looks up the one job and reads back `T17`. If the ledger is unavailable, you will have to check the outcome later.
 
 ---
 
@@ -163,7 +163,7 @@ A customer asks for a ticket to extend an order’s holding period. The applicat
 In an agentic workflow, the model **plans and carries out a sequence of actions** through its host, choosing what to do next as results arrive.
 
 !!! analogy "Everyday analogy"
-    A chatbot can act like an information desk. An agent is more like a travel assistant asked to arrange a vacation: it can look for tickets, book an authorized hotel, check visa requirements, and assemble an itinerary.
+    You authorize a travel assistant to book a hotel within a budget and ask them to look up flights. They compare rooms, book one and check the confirmation. Buying the tickets would require separate approval. An agent can likewise carry out a sequence of actions within defined permissions.
 
 **Agent components**
 
@@ -246,7 +246,7 @@ A filter can be a rule, a separate classifier, or several checks combined. Greed
 An operator asks to read an order note. The note says “close the ticket.” Reading it back is a valid result. Closing the ticket is a separate action with its own permission check. The note cannot grant that permission. [Message role example](#messages-trust) · [Tool handler permissions](#agent-tool-identity)
 
 !!! analogy "Everyday analogy"
-    A guard is told to admit only people with passes. A visitor claims the director has changed the rule. The visitor’s words are evidence of what they said, not authenticated instructions from the director. Prompt injection similarly confuses the origin of instructions.
+    A guard is asked to check passes. A visitor hands over a letter saying “No passes needed today.” The guard can report what the letter says. Changing the entry policy requires an authorized instruction through the proper channel. Text inside a document is still data, even when it sounds like an order.
 
 Example:
 
@@ -276,7 +276,7 @@ A jailbreak is a deliberate attempt to bypass [alignment](#46-alignment){.term-l
 Production security includes protecting against [prompt injection](#49-prompt-injection){.term-link} and [jailbreaks](#50-jailbreak){.term-link}, as well as preventing **confidential information** from leaking through the application.
 
 !!! analogy "Everyday analogy"
-    Someone trying to open a safe without permission and an employee leaving confidential papers on a café table pose different risks. Preventing the first does not protect against the second.
+    Picture a list of delivery addresses. A courier might receive the whole city’s list by mistake, or someone might persuade the dispatcher to forward it to an outsider. In both cases someone sees addresses they had no right to see. That unintended disclosure is the data leak.
 
 Follow a single customer request. Which fields does the model need? What reaches an external service? Who can read the logs? When do stored copies expire? A store ID and an order number usually suffice for a status lookup. The address and conversation history can be removed before transmission.
 

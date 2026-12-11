@@ -1,0 +1,143 @@
+{
+  "classification-contract": {
+    "options": ["Allow the record because every required field is known and passes","Route the record to a human for review","Reject the record until the optional field is supplied","Replace every missing value with NO and decide automatically","Treat null as a technical error and retry until the model returns true or false"],
+    "questions": [
+      {"prompt":"All five required checks allow use. The optional Face visible field is absent. What should the service do?","answers":[0]},
+      {"prompt":"No known condition blocks the record, and one required field is missing. The classifier returned the agreed value null. What does the application do next?","answers":[1]}
+    ]
+  },
+  "rule-witness": {
+    "options": ["The triggered rule and the corresponding field in the source record","A confidence percentage without a reference to the source field","Only the validator's confirmation that the JSON type is valid","A summary of all rules without identifying the condition that fired","An explanation using a similar record that received the same label"],
+    "questions": [
+      {"prompt":"An operator disputes the rejection of a particular record. What evidence in the model's answer can the operator verify directly against that record?","answers":[0]}
+    ]
+  },
+  "factorial-inference": {
+    "options": ["Record the outcomes for these two records and test the effect on a broader labeled set","Treat the order as a universal rule for every classifier","Count false approvals, false rejections and unparseable responses separately","Exclude all unparseable responses before comparing variants","Attribute every label change solely to the extra phrase"],
+    "questions": [
+      {"prompt":"Putting the rule first gave the expected labels on two records. What next step does that evidence support?","answers":[0]},
+      {"prompt":"All four prompts are tested on labeled records. How should errors be reported so that each kind of failure stays visible?","answers":[2]}
+    ]
+  },
+  "order-test": {
+    "options": ["Swap only the complete rule and input blocks","Keep roles, separators and input values constant","Remove the explanation only from the second prompt","Change both model and prompt order","Compare different records in the two runs"],
+    "questions": [
+      {"prompt":"Which choices isolate the effect of block order?","answers":[0,1]},
+      {"prompt":"The report attributes a difference to order. Which additional edit creates the specific confound in the original A/B example?","answers":[2]}
+    ]
+  },
+  "rule-code": {
+    "options": ["Use a deterministic branch on the trusted field","Extract a field from a free-text description","Ask a model to interpret a verified Boolean on every request","Treat an absent field as false","Let a high rating override a mandatory constraint"],
+    "questions": [
+      {"prompt":"An upstream system already supplied a reliable Boolean and the decision rule is fixed. How should the application apply it?","answers":[0]},
+      {"prompt":"The same feature now arrives only in prose. Which earlier step might benefit from a model?","answers":[1]}
+    ]
+  },
+  "factorial": {
+    "options": ["Compare A with D","Compare A with C","Compare D with B","Compare C with B","Compare A with B"],
+    "questions": [
+      {"prompt":"In the four-way experiment A and D have the extra phrase, B and C omit it. Which comparisons change only block order?","answers":[0,3]},
+      {"prompt":"In the same experiment A and C put data first, B and D put rules first. Which comparisons isolate the extra phrase?","answers":[1,2]}
+    ]
+  },
+  "reproduce": {
+    "options": ["Keep the exact formatted input","Record model revision, template and sampler settings","Describe the prompt from memory","Treat two records as an error-rate estimate for all users","Replace the NO explanation with the YES explanation"],
+    "questions": [
+      {"prompt":"What must travel with the label table to make the experiment repeatable?","answers":[0,1]},
+      {"prompt":"Which artifact would reveal that a blank separator or the wording of the NO case changed?","answers":[0]}
+    ]
+  },
+  "seen": {
+    "options": ["Inspect the input after chat templating and truncation","Check whether the rule is still present in that input","Infer the input from the answer's tone","Assume the text in the editor reached the model unchanged","Increase top-K to restore a truncated rule"],
+    "questions": [
+      {"prompt":"Two requests look identical in the editor but behave differently. Which representation should you compare?","answers":[0]},
+      {"prompt":"Logs show the context was shortened. What is the most direct test of the lost-rule hypothesis?","answers":[1]}
+    ]
+  },
+  "fields": {
+    "options": ["UNKNOWN","NO","YES","Whichever value makes the product eligible","The most frequent class in training"],
+    "questions": [
+      {"prompt":"A report says “possibly present,” and the feature is not verified. Which value preserves the uncertainty?","answers":[0]},
+      {"prompt":"An inspection explicitly checked the feature and found it absent. Which value records that distinct result?","answers":[1]}
+    ]
+  },
+  "prefix-diag": {
+    "options": ["Use exactly the same generated prefix through the colon","Identify the first differing continuation token","Compare logits after different output prefixes","Ignore spaces when determining token IDs","Infer raw logits from the final Boolean alone"],
+    "questions": [
+      {"prompt":"Which steps make a token-level comparison of true and false interpretable?","answers":[0,1]},
+      {"prompt":"After fixing the response prefix, where would you inspect the alternative token scores first?","answers":[1]}
+    ]
+  },
+  "unknown-rule": {
+    "options": ["Reject on a verified blocking feature","Send a case with only missing evidence for review","Approve because most features look favorable","Treat UNKNOWN as a verified negative","Resolve conflicts by whichever field comes first"],
+    "questions": [
+      {"prompt":"One verified blocker suffices under the stated decision rule. What if other fields look good?","answers":[0]},
+      {"prompt":"No blocker was observed but a required field is UNKNOWN. What preserves the intended three-way decision?","answers":[1]}
+    ]
+  },
+  "sentiment": {
+    "options": ["Positive sentiment","Negative sentiment","Send for review","Publish immediately","Neutral sentiment"],
+    "questions": [
+      {"prompt":"A happy café customer uses a word on the review list. What should the example classifier conclude?","answers":[0,2]},
+      {"prompt":"Replace the flagged word with an ordinary intensifier, leaving the praise intact. Which results should now hold?","answers":[0,3]}
+    ]
+  },
+  "product": {
+    "options": ["Hide the uncertified product","Enforce the stock condition separately","Publish because the rating is high","Infer certification from “premium”","Attribute all changes to prompt order"],
+    "questions": [
+      {"prompt":"The tea is in stock and highly rated but certification is NONE. Which decision matches the rule?","answers":[0]},
+      {"prompt":"The second prompt adds a new reason to hide an item. Which requirement must now be tested as well?","answers":[1]}
+    ]
+  },
+  "parcel": {
+    "options": ["INSPECT","ACCEPT","HOLD","Accept if the rating exceeds 4.5","Infer the seal condition from the product name"],
+    "questions": [
+      {"prompt":"The seal is UNKNOWN and the seller has a 4.9 rating. Which outcome is expected?","answers":[0]},
+      {"prompt":"The same parcel's seal has now been checked and is broken. What should the counter do?","answers":[2]}
+    ]
+  },
+  "hard-rule": {
+    "options": ["State the mandatory condition explicitly","Test an otherwise attractive record with that one blocker","Phrase the rule as a mild preference","Add praise for desirable records only","Use a higher temperature to enforce priority"],
+    "questions": [
+      {"prompt":"A product must be hidden whenever certification is missing. How should the instruction express this?","answers":[0]},
+      {"prompt":"Which test most directly distinguishes a mandatory veto from a preference?","answers":[1]}
+    ]
+  },
+  "decision-table": {
+    "options": ["false","null","true","Omit the field","Return the string \"unknown\""],
+    "questions": [
+      {"prompt":"In the template, Famous person is YES and Violence is UNKNOWN. Which JSON value should can_be_used contain?","answers":[0]},
+      {"prompt":"Change Famous person to NO and leave Violence UNKNOWN, with all other required features passing. What value is expected now?","answers":[1]},
+      {"prompt":"The final unknown feature is verified as safe and all required features pass. What value is expected now?","answers":[2]}
+    ]
+  },
+  "classification-error": {
+    "options": ["A false approval","A false rejection","An unparseable response","A correct rejection","A correct approval"],
+    "questions": [
+      {"prompt":"The reference is false for a confirmed blocker, but the model returns valid JSON with true. How should the run log classify this?","answers":[0]},
+      {"prompt":"The reference is false, but generation ended after the opening brace. Which counter captures that failure separately?","answers":[2]},
+      {"prompt":"All required fields are known and the rules allow use. The model returns valid JSON with false. Which error counter should include this record?","answers":[1]}
+    ]
+  },
+  "counterfactual": {
+    "options": ["Keep the record and change only the block order","Keep the order and change only the explanation","Replace the whole model and the prompt","Count YES and NO together without distinguishing errors","Compare only the most favorable seed"],
+    "questions": [
+      {"prompt":"Which paired edit investigates whether moving the rule before the data changes this label?","answers":[0]},
+      {"prompt":"The description may prime the answer even with the same structured fields. Which contrast tests that explanation?","answers":[1]}
+    ]
+  },
+  "label-scores": {
+    "options": ["The score for a particular token at a fixed prefix","The frequency of a complete Boolean across sampled runs","A guaranteed probability that the business decision is correct","A measurement of attention weights from final labels","The model's full score vector reconstructed from one sample"],
+    "questions": [
+      {"prompt":"Which observation does a next-token log probability describe?","answers":[0]},
+      {"prompt":"You rerun a prompt with many seeds and count the times that the parsed result is true. What have you estimated?","answers":[1]}
+    ]
+  },
+  "transfer": {
+    "options": ["Retest on the same labeled inputs for the new model","Record its tokenizer and chat template","Copy the old label frequencies as an invariant","Infer the best order from parameter count","Call results from two models a controlled test of order alone"],
+    "questions": [
+      {"prompt":"The old model did best with the rule first. How do you find out whether that carries over to another model?","answers":[0]},
+      {"prompt":"Which details may change the actual token sequence even if the request's visible text is unchanged?","answers":[1]}
+    ]
+  }
+}

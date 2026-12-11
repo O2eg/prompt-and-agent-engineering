@@ -32,10 +32,10 @@ Specify the inputs, the task, and a verifiable result. A long explanation may di
 
 ## 52. Multimodal models {#52-multimodal}
 
-Multimodal models can accept inputs beyond text, including **images, audio, video, and documents** such as PDFs or tables. GPT-4o, Claude 3.5, and Gemini are examples of model families with multimodal capabilities. Supported input types vary.
+A multimodal model can work with **more than one kind of input**, such as text and images. Which inputs it can accept directly depends on the model and interface. When you upload a PDF, the application may send page images, extracted text, or both to the model.
 
 !!! analogy "Everyday analogy"
-    A text-only exchange is like consulting an expert by letter. On a video call, the expert can also see the object you hold up, listen to what you say, or inspect a shared document. The available inputs affect what questions they can answer.
+    You need a replacement window handle. In a letter you can describe its shape. On a video call you can also show the fitting up close so the repairer sees where the screws go. With a model, if the answer depends on a photograph, check that the interface actually passes the image through.
 
 ### How images become model inputs {#52-image-tokens}
 
@@ -114,7 +114,7 @@ Reference answers and an analysis of discrepancies are enough for this compariso
 
 ### LLM-as-a-Judge {#53-llm-as-judge}
 
-A common approach uses a capable model such as GPT-4o or Claude to evaluate answers from a different model, or from the same model with another prompt. Give the judge the original question, the answer, and the assessment criteria.
+To evaluate a model’s answer, you can give Chat GPT or Claude the original question, the answer, and the assessment criteria. Ask the judge to apply those criteria and explain its rating. You can also use this approach to compare answers from the same model under different prompts.
 
 !!! analogy "Everyday analogy"
     An intern does the work, and an experienced colleague scores it using your criteria. That saves you reviewing everything yourself, but the reviewer can still make mistakes.
@@ -182,7 +182,7 @@ chapters → summarize each chapter with clause references → do the summaries 
 ```
 
 !!! analogy "Everyday analogy"
-    Imagine counting mentions of “budget” in a 500-page report. One reader could take a week. Divide it into 50 pieces and let 50 people count in parallel (map). One person can then add their totals (reduce), potentially finishing in an hour.
+    To count mentions of “budget” in a 500-page report, give each reader a different set of pages and have them count the mentions on those pages (map). Then add the counts (reduce). The readers can work in parallel. If you also need to explain an overrun, the final step has to connect explanations from different chapters.
 
 Even chapter summaries may not fit into a single request for a large book. Combine them in levels, reserving room for each result. If a contract states a rule at the beginning and an exception in an appendix, independent summaries can lose that relationship. Retain source references, test questions that span chunks, and budget for both time and calls.
 
@@ -277,7 +277,7 @@ A **prompt registry** stores prompts centrally along with metadata:
 **Using evals in a release.** Run a paired comparison on the [release regression set](#eval-paired-holdout) for each candidate prompt. Define the allowed accuracy change and maximum critical-error rate beforehand. For example, a confirmed disclosure of another store’s order blocks release even if average accuracy improves. Account for uncertainty and sample size: seeing no errors in ten requests says little about a rare failure. Save the versions, new error examples, and reason for the decision. After CI, continue to [checks on real traffic](#production-rollout).
 
 !!! analogy "Everyday analogy"
-    In a factory, a new part is inspected before it is fitted into a machine. A prompt evaluation serves as a similar check before a production rollout.
+    Before fitting a part, a factory worker checks its diameter with a gauge. An oversized part gets set aside. A crack inside the metal can still slip through. Prompt evaluations before a rollout catch the kinds of failures their checks cover.
 
 A model name can be a moving alias or a specific snapshot. Record the actual revision returned when available. Before switching, compare old and new configurations on the same examples for errors, latency, and cost.
 

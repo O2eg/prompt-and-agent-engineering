@@ -24,6 +24,6 @@ Stages in a sampler chain can change candidate scores or exclude candidates.
 - **[Repeat penalty](#51-repeat-penalty){.term-link}** penalizes tokens that have already appeared.
 
 !!! analogy "Everyday analogy"
-    Imagine water passing through successive filters. The first removes coarse particles, the next acts on what got through, and only the remaining water reaches the tap. Likewise, the next selection stage sees only the surviving candidates. Order and settings both matter.
+    At a library, you put the five most popular books on the table, then set aside those borrowed far less often than the leader. The second step can only act on the books that survived the first. Token filters likewise operate in sequence. A book’s popularity, like a token’s probability, says little by itself about factual accuracy.
 
 **Further reading.** See [Part 2: Decoding parameters](#1) for individual settings, interactions, conflicts, and starting configurations. [Part 3: Prompt structure](#llm) explores how changing a prompt changes the distribution used in [sampling](#sampling){.term-link}.

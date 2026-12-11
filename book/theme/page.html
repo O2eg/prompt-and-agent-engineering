@@ -24,7 +24,17 @@ $book_css
           $header_links
         </div>
         <h1 id="pageTitle" tabindex="-1">$page_title</h1>
-        <p class="build-date">$build_label: <time id="buildDate" datetime="$built_at">$built_at</time></p>
+        <div class="header-metadata">
+          <p class="build-date">$build_label: <time id="buildDate" datetime="$built_at">$built_at</time></p>
+          <div class="learning-progress" id="learningProgress" role="group" tabindex="0"
+               aria-labelledby="progressLabel" aria-describedby="progressHint" data-summary="$progress_summary" hidden>
+            <strong id="progressLabel">$progress_label</strong>
+            <progress value="0" aria-hidden="true"></progress>
+            <span class="progress-count" role="status" aria-atomic="true"></span>
+            <span class="mistakes-total" role="status" aria-atomic="true">$mistakes_label: <span id="mistakesTotal">0</span></span>
+            <span id="progressHint" role="tooltip">$progress_hint</span>
+          </div>
+        </div>
         <nav class="project-links" aria-label="$project_links_label">
           <a href="https://github.com/O2eg/prompt-and-agent-engineering" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -100,11 +110,33 @@ $chapters
     </main>
   </div>
   <footer class="footer">$offline_label</footer>
+  <dialog id="knowledgeDialog" class="knowledge-dialog" aria-labelledby="knowledgeTitle"
+          data-start="$quiz_start" data-done="$quiz_done" data-single="$quiz_single"
+          data-multiple="$quiz_multiple" data-correct="$quiz_correct" data-incorrect="$quiz_incorrect"
+          data-incomplete="$quiz_incomplete" data-missing="$quiz_missing"
+          data-summary="$quiz_summary" data-unsaved="$quiz_unsaved"
+          data-countdown="$quiz_countdown" data-locked="$quiz_locked">
+    <form id="knowledgeForm">
+      <header class="knowledge-header">
+        <h2 id="knowledgeTitle"></h2>
+        <button type="button" class="knowledge-close">$quiz_close</button>
+      </header>
+      <div class="knowledge-questions" role="group" aria-labelledby="knowledgeTitle" tabindex="0"></div>
+      <div class="knowledge-footer">
+        <p class="knowledge-feedback" role="status" data-result="incorrect"></p>
+        <button type="submit" class="knowledge-action">$quiz_submit</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="application/json" id="knowledgeBank">$quizzes</script>
   <script id="licenses" type="text/plain">
 $licenses
   </script>
   <script>
 $highlight_js
+  </script>
+  <script>
+$knowledge_js
   </script>
   <script>
 $book_js

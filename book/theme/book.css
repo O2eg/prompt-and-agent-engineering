@@ -1,4 +1,166 @@
 /* Book-specific content on top of the documentation theme. */
+html {
+  scrollbar-gutter: stable;
+  --quiz-correct: #8de5ac;
+  --quiz-incorrect: #ffaaa8;
+}
+html[data-theme="light"] {
+  --quiz-correct: #14652e;
+  --quiz-incorrect: #a32327;
+}
+.header-metadata { display: grid; justify-items: start; gap: .3rem; margin: 10px 0 7px; }
+.header-metadata .build-date { margin: 0; }
+.learning-progress {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .25rem .55rem;
+  font-size: 13px;
+  cursor: help;
+}
+.learning-progress:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.learning-progress [role="tooltip"] {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 0;
+  inset-block-end: 100%;
+  width: min(21rem, calc(100vw - 3.5rem));
+  padding: .5rem .75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 3px 12px var(--shadow);
+}
+.learning-progress:is(:hover, :focus):not(.hint-dismissed) [role="tooltip"] { display: block; }
+.learning-progress strong { color: var(--accent-fg); }
+.progress-count, .mistakes-total { color: var(--header-fg); font-variant-numeric: tabular-nums; }
+.learning-progress progress {
+  width: 4.5rem;
+  height: .45rem;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--line);
+  accent-color: var(--accent);
+  appearance: none;
+}
+.learning-progress progress::-webkit-progress-bar { background: var(--line); border-radius: inherit; }
+.learning-progress progress::-webkit-progress-value { background: var(--accent); border-radius: inherit; }
+.learning-progress progress::-moz-progress-bar { background: var(--accent); border-radius: inherit; }
+
+:is(.markdown-body, .navigation) .topic-learned { color: var(--quiz-correct); }
+.navigation .nav-title { display: block; }
+@supports (background-clip: text) {
+  @media screen and (forced-colors: none) {
+    :is(.markdown-body, .navigation) .topic-learned {
+      --shimmer-width: 14rem;
+      color: transparent;
+      background-image: linear-gradient(105deg, var(--text) 40%, var(--quiz-correct) 49% 51%, var(--text) 60%);
+      background-size: var(--shimmer-width) 100%;
+      background-clip: text;
+      text-shadow: 0 0 .16em color-mix(in srgb, var(--quiz-correct) 52%, transparent),
+                   0 0 .48em color-mix(in srgb, var(--quiz-correct) 48%, transparent);
+    }
+    .markdown-body .topic-learned code { color: inherit; background: transparent; }
+    .topic-learned mark.search-highlight { text-shadow: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .topic-learned { background-position-x: calc(var(--shimmer-phase, 0) * var(--shimmer-width)); }
+    }
+  }
+}
+html:has(.knowledge-dialog[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.knowledge-panel {
+  display: grid;
+  justify-items: center;
+  gap: .45rem;
+  margin: 1.25rem 0;
+  padding: .8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-soft);
+  text-align: center;
+}
+.knowledge-panel > span, .knowledge-hint { color: var(--muted); font-size: .85rem; }
+.knowledge-panel > strong { color: var(--quiz-correct); }
+.knowledge-panel small { color: var(--muted); }
+.knowledge-action:disabled {
+  color: var(--muted);
+  background: var(--panel);
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+.knowledge-action, .knowledge-close {
+  padding: .5rem .85rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  color: var(--accent-fg);
+  background: var(--accent-soft);
+  font: inherit;
+  cursor: pointer;
+}
+.knowledge-dialog {
+  box-sizing: border-box;
+  width: min(42rem, calc(100% - 1.5rem));
+  padding: 0;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  overflow: clip;
+}
+.knowledge-dialog form {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: 85vh;
+  max-height: 85dvh;
+  padding: 1.2rem;
+}
+.knowledge-questions {
+  min-width: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline: .25rem;
+  border-block: 1px solid var(--line);
+}
+.knowledge-footer { padding-top: .75rem; }
+@media (max-height: 480px) {
+  .knowledge-dialog form { max-height: 94vh; max-height: 94dvh; padding: .5rem .75rem; }
+  .knowledge-dialog .knowledge-feedback { margin-block: .25rem; }
+  .knowledge-footer { padding-top: .25rem; }
+}
+.knowledge-dialog::backdrop {
+  background: rgb(0 0 0 / .48);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.knowledge-dialog button[type="submit"] { display: block; margin-inline: auto; }
+.knowledge-header { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; padding-bottom: .5rem; }
+.knowledge-header h2 { font-size: 1.2rem; margin: .2rem 0; overflow-wrap: anywhere; }
+.knowledge-dialog fieldset { margin: 1rem 0; padding: .65rem .85rem; min-width: 0; border: 1px solid var(--line); }
+.knowledge-dialog legend { padding: 0 .25rem; font-weight: 650; max-width: 100%; }
+.knowledge-dialog label { display: flex; align-items: baseline; gap: .6rem; padding: .35rem 0; cursor: pointer; }
+.knowledge-dialog input { flex: none; accent-color: var(--accent); }
+.knowledge-hint { margin: .25rem 0; }
+.knowledge-dialog [data-result="correct"] { color: var(--quiz-correct); }
+.knowledge-dialog [data-result="incorrect"] { color: var(--quiz-incorrect); }
+.knowledge-dialog label[data-result] input { accent-color: currentColor; color: inherit; }
+.knowledge-dialog .answer-mark { font-weight: 700; }
+.knowledge-result, .knowledge-feedback {
+  margin: .75rem 0;
+  padding: .5rem .75rem;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: var(--panel-soft);
+  text-align: center;
+  font-weight: 600;
+}
+.knowledge-result:empty, .knowledge-feedback:empty { display: none; }
+@media print { .knowledge-panel, .knowledge-dialog { display: none; } }
 .project-links {
   display: flex;
   flex-wrap: wrap;
