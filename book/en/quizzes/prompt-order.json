@@ -157,5 +157,65 @@
     "questions": [
       {"prompt":"You have two labelled photos and two prompts with the same rule. One places the rule before the photo description and one places it after. Which four results let you compare the orders on both photos?","answers":[0],"explanation":"Each photo needs a pair of decisions. You can then see whether changing the block order changes the label on the same record."}
     ]
+  },
+  "order-prefix-case": {
+    "options": ["The positions and the tokens preceding each position change","The model receives only the first block","The last block automatically becomes a system message","Only half the prompt is visible before generation starts"],
+    "questions": [
+      {"prompt":"Two requests both fit the context window. One puts the rule before the product description and the other puts it after. The block texts match. Why can scores for the first output label still differ?","answers":[0],"explanation":"A causal decoder uses positions and the visible prefix to compute representations. Reordering the blocks changes both."}
+    ]
+  },
+  "release-checklist-case": {
+    "options": ["An agreed decision for a missing field and a test card that omits it","Another card with a certificate","A new seed for the same complete card","The average word count across product names"],
+    "questions": [
+      {"prompt":"Before release, a classifier was tested only with a known certificate value. Real product cards sometimes omit the field. What else should you prepare?","answers":[0],"explanation":"Missing input exercises a separate rule branch. Define its expected decision before scoring the answer."}
+    ]
+  },
+  "classification-fields-case": {
+    "options": ["Positive sentiment, send for review","Negative sentiment, send for review","Positive sentiment, publish now","Neutral sentiment, publish now"],
+    "questions": [
+      {"prompt":"A customer praises the coffee but uses a word on the manual review list. Sentiment and publication policy are scored separately. Which pair of labels is expected?","answers":[0],"explanation":"Praise determines sentiment. The flagged word determines the publication route."}
+    ]
+  },
+  "truncated-rule-case": {
+    "options": ["The actual input after templating and length handling","Only the source template in the repository","Average answer length for short requests","The model’s download-page description"],
+    "questions": [
+      {"prompt":"A classifier fails only on long descriptions. The source prompt includes the rule before formatting. What should you inspect to see whether the rule reached the model?","answers":[0],"explanation":"The application can truncate text between the source prompt and the input sent to the model."}
+    ]
+  },
+  "wrong-label-leads": {
+    "options": ["The incorrect YES gains a larger probability advantage","NO must become the leader","The labels become equally likely","The reference directly supplies the correct label"],
+    "questions": [
+      {"prompt":"The reference label is NO, but YES currently leads. The candidate set is fixed. What happens when positive temperature drops from 1 to 0.5?","answers":[0],"explanation":"Scaling amplifies the existing gap. It receives no additional information about the reference."}
+    ]
+  },
+  "excluded-label-case": {
+    "options": ["Zero","0.15","One in two","It depends only on the seed"],
+    "questions": [
+      {"prompt":"Three single-token labels have probabilities 0.50, 0.35 and 0.15. The third is correct. The decoder applies top_k = 2 before sampling. What chance does the correct label have at this step?","answers":[0],"explanation":"The third label was excluded by rank before the draw."}
+    ]
+  },
+  "boolean-schema-case": {
+    "options": ["{\"accepted\":true}","{\"accepted\":false}","{\"accepted\":\"true\"}","{\"accepted\":}"],
+    "questions": [
+      {"prompt":"A box with a broken seal should receive false. The grammar requires a Boolean accepted field. Which answer passes the grammar but fails the decision check?","answers":[0],"explanation":"The value true has the right type but accepts a box with a broken seal."}
+    ]
+  },
+  "paired-seed-case": {
+    "options": ["Repeat 7, 11 and 19 on the same inputs","Choose three different numbers","Use only the best-performing seed","Disable sampling only for the second version"],
+    "questions": [
+      {"prompt":"You compare two block orders with sampling. For the first you used seeds 7, 11 and 19. Which seeds should you use for the second to make a paired comparison?","answers":[0],"explanation":"Each first-version result then has a partner with the same input and seed."}
+    ]
+  },
+  "order-filter-confound": {
+    "options": ["Rerun both orders with the same top_k and all other settings held fixed","Compare only the best answers from the existing runs","Increase top_k only for B","Average the labels from A and B"],
+    "questions": [
+      {"prompt":"In run A the rules come first and top_k = 1. In run B they come last and top_k = 10. How do you test the effect of order itself?","answers":[0],"explanation":"Changing both the filter and block order leaves two possible explanations for different answers."}
+    ]
+  },
+  "conflicting-rules-case": {
+    "options": ["Which rule takes priority and the expected label for that card","Which seed returns “show” more often","Which block is shorter in characters","How many words the item name contains"],
+    "questions": [
+      {"prompt":"Rules say “show everything in stock” and “hide uncertified products.” An item is in stock and uncertified. What must be settled before experimenting with block order?","answers":[0],"explanation":"Without a decision for the conflict, you have no reference against which to score the resulting labels."}
+    ]
   }
 }

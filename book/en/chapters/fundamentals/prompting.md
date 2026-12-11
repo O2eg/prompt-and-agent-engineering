@@ -132,7 +132,10 @@ In chain-of-thought (CoT) prompting, examples or answers include intermediate so
 
 A model’s dedicated reasoning mode and how its tokens are exposed depend on the API. [Reasoning models](#51-reasoning-models)
 
-**Connection to [token probability](#20-token-probability-log-probability){.term-link}.** Generated intermediate steps use tokens. Each token added to the sequence can affect the probabilities of later continuations.
+If the model gets an invoice wrong, ask for each line amount before discount, the discount amount and the final total. You can check those values against quantities and prices. Written steps use tokens and can affect [the probabilities of what follows](#20-token-probability-log-probability).
+
+!!! analogy "Everyday analogy"
+    The total at the checkout seems high. On the receipt you can see what two packs of coffee cost and whether the discount was applied. Intermediate amounts in a model’s answer give you the same opportunity.
 
 ---
 

@@ -74,7 +74,7 @@
     "options": ["Reproduce the reported result","For one request, compare the store sent by the form, the service status and the status on screen","Record the observed values at each step","Treat the agent's intended command as completed","Edit both suspected causes before measuring anything"],
     "questions": [
       {"revision":2,"prompt":"An operator entered A-17 in Passage and saw “Ready for pickup”. The Passage record says “Shipped”. Which first step shows whether you can reproduce the complaint before editing the code?","options":["Repeat the A-17 lookup in Passage the same way on the current version and record the displayed status","Look up A-17 in Depot only","Change the lookup condition and run the example for the first time after the fix","Open the data file and reread the expected status","Check another order that exists only in Passage"],"answers":[0],"explanation":"Reproduction needs the same store, number and lookup path, plus the actual result from the original version. You can then investigate the discrepancy."},
-      {"prompt":"The command-line lookup returns the correct status, but the web form shows another store’s. The form might have sent the wrong store or displayed an old response. How would you locate the error?","answers":[1,2]}
+      {"prompt":"You have reproduced the A-17 issue at Passage. The CLI showed “Shipped,” but the form showed “Ready for pickup.” Which two actions on that form request will help locate the discrepancy?","answers":[1,2],"explanation":"Record the observations in the session’s Markdown log in md_protocols/. If the form sent passage and the API returned “Shipped” but the screen showed “Ready for pickup,” inspect how the form handles the response. Reproducing the symptom alone does not capture those values."}
     ]
   },
   "method": {
@@ -314,7 +314,7 @@
     "options": ["A timestamped Markdown file in md_protocols/","The revision and uncommitted changes","The observed command result and next step","A reconstructed account based only on chat intentions","Credentials needed to reproduce production access"],
     "questions": [
       {"prompt":"Which artifact is the session's development log?","answers":[0]},
-      {"prompt":"What should that log preserve so another agent can verify where to continue?","answers":[1,2]}
+      {"prompt":"A timestamped Markdown file already exists in md_protocols/. Which two entries belong inside it so another agent can verify the state of the work and resume?","answers":[1,2],"explanation":"The revision and local edits identify the code under test. The command, its observed result and the next step show where to resume. The filename alone cannot tell you that."}
     ]
   },
   "resource-auth": {
@@ -410,6 +410,72 @@
     "options": ["The task you gave the agent","A list of commands the agent plans to run","The expected status from the support ticket","The command that ran, including the store and number, its actual output and its exit code","The names of files the agent requested permission to read"],
     "questions": [
       {"prompt":"The agent writes, “I will check the lookup from the command line.” What would let you tell from the work log whether the check ran and what it returned?","answers":[3],"explanation":"The executed command and its result make the check reproducible. The task and the plan describe work still to be done."}
+    ]
+  },
+  "method-unknown-case": {
+    "options": ["Prepare a case where the two rules produce different answers for discussion with the data owner","Strip leading zeros from all orders","Treat the program’s current answer as agreed policy","Choose whichever rule requires less code"],
+    "questions": [
+      {"prompt":"Support has not decided whether 0017 and 17 identify the same order. What can you ask the agent to do before implementation?","answers":[0],"explanation":"A concrete case exposes the unresolved decision. The engineer can agree on expected behavior with the data owner."}
+    ]
+  },
+  "spec-acceptance-case": {
+    "options": ["An example with the same number in two stores and the expected status for each","A requirement that lookup be convenient","The agent client to use for implementation","A request to return a nonempty string"],
+    "questions": [
+      {"prompt":"md_specs/order-status.md currently says only “find an order by number.” Which addition lets you test whether the selected store matters?","answers":[0],"explanation":"Two different expected statuses for one number expose a lookup that ignores the store."}
+    ]
+  },
+  "harness-fresh-run": {
+    "options": ["Document or automate the path setup and repeat the check in a clean session","Copy the old success message into the log","Ask the agent to guess the path from the project name","Change the expected result to an empty string"],
+    "questions": [
+      {"prompt":"A check passes in your terminal. A fresh agent session cannot repeat it because the test-data path existed only in the old terminal. What should you change in the project environment?","answers":[0],"explanation":"A fresh run tests whether the project files and instructions are sufficient to reproduce the check."}
+    ]
+  },
+  "cli-regression-case": {
+    "options": ["The command prints “Order not found” but exits with 0","The command prints a different status and exits with 1","The command prints nothing and exits with 1","The command prints another store’s status"],
+    "questions": [
+      {"prompt":"A manual CLI check expected “Order not found” and exit code 1. Its replacement test checks only the text. Which regression will it miss?","answers":[0],"explanation":"The exit code is part of the result for a script calling the CLI. Check it separately."}
+    ]
+  },
+  "store-miss-case": {
+    "options": ["“Order not found,” exit code 1","The Depot status, exit code 0","An empty status, exit code 0","The last displayed status, exit code 1"],
+    "questions": [
+      {"prompt":"B-04 exists only at Depot. Under the agreed selected-store-only rule, what should the operator get when looking for B-04 at Passage?","answers":[0],"explanation":"A miss in the selected store ends the lookup. The other store’s record is outside its scope."}
+    ]
+  },
+  "context-first-read": {
+    "options": ["The path, command and expected status, followed by the relevant code","The whole archive before the first run","The chat without the command or expected status","All previous test output without identifying the relevant test"],
+    "questions": [
+      {"prompt":"A fresh session must reproduce one lookup error. You have the path to orders.py, the operator’s command, the expected status and 300 pages of support chat. What should go into context first?","answers":[0],"explanation":"Those three facts define a reproducible check. Fetch more history when a specific question calls for it."}
+    ]
+  },
+  "parallel-contract-case": {
+    "options": ["One return contract with examples for a hit and a miss","Who gets to edit the shared function first","Whose proposed reply is longer","Branch names without discussing the data"],
+    "questions": [
+      {"prompt":"One agent edits the CLI and another edits the form. Both call the lookup function and propose different return formats. What should you agree on before parallel edits?","answers":[0],"explanation":"Examples for the shared interface let each consumer be implemented and checked independently."}
+    ]
+  },
+  "independent-counterexample": {
+    "options": ["The number exists at Depot but lookup runs at Passage, where it is absent","Both stores have the number with the same status","Neither store has the number","Only Depot has the number and Depot is selected"],
+    "questions": [
+      {"prompt":"After simplifying lookup, the implementer tested only a number present in both stores. A reviewer suspects the lookup falls back to another store on a miss. Which case should they try?","answers":[0],"explanation":"An incorrect fallback finds a record where the correct lookup returns a miss. The reviewer can record the input and result in a Markdown report in md_reviews/."}
+    ]
+  },
+  "skill-procedure-case": {
+    "options": ["When to use the checks, the command and what to record in the session’s Markdown log in md_protocols/","Only the tool name","The last successful output in place of the command","Only the order number from the last complaint"],
+    "questions": [
+      {"prompt":"Several agents needed the same instructions for running order checks and recording the results. What belongs in a skill for the next task?","answers":[0],"explanation":"A skill carries a repeatable procedure. The next agent can run it on a new revision and leave a verifiable result."}
+    ]
+  },
+  "lost-receipt-case": {
+    "options": ["Associate op-42 with the confirmed ticket T17","Create another ticket under a new key","Mark the original operation failed because the local field was empty","Store the order number in place of the ticket number"],
+    "questions": [
+      {"prompt":"After a disconnect, the local database contains key op-42 with an empty ticket number. The service returns T17 for that key. What should recovery persist?","answers":[0],"explanation":"The service confirms the first operation’s outcome. Persisting the receipt makes it available after another restart."}
+    ]
+  },
+  "journal-observation": {
+    "options": ["The actual command and observed result after running the check","That all tests passed because the command was planned","That the tests failed because the session ended","That the check can be skipped because it is mentioned"],
+    "questions": [
+      {"prompt":"An agent wrote “run tests next” in the session’s Markdown log in md_protocols/ and then disconnected. No test output was recorded. What should the agent taking over record?","answers":[0],"explanation":"A planned action has no observed outcome yet. The new entry ties the observation to a particular run."}
     ]
   }
 }

@@ -96,3 +96,8 @@ Hybrid search combines semantic retrieval using embeddings with lexical retrieva
 ## Fields to look for in an OpenTelemetry trace {#otel-reference}
 
 **Tracing agents with OpenTelemetry.** Connect the agent step, model call, and tool call for one operator request in a single trace. Use `span_id` to locate an individual call. To see what it did, inspect `gen_ai.operation.name`, for example `chat` for a chat model call or `execute_tool` for a tool call. When known, the input token count is recorded in `gen_ai.usage.input_tokens`. Record the convention version used by your library. Run a sample request and inspect the exported events. Can you connect the calls? Does the token count agree with the model’s usage report? Did credentials and customer data stay out of the trace? [OpenTelemetry GenAI conventions](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md)
+
+Open the search span in the trace tree. Its start and end times give its duration. Its parent reference takes you to the call that started the search. If you have only exported records, find the span in the same trace whose `span_id` matches the search span’s parent ID. [Example of parent and child spans](https://opentelemetry.io/docs/concepts/signals/traces/#traces)
+
+!!! analogy "Everyday analogy"
+    A mechanic’s work order lists “diagnostics, 10:00–10:20” and a separate entry for “battery check, 10:03–10:08, part of diagnostics.” The second entry tells you how long the check took and which job it belonged to. Its own entry number helps you find it in the log.

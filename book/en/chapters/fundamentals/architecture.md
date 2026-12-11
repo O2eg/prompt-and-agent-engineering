@@ -15,7 +15,7 @@ At the input, tokens receive vector representations called [embeddings](#6-embed
 
 A model processes **tokens**, pieces of text that can represent a word, part of a word, punctuation, or a single character.
 
-A tokenizer might split the Russian word “непредсказуемость” (unpredictability) into `не` + `пред` + `сказ` + `у` + `емость`, or the English word “unhappiness” into `un` + `h` + `appiness`. Actual splits depend on the tokenizer and can cut across grammatical word parts. Short, common words such as “the” or the Russian “и” may fit in a single token.
+A tokenizer might split the Russian word “непредсказуемость” (unpredictability) into `не` + `пред` + `сказ` + `у` + `емость`, or the English word “unhappiness” into `un` + `h` + `appiness`. Actual splits depend on the tokenizer and can cut across grammatical word parts. Short, common words such as “the” or the Russian “и” may fit in a single token. With some tokenizers, that token can include the space before the word.
 
 !!! analogy "Everyday analogy"
     Think of a box of LEGO bricks. You can build many shapes from a limited set of pieces. In the same way, a vocabulary of reusable pieces can represent even unfamiliar words without storing a separate entry for every possible word.
@@ -31,7 +31,7 @@ A **tokenizer** converts text into a sequence of token IDs. Several models can s
 !!! analogy "Everyday analogy"
     Two print shops set the word “unhappy” using stamps. One has stamps for “un” and “happy”. The other has “unh” and “appy”. The printed word is identical, but the lists of stamps differ. A tokenizer likewise uses its own vocabulary and rules. A boundary can fall even inside a familiar word part.
 
-**In practice.** Count with the tokenizer of the model you plan to use. The same prompt can take different numbers of tokens in GPT-4 and Llama, and can fit in one model’s context window while exceeding the other’s.
+To compare two tokenizations, give both tokenizers the same string, including spaces and punctuation. Look at where each piece starts and ends in the original text. Different vocabularies can assign different IDs even to identical pieces. To measure prompt length, count tokens with the tokenizer used by your chosen model.
 
 ---
 

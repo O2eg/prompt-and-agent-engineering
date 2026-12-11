@@ -26,7 +26,7 @@
   "canary-decisions": {
     "options": ["Stop the rollout immediately under the agreed stop condition","Collect enough comparable requests and account for their lengths","Restore the prompt, model and index versions tested together, then rerun the control requests","Compare the mean for all new requests with the historical p99","Restore the old prompt and declare the rollback complete once the service starts"],
     "questions": [
-      {"prompt":"A confirmed cross-store status disclosure meets a canary stop condition. The latency p95 still looks normal. What should the team do?","answers":[0]},
+      {"prompt":"The canary stop condition requires an immediate halt if someone sees another store’s order status. One case is confirmed and p95 latency is normal. What do you do first?","answers":[0],"explanation":"The stop condition has been met. First stop serving the faulty canary. Then restore compatible component versions and verify them with control requests."},
       {"prompt":"Most early canary requests were short. How should the team check whether the new version is faster?","answers":[1]},
       {"prompt":"How should the team verify recovery from a failed canary that changed the prompt, model and index?","answers":[2]}
     ]
@@ -49,7 +49,7 @@
     "options": ["Count characters","Run the model's tokenizer","Count whitespace-separated words","Inspect the resulting token IDs","Assume identical splits across models"],
     "questions": [
       {"prompt":"You have only the text of a SKU containing punctuation. Which step converts it into a sequence of token IDs for a specific model?","answers":[1]},
-      {"prompt":"Two models appear to split the same name differently. How can you check this directly for each model?","answers":[1,3]}
+      {"revision":2,"prompt":"You want to know whether two tokenizers split a product name at the same places. Which two steps will show this?","options":["Compare only the numeric IDs from the two vocabularies","Pass exactly the same string to both tokenizers","Compare only the total number of tokens","Compare the boundaries of the resulting pieces in the original string","Remove punctuation only for the second tokenizer"],"answers":[1,3],"explanation":"An ID is an entry in one tokenizer’s vocabulary. Two tokenizers can assign different IDs to the same pieces, such as “un” and “happy.” Compare where each one splits the original string."}
     ]
   },
   "bpe": {
@@ -347,7 +347,7 @@
     "options": ["Check the claim against the source record","Confirm the source applies to this request","Increase the answer's fluency","Repeat the same answer five times","Validate only JSON syntax"],
     "questions": [
       {"prompt":"An answer invents a delivery date but sounds confident. Which check reveals the factual error?","answers":[0]},
-      {"prompt":"An assistant tells a customer that their order has shipped. What evidence would confirm that status for the order at the selected store?","answers":[0,1]}
+      {"revision":2,"prompt":"The assistant says, “Order A-17 at Passage has shipped.” Which entry would you need to find in the current order register to support the entire statement?","options":["Depot · A-17 · Shipped","Passage · A-17 · Shipped","Passage · A-71 · Shipped","Passage · A-17 · Preparing to ship","Depot · A-71 · Delivered"],"answers":[1],"explanation":"Match the store, order number and status. Another store can use the same number for a different order."}
     ]
   },
   "retrieval": {
@@ -594,7 +594,7 @@
     "options": ["Queueing before processing starts","Long uncached prefill","Time spent generating tokens after the first","A delay after the entire response was delivered","The byte length of yesterday's response"],
     "questions": [
       {"prompt":"What can increase the observed time to first token?","answers":[0,1]},
-      {"prompt":"Which component of total generation latency is excluded by a timer stopped at the first token?","answers":[2]}
+      {"revision":2,"prompt":"A client sends a request at 0 s, receives the first token at 2 s and the last at 7 s. How long did it take to receive the rest of the response after the first token?","options":["2 s","7 s","5 s","9 s","0 s"],"answers":[2],"explanation":"TTFT is 2 s. The interval from first to last token on the client clock is 7 − 2 = 5 s. The full response took 7 s."}
     ]
   },
   "throughput": {
@@ -720,7 +720,7 @@
     "options": ["A trace identifier","A span identifier","The duration of one span","A reference to its parent span","The operator's full chat by default"],
     "questions": [
       {"revision":2,"prompt":"A trace contains a model call and a tool call. Both spans carry GenAI attributes. Which field tells you what operation each call performed?","options":["trace_id","gen_ai.operation.name","span_id","parent_span_id","gen_ai.usage.input_tokens"],"answers":[1],"explanation":"The operation name describes the action. Identifiers locate spans and their relationships, while the input token count measures input size."},
-      {"prompt":"Which span details help reconstruct a slow child lookup in the request tree?","answers":[2,3]}
+      {"prompt":"A search span is already open in the trace tree. Which two details tell you how long this call took and which call was its immediate parent?","answers":[2,3],"explanation":"The duration belongs to the open call. Its parent reference takes you one level up. The span’s own ID would help you find this span in an export."}
     ]
   },
   "mcp-primitives": {
@@ -762,7 +762,7 @@
   "reason-evidence": {
     "options": ["Ask for a checkable intermediate quantity","Verify the final calculation independently","Trust the length of the narrative","Treat all visible reasoning as a faithful execution trace","Count plausible steps as independent evidence"],
     "questions": [
-      {"prompt":"What can you ask for when an auditable intermediate result would help diagnose a math mistake?","answers":[0]},
+      {"revision":2,"prompt":"An invoice has three line items with quantities and prices. A 10% discount applies to the whole invoice. The model got the total wrong. What output would let you locate a line-item or discount error?","options":["Each line amount before discount, the discount amount and the final total","Only the final total, rounded to four decimal places","The model’s confidence in the final total","Only the items, sorted by decreasing price","A description of the discount rule without the calculated amounts"],"answers":[0],"explanation":"Check each line amount against quantity times price. Their sum lets you check the discount amount and the final total separately."},
       {"prompt":"The explanation reads logically but contains many arithmetic steps. What would directly check the final number?","answers":[1]}
     ]
   },
@@ -911,7 +911,103 @@
   "mask-future": {
     "options": ["Position A, because it sees every later token","Position D, because C is in its visible prefix","Position B, because C comes immediately after it","All positions must change because prompt positions are processed in parallel"],
     "questions": [
-      {"prompt":"A causal language model processes tokens A, B, C and D. If only C is replaced and the prefix A, B stays the same, which of these positions can get a different representation?","answers":[1],"explanation":"The causal mask lets a position use itself and earlier tokens. Changing C can affect the later position D."}
+      {"prompt":"A causal decoder processes A B C D. Only token C is replaced. Which of the other positions, A, B or D, can get a different representation as a result?","answers":[1],"explanation":"D has access to the replacement at C. A and B come before C and cannot attend to it. The representation at C itself can also change."}
+    ]
+  },
+  "unfamiliar-word": {
+    "options": ["Use tokens for the two pieces","Skip the entire word","Emit one token because the word has no spaces","First retrain the model on the new word"],
+    "questions": [
+      {"prompt":"A vocabulary has no entry for “bikestand” but has entries for “bike” and “stand.” How could the tokenizer represent the word?","answers":[0],"explanation":"The existing pieces are enough to represent the entire string."}
+    ]
+  },
+  "tokenizer-budget": {
+    "options": ["The sequence of input IDs","The vectors after the first model layer","The next-token probabilities","The generated reply"],
+    "questions": [
+      {"prompt":"Two different models share the same tokenizer and settings. You encode just the string A-17, with no template or special tokens. What will match for both models?","answers":[0],"explanation":"The tokenizer applies the same transformation to the text. Later computations also depend on the model weights."}
+    ]
+  },
+  "softmax-rank": {
+    "options": ["The second","The first","The third","They all get equal probability"],
+    "questions": [
+      {"prompt":"Three tokens have logits of −3, −1 and −2. Which gets the highest probability after ordinary softmax?","answers":[0],"explanation":"−1 is greater than −2 and −3. Softmax preserves the ranking even when all scores are negative."}
+    ]
+  },
+  "generation-timeline": {
+    "options": ["The gaps between subsequent tokens","Only time to first token","Only input prompt length","Time spent loading weights before the request"],
+    "questions": [
+      {"prompt":"The first token arrives after 1 s and the last after 11 s. The operator complains about pauses once the answer has started appearing. What should you measure first?","answers":[0],"explanation":"The initial wait is already over. Arrival times of subsequent tokens reveal the pauses."}
+    ]
+  },
+  "training-target": {
+    "options": ["Use “trains arrive” as input and “early” as the target","Ask an expert to rate the politeness of the whole phrase","Use the phrase length as the target token","Use all three words as equally likely targets after “trains arrive”"],
+    "questions": [
+      {"prompt":"You have ordinary text with no labeled questions or answers. Suppose each word in “trains arrive early” is one token. How can this phrase supply a next-token training example?","answers":[0],"explanation":"The text already supplies the target immediately after the chosen prefix."}
+    ]
+  },
+  "sampling-outcomes": {
+    "options": ["It is possible under this distribution","The filter must be broken","B must have had probability above 0.5","The next draw must return A"],
+    "questions": [
+      {"prompt":"After filtering, A has probability 0.7 and B has probability 0.3. The first random draw returns B. How do you interpret this?","answers":[0],"explanation":"A single draw can return the less likely token. Probabilities do not prescribe a sequence."}
+    ]
+  },
+  "prompting-method-case": {
+    "options": ["Call the inventory tool and use its response on the next step","Generate five stock estimates and take a majority vote","Ask the model to speak as a warehouse manager","Ask the model to reread its first estimate"],
+    "questions": [
+      {"prompt":"To solve a task, an assistant needs current stock and must choose its next action based on the result. Which approach gives it that observation?","answers":[0],"explanation":"In a ReAct loop, the action brings evidence from the external system into the next step."}
+    ]
+  },
+  "workflow-observation": {
+    "options": ["Obtain the tracking number from the user and pass it to the tool","Repeat the same call without a number","Treat the tool’s message as the delivery status","Choose the most common status in the order history"],
+    "questions": [
+      {"prompt":"An agent asks a tool for delivery status. The tool replies “tracking number required.” What would let the agent continue the lookup?","answers":[0],"explanation":"The observation identifies the missing input for the next step."}
+    ]
+  },
+  "multimodal-input": {
+    "options": ["The image showing the tick or the extracted value of the checked field","A longer text response","A second copy of the printed words","The name of the source file format"],
+    "questions": [
+      {"prompt":"A customer ticks a delivery option on a scanned form. The app sends only the printed words, identical for every selection, with no marks or coordinates. What input is missing?","answers":[0],"explanation":"The words supplied to the model do not encode which box was checked."}
+    ]
+  },
+  "task-eval-case": {
+    "options": ["The same held-out tickets with independently checked labels","Different unlabeled tickets for each version","The model’s general knowledge ranking","Only examples copied into the new instruction"],
+    "questions": [
+      {"prompt":"An assistant routes tickets to Delivery or Returns. You edited the instruction. Which data can measure the change in routing accuracy?","answers":[0],"explanation":"A paired evaluation on held-out tickets compares both decisions with an independent reference."}
+    ]
+  },
+  "prompt-release-id": {
+    "options": ["The immutable prompt version ID in the request log","The current prompt labeled latest","The model name","The date the complaint arrived"],
+    "questions": [
+      {"prompt":"The prompt was edited on Tuesday without changing the model. On Friday a complaint arrives about Monday’s reply. Which record lets you recover the exact prompt for that request?","answers":[0],"explanation":"The ID links the specific request to its saved instruction version."}
+    ]
+  },
+  "release-comparison": {
+    "options": ["Total cost for each version on the same tickets divided by its number of successful resolutions","Only the listed price of one input token","Only first-attempt cost","The length of each version’s shortest reply"],
+    "questions": [
+      {"prompt":"Version B costs less per request than A, but the operator sometimes retries B after a wrong answer. What should you compare to measure cost per resolved ticket?","answers":[0],"explanation":"Retries cost money too. Use the same tasks and the same success criterion."}
+    ]
+  },
+  "embedding-index-case": {
+    "options": ["Whether a compatible query and document encoding setup retrieves known relevant documents","Only that the coordinate counts match","Only the document count in the index","Whether the generator can translate its answer"],
+    "questions": [
+      {"prompt":"The index contains document vectors. Queries now use an independently trained model with the same vector dimension. What should you check before relying on retrieval?","answers":[0],"explanation":"Equal vector length does not guarantee that the two models’ coordinates mean the same thing."}
+    ]
+  },
+  "rerank-candidates": {
+    "options": ["In candidate retrieval, for example by adding exact product-code search","By reordering the same 50 cards","By retaining more decimal places in reranker scores","By showing only the first result"],
+    "questions": [
+      {"prompt":"For product ZX-81 the correct card is missing from the top 50. The reranker sees only those 50. Where could you bring the card back into the results?","answers":[0],"explanation":"A reranker can reorder only the cards it receives."}
+    ]
+  },
+  "search-trace-case": {
+    "options": ["Passage selection and context assembly between retrieval and the model call","Streaming speed after the first token","Tokenizer training","Display settings applied after generation"],
+    "questions": [
+      {"prompt":"In one trace, retrieval found the right document, but its text is absent from the model request. Which stage should you inspect next?","answers":[0],"explanation":"The document disappears between two observed steps of the same trace."}
+    ]
+  },
+  "pickup-diagnosis": {
+    "options": ["Whether the current rules reached retrieval and the context for this request","How to get a longer answer from the old text","How many times to repeat the question with the same context","How to replace “three” in every store reply"],
+    "questions": [
+      {"prompt":"A store extended pickup from three days to five. The assistant says “three days.” The supplied context contains only last year’s rules. What should you check first?","answers":[0],"explanation":"Trace the current source to the model input first. Even a faithful reading of an old policy gives an outdated answer."}
     ]
   }
 }
