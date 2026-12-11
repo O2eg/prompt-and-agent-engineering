@@ -115,7 +115,7 @@ Suppose you add the rule “After changing the lookup, query the same number in 
 
 Pick a few past tasks with known acceptance criteria. In one, the lookup confuses the stores. In another, it misses a number with surrounding spaces. In a third, the service already works and the help text needs an edit. Save the starting revision, data, and assignment for each. Check each outcome independently, including the actual help text in the third task.
 
-Run each task several times with the old and new `AGENTS.md`. Start each attempt in a fresh session with its own copy of the starting revision. Keep the model, permissions, tools, and limits the same. You can compare two versions of a skill this way too. If you change both the client and the model, your conclusion applies to that combination.
+Run each task several times with the old and new `AGENTS.md`. Start each attempt in a fresh session with its own copy of the starting revision. Keep the model, permissions, tools, and limits the same. You can compare two versions of a skill this way too. If you change the client and model along with the rule, the result applies to the whole configuration. To isolate the rule, repeat the comparison with the same client and model.
 
 Save the comparison as a Markdown run log, for example `md_protocols/20261210T140000Z-harness-eval-codex.md`. For each task, record how many attempts passed acceptance out of the total, how often you had to intervene, and the cost of all attempts, including failures. If lookup fixes become more reliable but a help edit now triggers unnecessary runs, narrow the wording of the rule. Repeat the comparison on a task you didn’t use to tune it. [Evaluating agent workflows](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)
 

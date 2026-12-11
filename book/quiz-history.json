@@ -1,0 +1,16 @@
+{
+  "i": [{"transformer.1":[1],"stage-model.2":[2],"prefill.2":[1]}],
+  "34a-self-reflection": [{"self-critique.1":[0],"reason-check.2":[1]}],
+  "otel-reference": [{"trace-detail.1":[1],"trace-detail.2":[2,3]}],
+  "_7": [{"greedy-risk.1":[0],"argmax-seed.2":[2],"json-type.2":[3]}],
+  "42-json-schema": [{"json-type.1":[1],"json-type.2":[3],"structure.1":[0,1]}],
+  "91": [{"chain-order.2":[0,1],"topk-after.1":[0],"sampler-order-cases.1":[0],"sampler-order-cases.2":[1],"sampler-order-cases.3":[2]}],
+  "14": [{"pipeline.2":[2],"baseline.1":[0],"compare-decoding.1":[0]}],
+  "llm": [{"order-test.1":[0,1],"rule-code.2":[1]}],
+  "_11": [{"order-test.1":[0,1],"order-test.2":[2]}],
+  "agent-development": [{"stores.2":[0,1],"loop.1":[0],"task.1":[0,1]}],
+  "agent-first-run": [{"loop.1":[0],"stores.2":[0,1]}],
+  "agent-workflow-eval": [{"workflow-eval.1":[0],"workflow-eval.2":[1],"workflow-tradeoffs.1":[0],"workflow-tradeoffs.2":[1],"workflow-tradeoffs.3":[2]}],
+  "agent-script-parity": [{"suite.2":[1],"stores.2":[0,1]}],
+  "agent-acceptance": [{"readonly.1":[0,1],"stores.2":[0,1]}]
+}

@@ -42,5 +42,10 @@
   "quiz_summary": "Review the questions marked in red and check your answers again.",
   "quiz_unsaved": "Progress is available only in this browser session.",
   "quiz_close": "Close",
-  "quiz_submit": "Check answers"
+  "quiz_submit": "Check answers",
+  "quiz_review": "Review answers",
+  "quiz_solution": "Correct choices are marked with a check.",
+  "quiz_lesson": "Revisit this section",
+  "quiz_unanswered": "Answer the skipped questions and check again.",
+  "quiz_mixed": "Answer the skipped questions and review the incorrect choices."
 }

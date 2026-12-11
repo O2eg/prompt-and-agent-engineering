@@ -76,6 +76,8 @@ class EditionLinks(unittest.TestCase):
                 for topic, group in groups.items():
                     for number, item in enumerate(group["questions"], 1):
                         ref = f"{topic}.{number}"
+                        if "revision" in item:
+                            ref += f"-v{item['revision']}"
                         with self.subTest(lang=language, ref=ref):
                             self.assertEqual(bank["questions"][ref]["options"],
                                              item.get("options", group["options"]))
@@ -85,6 +87,7 @@ class EditionLinks(unittest.TestCase):
                 en = banks["en"]["questions"][ref]
                 self.assertEqual(len(ru["options"]), len(en["options"]))
                 self.assertEqual(sorted(ru["answers"]), sorted(en["answers"]))
+                self.assertEqual(bool(ru.get("explanation")), bool(en.get("explanation")))
 
     def test_offline_switch_and_shared_sections(self):
         paths = {code: DIST / code / "book_LLM.html" for code in ("ru", "en")}

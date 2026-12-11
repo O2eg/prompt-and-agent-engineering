@@ -52,7 +52,7 @@
     "options": ["Narrow the rule's scope and repeat the comparison on a fresh task","Attribute the observation to the combination of client and model","Include the cost of all attempts and the number of engineer interventions","Count only the least expensive successful run","Attribute the entire improvement to the new AGENTS.md entry"],
     "questions": [
       {"prompt":"A new rule helps fix searches on the first attempt but triggers unnecessary checks for help-text edits. What should the engineer try next?","answers":[0]},
-      {"prompt":"The before and after runs used different agent clients and different models. To what can a difference between the two configurations be attributed?","answers":[1]},
+      {"revision":2,"prompt":"The first run used the old AGENTS.md. For the second run you changed the rule, agent client and model together. The second run passed acceptance sooner. What do these two runs establish?","options":["The new rule alone sped up the work","The second combination of rule, client and model was faster in this run. The contribution of each change is unknown","The new client alone produced the gain","The model change alone produced the gain","Every task will now pass acceptance sooner with the new rule"],"answers":[1],"explanation":"To assess the rule, compare its versions on the same tasks with the same client and model. Repeat the runs to see the variation."},
       {"prompt":"A new instruction required three attempts and human intervention, although the final attempt was cheap. What belongs in the cost report?","answers":[2]}
     ]
   },
@@ -73,7 +73,7 @@
   "loop": {
     "options": ["Reproduce the reported result","For one request, compare the store sent by the form, the service status and the status on screen","Record the observed values at each step","Treat the agent's intended command as completed","Edit both suspected causes before measuring anything"],
     "questions": [
-      {"prompt":"Before changing code, how would you check whether the lookup really shows the operator the wrong order status?","answers":[0]},
+      {"revision":2,"prompt":"An operator entered A-17 in Passage and saw “Ready for pickup”. The Passage record says “Shipped”. Which first step shows whether you can reproduce the complaint before editing the code?","options":["Repeat the A-17 lookup in Passage the same way on the current version and record the displayed status","Look up A-17 in Depot only","Change the lookup condition and run the example for the first time after the fix","Open the data file and reread the expected status","Check another order that exists only in Passage"],"answers":[0],"explanation":"Reproduction needs the same store, number and lookup path, plus the actual result from the original version. You can then investigate the discrepancy."},
       {"prompt":"The command-line lookup returns the correct status, but the web form shows another store’s. The form might have sent the wrong store or displayed an old response. How would you locate the error?","answers":[1,2]}
     ]
   },
@@ -380,6 +380,36 @@
     "options": ["The test command, its working directory and the required lookup behavior","Just a link to yesterday’s conversation between the engineer and the agent","One order’s status on the date of the last change","A request to “check carefully” without instructions for running the check","One session’s complete command history in place of current rules"],
     "questions": [
       {"prompt":"You are writing the root AGENTS.md for an order lookup project. What should it contain so an agent in a fresh session can verify the next change?","answers":[0]}
+    ]
+  },
+  "store-fixture-design": {
+    "options": ["Depot: K-8 shipped. Passage: K-9 shipped","Depot: K-8 ready. Depot: K-9 shipped","Depot: K-8 ready. Passage: K-8 shipped","Depot: K-8 ready. Passage: K-8 ready","Passage: K-8 ready. Passage: K-9 ready"],
+    "questions": [
+      {"prompt":"A lookup takes the first row with a matching number and ignores the store. Which two test records will expose the bug in the displayed status when you request the same number in each store?","answers":[2],"explanation":"The shared number makes the store matter. Different statuses make selecting the wrong row visible."}
+    ]
+  },
+  "store-first-match": {
+    "options": ["“Packed”, then “Delivered”","“Delivered” both times","“Packed”, then “Order not found”","“Packed” both times","Both requests fail with a duplicate error"],
+    "questions": [
+      {"prompt":"In a test copy, the first R-6 row says “Depot, packed” and the second says “Passage, delivered”. You remove the store check. What will a lookup in Depot followed by one in Passage return if each takes the first row matching R-6?","answers":[3],"explanation":"Without the store check, both requests stop at the first matching row."}
+    ]
+  },
+  "store-miss-exit": {
+    "options": ["The command printed the Depot status and exited with 0","The command printed “Order not found” and exited with 1","The command printed “Order not found” and exited with 0","The command exited with 1 after a Python exception","The command was skipped because the order is absent from that store"],
+    "questions": [
+      {"prompt":"The fixture contains order M-8 only in Depot. A test runs the command for M-8 in Passage. On a miss, the contract says to print “Order not found” and exit with code 1. Which observation means this test passed?","answers":[1],"explanation":"The test checks both the operator-facing message and the exit code. The expected lookup miss makes the test pass."}
+    ]
+  },
+  "store-acceptance-evidence": {
+    "options": ["Entering P-9 shows “Cancelled” in Depot and “Delivered” in Passage","The service returned HTTP 200 twice for P-9","The form allows both stores to be selected","A unit test got both expected statuses from the function","The status field stayed populated when the store changed"],
+    "questions": [
+      {"prompt":"The agent has checked the lookup function. You are accepting the fix in the operator form. Source records say P-9 was cancelled in Depot and delivered in Passage. Which observation confirms that the form displays the selected store’s status?","answers":[0],"explanation":"Acceptance exercises the full operator path. Compare both results displayed by the form with the corresponding store records."}
+    ]
+  },
+  "agent-observed-command": {
+    "options": ["The task you gave the agent","A list of commands the agent plans to run","The expected status from the support ticket","The command that ran, including the store and number, its actual output and its exit code","The names of files the agent requested permission to read"],
+    "questions": [
+      {"prompt":"The agent writes, “I will check the lookup from the command line.” What would let you tell from the work log whether the check ran and what it returned?","answers":[3],"explanation":"The executed command and its result make the check reproducible. The task and the plan describe work still to be done."}
     ]
   }
 }

@@ -79,7 +79,7 @@ class KnowledgeChecks(unittest.TestCase):
         self.assertIn(f"Тем изучено: 0 из {total}", progress.inner_text())
         panel = section.locator(":scope > .knowledge-panel")
         dialog = page.locator("#knowledgeDialog")
-        button = panel.get_by_role("button")
+        button = panel.locator(".knowledge-action")
         button.scroll_into_view_if_needed()
         position = page.evaluate("window.scrollY")
         self.assertGreater(position, 0)
@@ -179,6 +179,72 @@ class KnowledgeChecks(unittest.TestCase):
         self.assertIn(f"Topics completed: 1 of {total}", progress.inner_text())
         self.assertEqual(page.locator(".knowledge-panel > strong:visible").count(), 1)
 
+    def test_feedback_and_review_across_editions(self):
+        page = self.page
+        page.goto(f"{self.base}/ru/book_LLM.html#_11")
+        panel = page.locator('[id="_11"]').locator("..").locator(":scope > .knowledge-panel")
+        dialog = page.locator("#knowledgeDialog")
+        submit = dialog.locator('[type="submit"]')
+        first, second = dialog.locator("fieldset").first, dialog.locator("fieldset").last
+        panel.locator(".knowledge-action").click()
+        submit.click()
+        expect(dialog.locator(".knowledge-feedback")).to_have_text("Ответьте на пропущенные вопросы и повторите проверку.")
+        expect(page.locator("#mistakesTotal")).to_have_text("0")
+        for index in (0, 1):
+            first.locator(f'input[value="{index}"]').check()
+        second.locator('input[value="2"]').check()
+        submit.click()
+        expect(second.locator(".knowledge-help")).to_contain_text("модель и набор фотографий")
+        expect(page.locator("#mistakesTotal")).to_have_text("1")
+        page.keyboard.press("Escape")
+        page.goto(f"{self.base}/en/book_LLM.html#_11")
+        panel.locator(".knowledge-action").click()
+        expect(first.locator(".knowledge-result")).to_have_text("Correct")
+        expect(second.locator(".knowledge-result")).to_have_text("You selected only some of the correct answers.")
+        expect(second.locator(".knowledge-help")).to_contain_text("model and set of photos")
+        second.locator('input[value="3"]').check()
+        page.keyboard.press("Escape")
+        panel.locator(".knowledge-action").click()
+        expect(first.locator(".knowledge-result")).to_have_text("Correct")
+        expect(second.locator(".knowledge-help")).to_be_hidden()
+        expect(second.locator(".knowledge-result")).to_be_hidden()
+        second.locator('input[value="4"]').check()
+        submit.click()
+        expect(dialog).to_be_hidden()
+        expect(page.locator("#mistakesTotal")).to_have_text("1")
+        saved = page.evaluate("JSON.stringify(localStorage)")
+        panel.locator(".knowledge-review").click()
+        expect(submit).to_be_hidden()
+        self.assertEqual(second.locator("input:checked:disabled").count(), 3)
+        expect(second.locator(".knowledge-help")).to_be_visible()
+        second.get_by_role("link", name="Revisit this section").click()
+        expect(dialog).to_be_hidden()
+        self.assertEqual(page.evaluate("JSON.stringify(localStorage)"), saved)
+
+    def test_revised_quizzes_keep_earned_credit_and_discard_superseded_draft_choices(self):
+        page = self.page
+        page.goto(f"{self.base}/ru/book_LLM.html")
+        page.evaluate("""() => {
+            const prefix = 'prompt-and-agent-engineering:knowledge:v1:';
+            const old = {'order-test.1': [0, 1], 'order-test.2': [2]};
+            localStorage.setItem(prefix + '_11', JSON.stringify({passed: true, totalMistakes: 2, answers: old}));
+            localStorage.setItem(prefix + 'agent-first-run', JSON.stringify({passed: false, totalMistakes: 1,
+                answers: {'loop.1': [4], 'stores.2': [0, 1]}, previousChoices: {'loop.1': '4'}}));
+            localStorage.setItem(prefix + 'i', JSON.stringify({passed: true, answers: {'transformer.1': [1]}}));
+        }""")
+        page.reload()
+        expect(page.locator("#mistakesTotal")).to_have_text("3")
+        expect(page.locator("#app .topic-learned")).to_have_count(1)
+        panel = page.locator('[id="_11"]').locator("..").locator(":scope > .knowledge-panel")
+        panel.locator(".knowledge-review").click()
+        dialog = page.locator("#knowledgeDialog")
+        self.assertEqual(dialog.locator("fieldset").last.locator("input:checked:disabled").count(), 3)
+        page.keyboard.press("Escape")
+        page.locator('[id="agent-first-run"]').locator("..").locator(":scope > .knowledge-panel .knowledge-action").click()
+        self.assertEqual(dialog.locator("input:checked").count(), 0)
+        self.assertEqual(dialog.locator(".knowledge-result[data-result]").count(), 0)
+        expect(page.locator("#mistakesTotal")).to_have_text("3")
+
     def test_progress_restores_valid_chapters_and_subsections_and_syncs_tabs(self):
         page = self.page
         page.goto(f"{self.base}/ru/book_LLM.html")
@@ -215,7 +281,7 @@ class KnowledgeChecks(unittest.TestCase):
         page.clock.install(time=1_800_000_000_000)
         page.clock.pause_at(1_800_000_010_000)
         page.goto(f"{self.base}/ru/book_LLM.html#1-transformer")
-        selector = 'section:has(> [id="1-transformer"]) > .knowledge-panel > button'
+        selector = 'section:has(> [id="1-transformer"]) > .knowledge-panel > .knowledge-action'
         button = page.locator(selector)
         dialog = page.locator("#knowledgeDialog")
         fields = dialog.locator("fieldset")
@@ -278,7 +344,7 @@ class KnowledgeChecks(unittest.TestCase):
         page.reload()
         total = page.locator("#mistakesTotal")
         expect(total).to_have_text("4")
-        page.locator('section:has(> [id="1-transformer"]) > .knowledge-panel > button').click()
+        page.locator('section:has(> [id="1-transformer"]) > .knowledge-panel > .knowledge-action').click()
         dialog = page.locator("#knowledgeDialog")
         self.assertEqual(dialog.locator("form > header + .knowledge-questions").count(), 1)
         fields = dialog.locator("fieldset")

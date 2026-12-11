@@ -327,7 +327,7 @@
     "options": ["A JSON Boolean","A JSON string","An incomplete object","A schema-valid but potentially incorrect decision","A validated reference record"],
     "questions": [
       {"prompt":"The schema requires a Boolean but the output contains \"false\" in quotation marks. What type was actually returned?","answers":[1]},
-      {"prompt":"The model returns {\"can_be_used\":false}, and the object passes JSON Schema validation. Before checking the input data and classification rule, what do you know about that false value?","answers":[3]}
+      {"revision":2,"prompt":"A rule bans publication of photos of famous people. The model returns {\"can_be_used\":false}, and the object passes a schema that requires a Boolean. What else must you check to confirm the ban for this photo?","options":["That false has no quotation marks","That running the same schema check again succeeds","That the model returns the same JSON twice","That the source record has the property that triggers the publication ban","That the field name has no spaces"],"answers":[3],"explanation":"The schema accepts either Boolean value. The reason for the ban must come from the data for this particular photo."}
     ]
   },
   "contexts-example": {
@@ -340,7 +340,7 @@
   "topk-after": {
     "options": ["The remaining leader is the only possible draw","Previously discarded tokens stay unavailable","Higher temperature resurrects discarded tokens","Min-P always restores enough total mass for diversity","A new seed changes which tokens passed an earlier rank cutoff"],
     "questions": [
-      {"prompt":"An earlier filter keeps precisely one token. Which outcome is possible at the final sampling step?","answers":[0]},
+      {"revision":2,"prompt":"The candidates were A, B and C. A filter kept only B. Which token can the final sampler draw from the remaining set?","options":["Only B","A or C","Any of A, B and C at high temperature","A if you change the seed","C if it had a nonzero probability before filtering"],"answers":[0],"explanation":"The sampler draws from the set the filter passes to it. That set contains exactly one token."},
       {"prompt":"Why compare intermediate candidate sets before blaming the last sampler for a missing token?","answers":[1]}
     ]
   },
@@ -356,6 +356,24 @@
     "questions": [
       {"prompt":"A, B, C and D have probabilities 0.60, 0.25, 0.10 and 0.05. XTC fires at threshold 0.20 and keeps one qualifying candidate. Which tokens remain available?","answers":[1]},
       {"prompt":"Tokens A, B, C and D have probabilities 0.60, 0.25, 0.10 and 0.05. Only A meets the XTC threshold of 0.50. Which tokens remain after this filter?","answers":[0]}
+    ]
+  },
+  "decoding-stop-check": {
+    "options": ["Complete the object with the first plausible label","Accept the response if a grammar was active","Check the stop reason and parse the full JSON. Handle an incomplete response as a failure","Score only the first tokens against the reference","Treat the result as complete if another run returns the same text"],
+    "questions": [
+      {"prompt":"Generation hits its token limit. You can see the field name and the start of its value, but the object has no closing brace. What should you do before passing the response to the application?","answers":[2],"explanation":"A grammar can allow every token so far and the limit can still cut the object short. The application needs a complete, parseable result."}
+    ]
+  },
+  "decoding-seed-comparison": {
+    "options": ["Use short prompts at the first temperature and long prompts at the second","Use all 40 prompts and the same set of seeds at both temperatures, keeping the model, runtime and other settings fixed","Pick the best response at each temperature and compare just those","Also change the model version at the second temperature","Compare one run per temperature on different prompts"],
+    "questions": [
+      {"prompt":"A team has 40 labelled prompts and wants to compare two temperatures under random sampling. Which run design makes the accuracy difference interpretable?","answers":[1],"explanation":"Paired runs compare each record under matched conditions. Multiple seeds show how the result varies across attempts."}
+    ]
+  },
+  "greedy-stable-routing": {
+    "options": ["The grammar forbids “Payments”","The answer can be accepted because all five outputs agree","In these runs the model consistently picked an allowed but incorrect label","The next random draw must return “Payments”","The wrong label makes the output impossible to parse"],
+    "questions": [
+      {"prompt":"The correct label for “My card was charged twice” is “Payments”. A grammar allows “Payments” and “Delivery”. With the same input and settings, greedy decoding returns “Delivery” five times. What do these runs show?","answers":[2],"explanation":"The grammar restricts the labels, and greedy decoding picks the leader among them. Check the meaning of the chosen label against the original request."}
     ]
   }
 }

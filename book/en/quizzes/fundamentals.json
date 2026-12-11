@@ -203,8 +203,8 @@
   "instruction": {
     "options": ["Train on instruction–response examples","Change weights during tuning","Put examples in a single request","Guarantee every factual answer","Compress weights to four bits"],
     "questions": [
-      {"prompt":"What distinguishes instruction tuning from showing examples in a prompt?","answers":[0,1]},
-      {"prompt":"The deployed model follows a demonstrated format only in this conversation. Which intervention could explain that?","answers":[2]}
+      {"prompt":"What distinguishes instruction tuning from showing examples in a prompt?","answers":[0,1],"explanation":"Fine-tuning uses instruction–answer pairs to update model parameters. Examples in a prompt become part of the current input."},
+      {"prompt":"The deployed model follows a demonstrated format only in this conversation. Which intervention could explain that?","answers":[2],"explanation":"An example shows the desired format in the current conversation. In a new conversation the model sees the example only if it is included in the context again."}
     ]
   },
   "preference": {
@@ -269,7 +269,7 @@
     "options": ["State which outcome counts as success on the example","Give a representative input","Specify what to do when a required field is missing","Request the most professional response","Set a large temperature"],
     "questions": [
       {"prompt":"You are writing an acceptance criterion for one typical case with all required fields present. Which two things should the reviewer be given to decide whether it passes?","answers":[0,1]},
-      {"prompt":"The order number is missing. Which part of the task should determine whether to ask a question?","answers":[2]}
+      {"prompt":"The order number is missing. Which part of the task should determine whether to ask a question?","answers":[2],"explanation":"When the number is required, the task must say what to do if it is missing. A general request for quality gives the reviewer no way to decide whether a follow-up question was required."}
     ]
   },
   "template": {
@@ -298,7 +298,7 @@
     "options": ["Check the intermediate calculation independently","Test the final result against a reference","Treat a fluent explanation as proof","Count reasoning tokens as correct steps","Accept a revision because the same model approved it"],
     "questions": [
       {"prompt":"A model gives a convincing multi-step solution. What can establish its correctness?","answers":[0,1]},
-      {"prompt":"The model criticizes and rewrites its answer. What directly checks whether the revision improved the result?","answers":[1]}
+      {"revision":2,"prompt":"After self-review, the model changes the total on an estimate. You have the original order with prices, quantities and delivery charges. How can you tell which total is more accurate?","options":["Check just one line on the estimate","Calculate the total independently from the order and compare both totals with it","Choose the version with the longer explanation","Accept the second total if the model is confident in its correction","Check only that the total changed after revision"],"answers":[1],"explanation":"One independent calculation gives both versions the same reference. A correct line item alone does not establish the total."}
     ]
   },
   "reason-patterns": {
@@ -719,7 +719,7 @@
   "trace-detail": {
     "options": ["A trace identifier","A span identifier","The duration of one span","A reference to its parent span","The operator's full chat by default"],
     "questions": [
-      {"prompt":"Within a single trace, which identifier distinguishes the tool lookup from the model call?","answers":[1]},
+      {"revision":2,"prompt":"A trace contains a model call and a tool call. Both spans carry GenAI attributes. Which field tells you what operation each call performed?","options":["trace_id","gen_ai.operation.name","span_id","parent_span_id","gen_ai.usage.input_tokens"],"answers":[1],"explanation":"The operation name describes the action. Identifiers locate spans and their relationships, while the input token count measures input size."},
       {"prompt":"Which span details help reconstruct a slow child lookup in the request tree?","answers":[2,3]}
     ]
   },
@@ -906,6 +906,12 @@
     "options": ["Give the model its estimate and the order, then ask it to find omissions and revise the calculation","Generate a fresh estimate without showing the first one or the list of ordered services","Raise the output limit and keep the original estimate as written","Ask the model to rate the estimate without checking it against the order","Choose the longest of several independently generated estimates"],
     "questions": [
       {"prompt":"A model drafted a cost estimate and left out delivery. How would you run a self-critique pass on its answer?","answers":[0]}
+    ]
+  },
+  "mask-future": {
+    "options": ["Position A, because it sees every later token","Position D, because C is in its visible prefix","Position B, because C comes immediately after it","All positions must change because prompt positions are processed in parallel"],
+    "questions": [
+      {"prompt":"A causal language model processes tokens A, B, C and D. If only C is replaced and the prefix A, B stays the same, which of these positions can get a different representation?","answers":[1],"explanation":"The causal mask lets a position use itself and earlier tokens. Changing C can affect the later position D."}
     ]
   }
 }

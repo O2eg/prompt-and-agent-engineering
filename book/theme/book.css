@@ -87,6 +87,15 @@ html:has(.knowledge-dialog[open]) {
 }
 .knowledge-panel > span, .knowledge-hint { color: var(--muted); font-size: .85rem; }
 .knowledge-panel > strong { color: var(--quiz-correct); }
+.knowledge-review {
+  background: none;
+  border: 0;
+  color: var(--accent-fg);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.knowledge-help { margin: .5rem 0; }
 .knowledge-panel small { color: var(--muted); }
 .knowledge-action:disabled {
   color: var(--muted);

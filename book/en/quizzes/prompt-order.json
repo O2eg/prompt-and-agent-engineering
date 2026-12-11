@@ -23,7 +23,7 @@
     "options": ["Swap only the complete rule and input blocks","Keep roles, separators and input values constant","Remove the explanation only from the second prompt","Change both model and prompt order","Compare different records in the two runs"],
     "questions": [
       {"prompt":"You want to find out whether putting a publication rule before or after a photo description changes the decision. How should you prepare the two prompts for this comparison?","answers":[0,1]},
-      {"prompt":"One prompt puts the data before the rule and the other puts the data after it. Which additional change would make it hard to tell whether block order affected the answer?","answers":[2]}
+      {"revision":2,"prompt":"You are testing whether putting the rule before or after a photo description affects the publication decision. Which other changes would prevent you from isolating the effect of block order?","options":["Move the whole rule and description without changing their text","Give both versions the same records","Remove a clarification from the rule in the second version only","Run the second version on a different model","Give the two versions different sets of photos"],"answers":[2,3,4],"explanation":"Change only the positions of the blocks. Keep the rule text, model and set of photos the same."}
     ]
   },
   "rule-code": {
@@ -150,6 +150,12 @@
     "options": ["Leave both original rules in place and swap their order","State that the prohibition takes priority and test an in-stock uncertified product with “hide” as the expected outcome","Test only an in-stock certified product","Compare the average score across the catalog without a check for this combination","Lower the temperature and keep both conflicting instructions"],
     "questions": [
       {"prompt":"The catalog owner confirms that an uncertified product must be hidden even when it is in stock. How would you record the decision in the prompt and the test?","answers":[1]}
+    ]
+  },
+  "order-record-pair": {
+    "options": ["For each photo, obtain one decision with each order","Check the first photo four times with the rule first","Test only the first order on the first photo and only the second order on the second photo, twice each","For each order, test only a photo the model previously misclassified","Run one order four times and compare those runs"],
+    "questions": [
+      {"prompt":"You have two labelled photos and two prompts with the same rule. One places the rule before the photo description and one places it after. Which four results let you compare the orders on both photos?","answers":[0],"explanation":"Each photo needs a pair of decisions. You can then see whether changing the block order changes the label on the same record."}
     ]
   }
 }

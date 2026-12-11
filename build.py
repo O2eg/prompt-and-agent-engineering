@@ -59,6 +59,11 @@ def load_quizzes(edition):
         for topic, group in json.loads(path.read_text(encoding="utf-8")).items():
             for number, item in enumerate(group["questions"], 1):
                 ref = f"{topic}.{number}"
+                if "revision" in item:
+                    revision = item["revision"]
+                    if type(revision) is not int or revision < 2:
+                        raise ValueError(f"{path}: invalid revision for {ref}")
+                    ref += f"-v{revision}"
                 options = item.get("options", group["options"])
                 if (not isinstance(options, list) or len(options) < 4
                         or not all(isinstance(s, str) and s.strip() for s in options)
@@ -76,7 +81,8 @@ def load_quizzes(edition):
             continue
         if not 2 <= len(refs) <= 5 or len(set(refs)) != len(refs) or set(refs) - questions.keys():
             raise ValueError(f"Invalid quiz for section {section}: {refs}")
-    return {"sections": sections, "questions": questions}
+    history = json.loads((BOOK / "quiz-history.json").read_text(encoding="utf-8"))
+    return {"sections": sections, "questions": questions, "previousKeys": history}
 
 
 def edition_switch(edition, output):

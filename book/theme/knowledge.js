@@ -59,11 +59,12 @@ function initLearnedShimmer() {
 
 function initKnowledgeChecks(scopes) {
   const setLearned = initLearnedShimmer();
-  const {sections, questions} = JSON.parse(document.getElementById('knowledgeBank').textContent);
+  const {sections, questions, previousKeys} = JSON.parse(document.getElementById('knowledgeBank').textContent);
   const dialog = document.getElementById('knowledgeDialog');
   const form = dialog.querySelector('form');
   const fields = form.querySelector('.knowledge-questions');
   const feedback = form.querySelector('.knowledge-feedback');
+  const footer = form.querySelector('.knowledge-footer');
   const labels = dialog.dataset;
   const progress = document.getElementById('learningProgress');
   const bar = progress.querySelector('progress');
@@ -89,6 +90,7 @@ function initKnowledgeChecks(scopes) {
   const panels = new Map();
   const memory = new Map();
   let active = '';
+  let reviewing = false;
   let storageAvailable = true;
 
   function read(id) {
@@ -109,14 +111,17 @@ function initKnowledgeChecks(scopes) {
     return memory.get(id) || {};
   }
 
-  function isCorrect(ref, selected) {
-    const expected = questions[ref].answers;
+  function isCorrect(expected, selected) {
     return Array.isArray(selected) && selected.length === expected.length &&
       expected.every(index => selected.includes(index));
   }
 
   function passed(id, state) {
-    return state.passed === true && sections[id].every(ref => isCorrect(ref, state.answers?.[ref]));
+    if (state.passed !== true) return false;
+    if (sections[id].every(ref => isCorrect(questions[ref].answers, state.answers?.[ref]))) return true;
+    // A completed check from the previous edition keeps its credit under its original key.
+    return (previousKeys[id] || []).some(key =>
+      Object.entries(key).every(([ref, answers]) => isCorrect(answers, state.answers?.[ref])));
   }
 
   function lifetimeMistakes(state) {
@@ -161,7 +166,7 @@ function initKnowledgeChecks(scopes) {
     }
     const panel = panels.get(id);
     if (!panel) return;
-    const {name, title, navTitle, button, status, note} = panel;
+    const {name, title, navTitle, button, review, status, note} = panel;
     clearTimeout(panel.timer);
     const done = passed(id, state);
     if (done !== title.classList.contains('topic-learned')) {
@@ -183,11 +188,12 @@ function initKnowledgeChecks(scopes) {
     button.hidden = done;
     button.disabled = locked;
     status.hidden = !done;
+    review.hidden = !done;
     note.hidden = !locked && (storageAvailable || !done);
     note.textContent = locked ? labels.locked : labels.unsaved;
-    if (dialog.open && active === id && (locked || done)) {
+    if (dialog.open && active === id && (locked || done !== reviewing)) {
       dialog.close();
-      (locked ? note : status).focus({preventScroll: true});
+      (locked ? note : done ? status : button).focus({preventScroll: true});
     }
   }
 
@@ -200,14 +206,26 @@ function initKnowledgeChecks(scopes) {
     return order;
   }
 
-  function openQuiz(id, title) {
+  function lessonHeading(scope, ref) {
+    for (const child of scope.children) {
+      const heading = lessonHeading(child, ref);
+      if (heading) return heading;
+    }
+    return sections[scope.title.id]?.includes(ref) ? scope.title : null;
+  }
+
+  function openQuiz(scope, review = false) {
+    const id = scope.title.id;
+    const title = scope.title.textContent;
     const state = read(id);
-    if (passed(id, state) || state.cooldownUntil > Date.now()) {
+    if (passed(id, state) !== review || state.cooldownUntil > Date.now()) {
       updatePanel(id);
       return;
     }
     active = id;
-    document.getElementById('knowledgeTitle').textContent = title;
+    reviewing = review;
+    footer.hidden = review;
+    document.getElementById('knowledgeTitle').textContent = review ? labels.review + ' — ' + title : title;
     fields.replaceChildren();
     feedback.textContent = '';
     for (const [number, ref] of sections[id].entries()) {
@@ -218,31 +236,51 @@ function initKnowledgeChecks(scopes) {
       legend.textContent = (number + 1) + '. ' + prompt;
       const hint = document.createElement('p');
       hint.className = 'knowledge-hint';
-      hint.textContent = answers.length === 1 ? labels.single : labels.multiple;
+      hint.textContent = review ? labels.solution : answers.length === 1 ? labels.single : labels.multiple;
       field.append(legend, hint);
+      const selected = review ? answers : (state.answers?.[ref] || []);
       for (const index of answerOrder(options.length)) {
         const label = document.createElement('label');
         const input = document.createElement('input');
         input.type = answers.length === 1 ? 'radio' : 'checkbox';
         input.name = ref;
         input.value = String(index);
-        input.checked = Array.isArray(state.answers?.[ref]) && state.answers[ref].includes(index);
+        input.checked = Array.isArray(selected) && selected.includes(index);
+        input.disabled = review;
         label.append(input, document.createTextNode(options[index]));
         field.append(label);
       }
       const result = document.createElement('p');
       result.className = 'knowledge-result';
       result.id = 'question-result-' + number;
-      field.setAttribute('aria-describedby', result.id);
+      const help = document.createElement('p');
+      help.className = 'knowledge-help';
+      help.id = 'question-help-' + number;
+      help.hidden = true;
+      if (questions[ref].explanation) help.append(questions[ref].explanation + ' ');
+      const link = document.createElement('a');
+      const heading = lessonHeading(scope, ref);
+      link.href = '#' + encodeURIComponent(heading.id);
+      link.textContent = heading === scope.title ? labels.lesson : labels.lesson + ' — ' + heading.textContent;
+      link.addEventListener('click', () => dialog.close());
+      help.append(link);
+      field.setAttribute('aria-describedby', result.id + ' ' + help.id);
       field.append(result);
+      field.append(help);
       fields.append(field);
+      // Older drafts stored the last submitted nonempty choice as a comma-separated key.
+      const graded = Array.isArray(state.graded) ? state.graded.includes(ref) :
+        Array.isArray(selected) && state.previousChoices?.[ref] === selected.join(',');
+      if (review || graded) gradeField(field, selected);
     }
+    if (!review) summarizeFeedback();
     dialog.showModal();
     fields.scrollTop = 0;
   }
 
   showProgress(0);
-  for (const {title, navTitle, element} of scopes) {
+  for (const scope of scopes) {
+    const {title, navTitle, element} = scope;
     const id = title.id;
     if (sections[id] === null) {
       // Retired quizzes still contribute to the reader's lifetime mistake count.
@@ -258,15 +296,22 @@ function initKnowledgeChecks(scopes) {
     button.type = 'button';
     button.className = 'knowledge-action';
     button.setAttribute('aria-haspopup', 'dialog');
-    button.addEventListener('click', () => openQuiz(id, name));
+    button.addEventListener('click', () => openQuiz(scope));
     const status = document.createElement('strong');
     status.textContent = labels.done;
     status.tabIndex = -1;
+    const review = document.createElement('button');
+    review.type = 'button';
+    review.className = 'knowledge-review';
+    review.textContent = labels.review;
+    review.setAttribute('aria-label', labels.review + ' — ' + name);
+    review.setAttribute('aria-haspopup', 'dialog');
+    review.addEventListener('click', () => openQuiz(scope, true));
     const note = document.createElement('small');
     note.tabIndex = -1;
-    panel.append(caption, button, status, note);
+    panel.append(caption, button, status, review, note);
     element.append(panel);
-    panels.set(id, {name, title, navTitle, button, status, note});
+    panels.set(id, {name, title, navTitle, button, review, status, note});
     updatePanel(id);
   }
   progress.hidden = false;
@@ -286,6 +331,7 @@ function initKnowledgeChecks(scopes) {
     const result = field.querySelector('.knowledge-result');
     delete result.dataset.result;
     result.textContent = '';
+    field.querySelector('.knowledge-help').hidden = true;
   }
 
   function gradeField(field, selected) {
@@ -305,25 +351,36 @@ function initKnowledgeChecks(scopes) {
       mark.textContent = correct ? '✓' : '✕';
       label.append(mark);
     }
-    const correct = isCorrect(ref, selected);
+    const correct = isCorrect(expected, selected);
     const result = field.querySelector('.knowledge-result');
-    result.dataset.result = correct ? 'correct' : 'incorrect';
+    result.dataset.result = correct ? 'correct' : selected.length ? 'incorrect' : 'missing';
     if (correct) result.textContent = labels.correct;
     else if (!selected.length) result.textContent = labels.missing;
     else result.textContent = hasWrongChoice ? labels.incorrect : labels.incomplete;
+    field.querySelector('.knowledge-help').hidden = !(reviewing || (!correct && selected.length));
     return correct;
+  }
+
+  function summarizeFeedback() {
+    const missing = fields.querySelector('.knowledge-result[data-result="missing"]');
+    const incorrect = fields.querySelector('.knowledge-result[data-result="incorrect"]');
+    feedback.dataset.result = incorrect ? 'incorrect' : 'missing';
+    feedback.textContent = missing && incorrect ? labels.mixed : missing ? labels.unanswered : incorrect ? labels.summary : '';
   }
 
   form.addEventListener('change', event => {
     const field = event.target.closest('fieldset');
     if (!field) return;
     clearResult(field);
-    feedback.textContent = '';
+    summarizeFeedback();
     const answers = selectedAnswers();
-    updateAttempt(active, state => ({...state, answers, passed: false}));
+    const graded = Array.from(fields.children).filter(f => f.querySelector('.knowledge-result[data-result]'))
+      .map(f => f.dataset.ref);
+    updateAttempt(active, state => ({...state, answers, graded, passed: false}));
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (reviewing) return;
     const answers = selectedAnswers();
     const wrong = new Set();
     let firstError;
@@ -336,7 +393,7 @@ function initKnowledgeChecks(scopes) {
       }
     }
     if (firstError) {
-      feedback.textContent = labels.summary;
+      summarizeFeedback();
       firstError.querySelector('input').focus();
     }
     updateAttempt(active, state => {
@@ -351,7 +408,7 @@ function initKnowledgeChecks(scopes) {
       const totalMistakes = lifetimeMistakes(state) + added;
       const mistakes = (state.mistakes || 0) + added;
       if (mistakes >= mistakeLimit) return {totalMistakes, cooldownUntil: Date.now() + cooldownMs};
-      if (firstError) return {totalMistakes, answers, mistakes, previousChoices};
+      if (firstError) return {totalMistakes, answers, mistakes, previousChoices, graded: Object.keys(answers)};
       return {totalMistakes, answers, passed: true};
     });
   });

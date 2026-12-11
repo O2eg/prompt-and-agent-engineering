@@ -6,7 +6,7 @@ To read offline, download the [dist/](dist/) directory and open `ru/book_LLM.htm
 
 After the introductory reading guide, each section ends with a knowledge check of two to five questions. Select one answer for a radio question or all applicable answers for a checkbox question. Answer every question correctly to mark that section **Learned**. Three incorrect answers close the quiz and start a one-minute countdown on its button. Each submitted question counts at most once per check. Blank answers and resubmitting an unchanged selection do not add mistakes. When the countdown ends, the section opens for a fresh attempt.
 
-The header shows the total number of mistakes across all topics. Two incorrectly answered questions add two to this total. It carries over after a cooldown or a successful attempt. The browser saves this total, unfinished selections, cooldowns and completed checks locally. The two editions share progress when served from the same origin. When opening local HTML files, storage sharing between files depends on the browser.
+The header shows the total number of mistakes across all topics. Two incorrectly answered questions add two to this total. It carries over after a cooldown or a successful attempt. Reopening an unfinished check restores your choices and the feedback for answers you last submitted. Missed questions link back to the material. After passing, select **Review answers** to read the current solutions. The browser saves progress locally. The two editions share progress when served from the same origin. When opening local HTML files, storage sharing between files depends on the browser.
 
 ## Build the book
 
@@ -71,7 +71,7 @@ Give each new heading a stable ID and list two to five question references for i
 
 Write each question so a reader can answer it using the section where it opens. Include any input values or rules the reader needs, even when another question already gave them. If a group's shared choices would make little sense for a particular question, set `options` on that question. Its answer indices then refer to its own choices.
 
-Keep the question references, option order and answer indices aligned across translations so a reader can continue in either edition. Preserve existing references for wording corrections. When replacing a question with one that assesses a different skill, give it a new reference. A null entry designates a reading-only section, such as the introduction. Each build checks that every heading has a corresponding entry and that every referenced question exists.
+Keep the question references, option order and answer indices aligned across translations so a reader can continue in either edition. Preserve existing references for wording corrections. For incompatible changes to the choices, set a question's `revision` to 2 or higher and use the revised reference (for example, `order-test.2-v2`) in the section list. This prevents an old draft from selecting unrelated choices. Give a replacement question that assesses a different skill its own reference. The optional localized `explanation` appears when a reader misses a question or reviews a completed check. The answer keys for earlier versions of revised sections in `book/quiz-history.json` preserve prior completions. A null entry designates a reading-only section, such as the introduction.
 
 ## Add a language
 
