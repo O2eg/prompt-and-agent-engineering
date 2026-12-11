@@ -4,7 +4,7 @@
 
 To read offline, download the [dist/](dist/) directory and open `ru/book_LLM.html` or `en/book_LLM.html`. Keep the two folders side by side so the language switch works offline. The highlighted language button on the right side of the header opens the other edition. With JavaScript enabled, switching languages from a section link takes you to the same section in the other edition.
 
-Each section ends with a knowledge check of two to five questions. Select one answer for a radio question or all applicable answers for a checkbox question. Answer every question correctly to mark that section **Learned**. Three incorrect answers close the quiz and start a one-minute countdown on its button. Each submitted question counts at most once per check. Blank answers and resubmitting an unchanged selection do not add mistakes. When the countdown ends, the section opens for a fresh attempt.
+After the introductory reading guide, each section ends with a knowledge check of two to five questions. Select one answer for a radio question or all applicable answers for a checkbox question. Answer every question correctly to mark that section **Learned**. Three incorrect answers close the quiz and start a one-minute countdown on its button. Each submitted question counts at most once per check. Blank answers and resubmitting an unchanged selection do not add mistakes. When the countdown ends, the section opens for a fresh attempt.
 
 The header shows the total number of mistakes across all topics. Two incorrectly answered questions add two to this total. It carries over after a cooldown or a successful attempt. The browser saves this total, unfinished selections, cooldowns and completed checks locally. The two editions share progress when served from the same origin. When opening local HTML files, storage sharing between files depends on the browser.
 
@@ -71,7 +71,7 @@ Give each new heading a stable ID and list two to five question references for i
 
 Write each question so a reader can answer it using the section where it opens. Include any input values or rules the reader needs, even when another question already gave them. If a group's shared choices would make little sense for a particular question, set `options` on that question. Its answer indices then refer to its own choices.
 
-Keep the question references, option order and answer indices aligned across translations so a reader can continue in either edition. Preserve existing references for wording corrections. When replacing a question with one that assesses a different skill, give it a new reference. Each build checks that every section has a quiz and that every referenced answer exists.
+Keep the question references, option order and answer indices aligned across translations so a reader can continue in either edition. Preserve existing references for wording corrections. When replacing a question with one that assesses a different skill, give it a new reference. A null entry designates a reading-only section, such as the introduction. Each build checks that every heading has a corresponding entry and that every referenced question exists.
 
 ## Add a language
 

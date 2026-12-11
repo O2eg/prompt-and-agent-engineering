@@ -69,6 +69,7 @@ function initKnowledgeChecks(scopes) {
   const bar = progress.querySelector('progress');
   const count = progress.querySelector('.progress-count');
   const mistakesTotal = document.getElementById('mistakesTotal');
+  const mistakesBySection = new Map();
   let bookMistakes = 0;
   const progressHint = document.getElementById('progressHint');
   for (const event of ['pointerenter', 'focus']) {
@@ -77,7 +78,7 @@ function initKnowledgeChecks(scopes) {
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && progress.matches(':hover, :focus')) progress.classList.add('hint-dismissed');
   });
-  bar.max = scopes.length;
+  bar.max = Object.values(sections).filter(refs => refs !== null).length;
   function showProgress(completed) {
     bar.value = completed;
     count.textContent = progress.dataset.summary.replace('{completed}', completed).replace('{total}', bar.max);
@@ -150,16 +151,18 @@ function initKnowledgeChecks(scopes) {
   }
 
   function updatePanel(id) {
-    const panel = panels.get(id);
-    const {name, title, navTitle, button, status, note} = panel;
-    clearTimeout(panel.timer);
     const state = read(id);
     const total = lifetimeMistakes(state);
-    if (total !== panel.totalMistakes) {
-      bookMistakes += total - panel.totalMistakes;
-      panel.totalMistakes = total;
+    const previous = mistakesBySection.get(id) || 0;
+    if (total !== previous) {
+      bookMistakes += total - previous;
+      mistakesBySection.set(id, total);
       mistakesTotal.textContent = String(bookMistakes);
     }
+    const panel = panels.get(id);
+    if (!panel) return;
+    const {name, title, navTitle, button, status, note} = panel;
+    clearTimeout(panel.timer);
     const done = passed(id, state);
     if (done !== title.classList.contains('topic-learned')) {
       setLearned(title, done);
@@ -241,6 +244,11 @@ function initKnowledgeChecks(scopes) {
   showProgress(0);
   for (const {title, navTitle, element} of scopes) {
     const id = title.id;
+    if (sections[id] === null) {
+      // Retired quizzes still contribute to the reader's lifetime mistake count.
+      updatePanel(id);
+      continue;
+    }
     const panel = document.createElement('div');
     panel.className = 'knowledge-panel';
     const caption = document.createElement('span');
@@ -258,7 +266,7 @@ function initKnowledgeChecks(scopes) {
     note.tabIndex = -1;
     panel.append(caption, button, status, note);
     element.append(panel);
-    panels.set(id, {name, title, navTitle, button, status, note, totalMistakes: 0});
+    panels.set(id, {name, title, navTitle, button, status, note});
     updatePanel(id);
   }
   progress.hidden = false;
@@ -349,13 +357,13 @@ function initKnowledgeChecks(scopes) {
   });
   dialog.querySelector('.knowledge-close').addEventListener('click', () => dialog.close());
   window.addEventListener('storage', event => {
-    if (event.key === null) panels.forEach((_, id) => updatePanel(id));
+    if (event.key === null) Object.keys(sections).forEach(updatePanel);
     else if (event.key.startsWith(prefix)) {
       const id = event.key.slice(prefix.length);
-      if (panels.has(id)) updatePanel(id);
+      if (Object.hasOwn(sections, id)) updatePanel(id);
     }
   });
   window.addEventListener('pageshow', event => {
-    if (event.persisted) panels.forEach((_, id) => updatePanel(id));
+    if (event.persisted) Object.keys(sections).forEach(updatePanel);
   });
 }

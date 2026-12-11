@@ -72,6 +72,8 @@ def load_quizzes(edition):
                     raise ValueError(f"{path}: invalid quiz question {ref}")
                 questions[ref] = {**item, "options": options}
     for section, refs in sections.items():
+        if refs is None:
+            continue
         if not 2 <= len(refs) <= 5 or len(set(refs)) != len(refs) or set(refs) - questions.keys():
             raise ValueError(f"Invalid quiz for section {section}: {refs}")
     return {"sections": sections, "questions": questions}

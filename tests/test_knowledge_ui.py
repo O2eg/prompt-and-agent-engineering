@@ -186,6 +186,9 @@ class KnowledgeChecks(unittest.TestCase):
         en.goto(f"{self.base}/en/book_LLM.html")
         page.evaluate("""() => {
             const {sections, questions} = JSON.parse(document.getElementById('knowledgeBank').textContent);
+            localStorage.setItem('prompt-and-agent-engineering:knowledge:v1:-', JSON.stringify({
+                passed: true, answers: {'reading-guide.1': [0], 'reading-guide.2': [2]}
+            }));
             for (const id of ['i', '1-transformer', '2-token-subword']) {
                 const answers = Object.fromEntries(sections[id].map(ref => [ref, questions[ref].answers]));
                 if (id === '2-token-subword') delete answers[sections[id][0]];
@@ -196,6 +199,9 @@ class KnowledgeChecks(unittest.TestCase):
         page.reload()
         for tab in (page, en):
             tab.wait_for_function("document.querySelector('#learningProgress progress').value === 2")
+            self.assertEqual(tab.locator('[id="-"]').locator("..").locator(".knowledge-panel").count(), 0)
+            self.assertEqual(tab.locator("#learningProgress progress").evaluate("bar => bar.max"),
+                             tab.locator(".knowledge-panel").count())
             self.assertEqual(set(tab.locator("#app .topic-learned").evaluate_all("els => els.map(el => el.id)")),
                              {"i", "1-transformer"})
             self.assertEqual(set(tab.locator("#navigation .topic-learned").evaluate_all(

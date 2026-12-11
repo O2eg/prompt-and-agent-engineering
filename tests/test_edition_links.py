@@ -60,9 +60,12 @@ class EditionLinks(unittest.TestCase):
             page = BookPage(DIST / language / "book_LLM.html")
             bank = banks[language] = json.loads(page.quiz_data)
             self.assertEqual(page.headings, set(bank["sections"]))
+            self.assertIsNone(bank["sections"]["-"])
             used = set()
             for section, refs in bank["sections"].items():
                 with self.subTest(section=section, lang=language):
+                    if section == "-":  # The introductory reading guide has no quiz.
+                        continue
                     self.assertGreaterEqual(len(set(refs)), 2)
                     self.assertLessEqual(len(refs), 5)
                     self.assertEqual(len(set(refs)), len(refs))
