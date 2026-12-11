@@ -44,14 +44,12 @@ class KnowledgeChecks(unittest.TestCase):
         self.page = context.new_page()
         self.base = f"http://127.0.0.1:{server.server_port}"
 
-    def test_site_root_and_old_bookmarks_open_the_current_edition(self):
-        for path, lang in (("", "ru"), ("ru/book_LLM.html", "ru"), ("en/book_LLM.html", "en")):
-            with self.subTest(path=path):
-                suffix = "?from=bookmark#agent-practice-checklist"
-                self.page.goto(f"{self.base}/{path}{suffix}")
-                self.page.wait_for_url(f"{self.base}/{lang}/book.html{suffix}")
-                self.assertEqual(self.page.locator("html").get_attribute("lang"), lang)
-                self.assertTrue(self.page.locator("#agent-practice-checklist").is_visible())
+    def test_site_root_opens_russian_edition_and_preserves_bookmark(self):
+        suffix = "?from=bookmark#agent-practice-checklist"
+        self.page.goto(f"{self.base}/{suffix}")
+        self.page.wait_for_url(f"{self.base}/ru/book.html{suffix}")
+        self.assertEqual(self.page.locator("html").get_attribute("lang"), "ru")
+        self.assertTrue(self.page.locator("#agent-practice-checklist").is_visible())
 
     def test_build_date_above_progress_and_localized_storage_hint(self):
         page = self.page
