@@ -87,7 +87,7 @@ def load_quizzes(edition):
 
 def edition_switch(edition, output):
     dist = ROOT / "dist"
-    current_output = output or dist / edition.name / "book_LLM.html"
+    current_output = output or dist / edition.name / "book.html"
     links = []
     manifests = sorted(BOOK.glob("*/order.txt"), key=lambda path: (path.parent.name != "ru", path.parent.name))
     for manifest in manifests:
@@ -101,7 +101,7 @@ def edition_switch(edition, output):
                 f'aria-label="{name}" title="{name}" disabled>{code.upper()}</button>'
             )
             continue
-        target = dist / other.name / "book_LLM.html"
+        target = dist / other.name / "book.html"
         href = quote(os.path.relpath(target, current_output.parent))
         links.append(
             f'<a class="edition-link" href="{href}" rel="alternate" hreflang="{code}" '
@@ -180,11 +180,11 @@ def build(language, output=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--language", default="ru", help="Language directory under book/ (default: ru)")
-    parser.add_argument("--output", type=Path, help="Override dist/<language>/book_LLM.html")
+    parser.add_argument("--output", type=Path, help="Override dist/<language>/book.html")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*", args.language):
         parser.error("--language должен содержать код языка, например ru или pt-BR")
-    output = args.output or ROOT / "dist" / args.language / "book_LLM.html"
+    output = args.output or ROOT / "dist" / args.language / "book.html"
     try:
         page = build(args.language, output)
         output.parent.mkdir(exist_ok=True, parents=True)

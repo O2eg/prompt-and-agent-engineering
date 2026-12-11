@@ -1,8 +1,8 @@
 # Prompt Engineering and Agentic Software Development
 
-**Read online** · [Russian](https://o2eg.github.io/prompt-and-agent-engineering/ru/book_LLM.html) · [English](https://o2eg.github.io/prompt-and-agent-engineering/en/book_LLM.html)
+**Read online** · [Russian](https://o2eg.github.io/prompt-and-agent-engineering/ru/book.html) · [English](https://o2eg.github.io/prompt-and-agent-engineering/en/book.html)
 
-To read offline, download the [dist/](dist/) directory and open `ru/book_LLM.html` or `en/book_LLM.html`. Keep the two folders side by side so the language switch works offline. The highlighted language button on the right side of the header opens the other edition. With JavaScript enabled, switching languages from a section link takes you to the same section in the other edition.
+To read offline, download the [dist/](dist/) directory and open `ru/book.html` or `en/book.html`. Keep the two folders side by side so the language switch works offline. The highlighted language button on the right side of the header opens the other edition. With JavaScript enabled, switching languages from a section link takes you to the same section in the other edition.
 
 After the introductory reading guide, each section ends with a knowledge check of two to five questions. Select one answer for a radio question or all applicable answers for a checkbox question. Answer every question correctly to mark that section **Learned**. Three incorrect answers close the quiz and start a one-minute countdown on its button. Each submitted question counts at most once per check. Blank answers and resubmitting an unchanged selection do not add mistakes. When the countdown ends, the section opens for a fresh attempt.
 
@@ -24,7 +24,7 @@ Each command builds one edition. Run both after changing the shared theme.
 .venv/bin/python build.py --language en
 ```
 
-The default language is `ru`. The build writes the book to `dist/<language>/book_LLM.html`. Use `--output` to choose a different output file.
+The default language is `ru`. The build writes the book to `dist/<language>/book.html`. Use `--output` to choose a different output file.
 
 Before a release, build both editions and run the tests. The tests read code examples directly from the Markdown chapters in both languages and run them in a temporary directory using Python 3, `sh`, and `patch`. They cover bootstrap interval calculations, script consolidation, warehouse order lookups, independent acceptance checks, comparison of two lookup tools, and recovery after a ticket creation response is lost. The recovery example uses Python’s standard library `sqlite3` module.
 

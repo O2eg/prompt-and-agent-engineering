@@ -44,13 +44,22 @@ class KnowledgeChecks(unittest.TestCase):
         self.page = context.new_page()
         self.base = f"http://127.0.0.1:{server.server_port}"
 
+    def test_site_root_and_old_bookmarks_open_the_current_edition(self):
+        for path, lang in (("", "ru"), ("ru/book_LLM.html", "ru"), ("en/book_LLM.html", "en")):
+            with self.subTest(path=path):
+                suffix = "?from=bookmark#agent-practice-checklist"
+                self.page.goto(f"{self.base}/{path}{suffix}")
+                self.page.wait_for_url(f"{self.base}/{lang}/book.html{suffix}")
+                self.assertEqual(self.page.locator("html").get_attribute("lang"), lang)
+                self.assertTrue(self.page.locator("#agent-practice-checklist").is_visible())
+
     def test_build_date_above_progress_and_localized_storage_hint(self):
         page = self.page
         for language, width, phrase in (("ru", 360, "в этом браузере"), ("en", 1280, "in this browser")):
             with self.subTest(language=language):
                 page.set_viewport_size({"width": width, "height": 800})
                 page.mouse.move(0, 0)
-                page.goto(f"{self.base}/{language}/book_LLM.html")
+                page.goto(f"{self.base}/{language}/book.html")
                 date = page.locator(".build-date").bounding_box()
                 progress = page.locator("#learningProgress")
                 self.assertLess(date["y"] + date["height"], progress.bounding_box()["y"])
@@ -71,7 +80,7 @@ class KnowledgeChecks(unittest.TestCase):
 
     def test_partial_wrong_and_complete_answers_across_editions(self):
         page = self.page
-        page.goto(f"{self.base}/ru/book_LLM.html#1-transformer")
+        page.goto(f"{self.base}/ru/book.html#1-transformer")
         section = page.locator("section").filter(has=page.locator('[id="1-transformer"]')).last
         heading = page.locator('[id="1-transformer"]')
         progress = page.locator("#learningProgress")
@@ -174,14 +183,14 @@ class KnowledgeChecks(unittest.TestCase):
         self.assertFalse(button.is_visible())
         self.assertIn(f"Тем изучено: 1 из {total}", progress.inner_text())
         page.locator("a.edition-link").click()
-        page.wait_for_url("**/en/book_LLM.html*")
+        page.wait_for_url("**/en/book.html*")
         self.assertEqual(panel.locator("strong:visible").inner_text(), "Learned")
         self.assertIn(f"Topics completed: 1 of {total}", progress.inner_text())
         self.assertEqual(page.locator(".knowledge-panel > strong:visible").count(), 1)
 
     def test_feedback_and_review_across_editions(self):
         page = self.page
-        page.goto(f"{self.base}/ru/book_LLM.html#_11")
+        page.goto(f"{self.base}/ru/book.html#_11")
         panel = page.locator('[id="_11"]').locator("..").locator(":scope > .knowledge-panel")
         dialog = page.locator("#knowledgeDialog")
         submit = dialog.locator('[type="submit"]')
@@ -197,7 +206,7 @@ class KnowledgeChecks(unittest.TestCase):
         expect(second.locator(".knowledge-help")).to_contain_text("модель и набор фотографий")
         expect(page.locator("#mistakesTotal")).to_have_text("1")
         page.keyboard.press("Escape")
-        page.goto(f"{self.base}/en/book_LLM.html#_11")
+        page.goto(f"{self.base}/en/book.html#_11")
         panel.locator(".knowledge-action").click()
         expect(first.locator(".knowledge-result")).to_have_text("Correct")
         expect(second.locator(".knowledge-result")).to_have_text("You selected only some of the correct answers.")
@@ -223,7 +232,7 @@ class KnowledgeChecks(unittest.TestCase):
 
     def test_revised_quizzes_keep_earned_credit_and_discard_superseded_draft_choices(self):
         page = self.page
-        page.goto(f"{self.base}/ru/book_LLM.html")
+        page.goto(f"{self.base}/ru/book.html")
         page.evaluate("""() => {
             const prefix = 'prompt-and-agent-engineering:knowledge:v1:';
             const old = {'order-test.1': [0, 1], 'order-test.2': [2]};
@@ -247,9 +256,9 @@ class KnowledgeChecks(unittest.TestCase):
 
     def test_progress_restores_valid_chapters_and_subsections_and_syncs_tabs(self):
         page = self.page
-        page.goto(f"{self.base}/ru/book_LLM.html")
+        page.goto(f"{self.base}/ru/book.html")
         en = page.context.new_page()
-        en.goto(f"{self.base}/en/book_LLM.html")
+        en.goto(f"{self.base}/en/book.html")
         page.evaluate("""() => {
             const {sections, questions} = JSON.parse(document.getElementById('knowledgeBank').textContent);
             localStorage.setItem('prompt-and-agent-engineering:knowledge:v1:-', JSON.stringify({
@@ -280,7 +289,7 @@ class KnowledgeChecks(unittest.TestCase):
         page = self.page
         page.clock.install(time=1_800_000_000_000)
         page.clock.pause_at(1_800_000_010_000)
-        page.goto(f"{self.base}/ru/book_LLM.html#1-transformer")
+        page.goto(f"{self.base}/ru/book.html#1-transformer")
         selector = 'section:has(> [id="1-transformer"]) > .knowledge-panel > .knowledge-action'
         button = page.locator(selector)
         dialog = page.locator("#knowledgeDialog")
@@ -304,7 +313,7 @@ class KnowledgeChecks(unittest.TestCase):
         submit.click()
         expect(total).to_have_text("2")
         other = page.context.new_page()
-        other.goto(f"{self.base}/en/book_LLM.html#1-transformer")
+        other.goto(f"{self.base}/en/book.html#1-transformer")
         other.locator(selector).click()
         fields.nth(0).locator('input[value="3"]').check()
         submit.click()
@@ -334,7 +343,7 @@ class KnowledgeChecks(unittest.TestCase):
 
     def test_book_mistakes_survive_completion_and_a_new_session(self):
         page = self.page
-        page.goto(f"{self.base}/ru/book_LLM.html")
+        page.goto(f"{self.base}/ru/book.html")
         # A legacy draft records exact mistakes; a previous cooldown records at least three.
         page.evaluate("""() => {
             const prefix = 'prompt-and-agent-engineering:knowledge:v1:';
@@ -365,6 +374,6 @@ class KnowledgeChecks(unittest.TestCase):
         context = self.page.context.browser.new_context(storage_state=saved)
         self.addCleanup(context.close)
         restored = context.new_page()
-        restored.goto(f"{self.base}/en/book_LLM.html")
+        restored.goto(f"{self.base}/en/book.html")
         self.assertEqual(restored.locator(".mistakes-total").inner_text(), "Total mistakes: 6")
         self.assertEqual(restored.locator("#learningProgress progress").evaluate("bar => bar.value"), 1)

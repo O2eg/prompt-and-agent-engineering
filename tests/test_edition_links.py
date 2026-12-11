@@ -57,7 +57,7 @@ class EditionLinks(unittest.TestCase):
     def test_quizzes_cover_headings_and_preserve_answers_across_languages(self):
         banks = {}
         for language in ("ru", "en"):
-            page = BookPage(DIST / language / "book_LLM.html")
+            page = BookPage(DIST / language / "book.html")
             bank = banks[language] = json.loads(page.quiz_data)
             self.assertEqual(page.headings, set(bank["sections"]))
             self.assertIsNone(bank["sections"]["-"])
@@ -90,7 +90,7 @@ class EditionLinks(unittest.TestCase):
                 self.assertEqual(bool(ru.get("explanation")), bool(en.get("explanation")))
 
     def test_offline_switch_and_shared_sections(self):
-        paths = {code: DIST / code / "book_LLM.html" for code in ("ru", "en")}
+        paths = {code: DIST / code / "book.html" for code in ("ru", "en")}
         pages = {code: BookPage(path) for code, path in paths.items()}
         for code, other in (("ru", "en"), ("en", "ru")):
             with self.subTest(language=code):
