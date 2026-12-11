@@ -180,7 +180,7 @@ A system can use **several agents** working together:
 | Pattern | How it works | When to use it |
 | --- | --- | --- |
 | **Supervisor** | A coordinator assigns subtasks to specialized agents. | A complex task with a clear division of work. |
-| **Debate / critique** | Agents challenge one another’s proposed answers and try to reach agreement. | Analysis or quality review where different perspectives can expose gaps. |
+| **Debate / critique** | Agents compare findings. If they disagree, ask for an input on which their predictions differ and run the check. | Reviewing a disputed change, such as a [lookup that may return another store’s order](#agent-review-example). |
 | **Pipeline** | Each agent’s output feeds the next agent. | Staged processes such as research → analysis → report. |
 | **Parallel workers** | Workers receive independent slices. A coordinator collects the results. | Labeling many reviews with the same rubric. |
 

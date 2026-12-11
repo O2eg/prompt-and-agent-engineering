@@ -8,10 +8,11 @@
   "top_label": "Back to top",
   "page_title": "Prompt Engineering and Agentic Software Development",
   "context_label": "Large language models",
-  "header_shortcut": {
-    "id": "vi",
-    "label": "Concept map"
-  },
+  "header_shortcuts": [
+    {"id": "vi", "label": "Concept map"},
+    {"id": "14-", "label": "Prompt checklist"},
+    {"id": "agent-practice-checklist", "label": "Agentic development checklist"}
+  ],
   "skip_label": "Skip to the book",
   "build_label": "Built",
   "project_links_label": "Project links",

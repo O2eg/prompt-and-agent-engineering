@@ -1,6 +1,6 @@
 # Where to start on a task {#agent-methods}
 
-Before assigning work to an agent, find out what you still need to learn.
+Before assigning work to an agent, find out what you still need to learn. If you have already reproduced the complaint in OpenCode, you can ask for a fix in the same session. But if support is still deciding whether `0017` and `17` identify the same order, the next step is yours. Ask the agent for an example that shows the difference and discuss it with the data owner.
 
 ## Three situations in the order lookup {#agent-method-fit}
 
@@ -8,7 +8,7 @@ Before assigning work to an agent, find out what you still need to learn.
 | --- | --- |
 | You know what the operator should see | Write down the input and expected status. If the lookup is wrong, reproduce the failure, fix it, and repeat the check. |
 | You don’t know how an old register stores numbers | Inspect a few anonymized import rows. Give the investigation one question: can the same number appear in different forms? This short investigation is called a *spike*. |
-| Support and the warehouse disagree about `0017` and `17` | Ask the data owner whether they represent one order or two. Record the decision with an example before changing the comparison. |
+| Support and the warehouse disagree about `0017` and `17` | Ask the data owner whether they represent one order or two. Record the decision and example in the Markdown specification `md_specs/order-status.md` before changing the comparison. |
 
 !!! analogy "Everyday analogy"
     A loose door handle calls for tightening a screw and testing the handle. If the screw size is unknown, try one for fit. Ordering a fitted kitchen calls for agreeing on a drawing first: perfectly built cabinets can still leave too little room for the dishwasher. The same choice comes up in software. Fix a known typo directly, inspect a sample to learn a data format, and agree on the response to a missing order with the people who answer customers.

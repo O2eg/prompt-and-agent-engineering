@@ -1,12 +1,12 @@
 # When execution stops before the response arrives {#agent-recovery}
 
-Anna’s log lets a colleague repeat a **read** of an order. Now consider a different request. A customer wants their parcel held longer, and the operator authorizes creating one ticket. The service records it, but the agent process stops before receiving the reply. What can the next shift tell the customer?
+In the [task log](#agent-work-journal) you found the command and repeated the order lookup. Now consider a different request. A customer wants their parcel held longer, and the operator authorizes creating one ticket. Your agent sends the request and loses the connection. The log shows it was sent but contains no ticket number. Asking another agent to “finish the job” could create a second ticket. How do you find out what happened to the first one?
 
-Three records serve different purposes. The model context contains what was shown at the current step. The Markdown log tells a colleague why the ticket was requested. To resume automatically, the program needs **durable operation state**: the key, parameters, and last confirmation. Save the key before sending and keep it somewhere accessible after a restart. The example uses a database file. If the working directory can disappear along with the process, keep the state outside it. [How idempotency keys work](#tool-idempotency)
+The model context holds what the agent saw on the current step. The Markdown log tells you and a new agent why the operator requested an extension. To check the outcome with the service, the program needs **durable operation state**: the key, parameters, and last confirmation. Save the key before sending and keep it somewhere accessible after a restart. The example uses a database file. If the working directory can disappear along with the process, keep the state outside it. [How idempotency keys work](#tool-idempotency)
 
 ## Two runs, one ticket {#agent-recovery-exercise}
 
-Some familiarity with SQLite tables and transactions helps with this optional example. Save `recover_ticket.py` in a new, empty directory. One SQLite database represents the application log, the other the pickup counter’s service. The session handles request `request-7` for order `south / A-17`, saving `op-42` as the external operation key. In a real system, distinct requests get distinct keys.
+Some familiarity with SQLite tables and transactions helps with this optional example. Save `recover_ticket.py` in a new, empty directory. One SQLite database represents the application log, the other the pickup counter’s service. The session handles request `request-7` for order `passage / A-17`, saving `op-42` as the external operation key. In a real system, distinct requests get distinct keys.
 
 ```python
 import argparse
@@ -56,7 +56,7 @@ print("Service confirmed ticket", receipt[0])
 2. Run `python3 recover_ticket.py resume` in the same directory. The new process reads the key, asks the service for the result, and reports “Service confirmed ticket T17.” Repeat `resume`. The ticket number stays the same and there is still only one ticket.
 3. From a fresh, empty directory, start directly with `resume`, pointing to the same script. Expect “No such operation in the log.” The program reports only a request for which it has a saved key. If the key exists but the service cannot confirm the outcome, leave the operation pending reconciliation.
 
-In the Markdown entry, say where the result came from: “The system of record returned T17 for op-42.” A previous agent’s “the ticket was probably created” remains a guess. An order’s status can change between shifts. Before giving the customer a new answer, query it again using the current operator’s permissions.
+Once you have confirmation, append “The system of record returned T17 for op-42” to the Markdown recovery log in `md_protocols/`. You can now give the operator the ticket number. If the customer later asks for the order’s current status as well, look it up again using the operator’s permissions. It may have changed since the ticket was created.
 
 !!! analogy "Everyday analogy"
     A register runs out of paper immediately after payment. The cashier still has the transaction number, and the payment system has the result. The next cashier uses the number to verify the payment and print confirmation. A note saying “the customer came in to pay” explains the circumstances but establishes neither that payment succeeded nor that it is safe to charge again.

@@ -10,12 +10,25 @@ Label author_sentiment as POSITIVE, NEGATIVE or NEUTRAL.
 Set contains_flagged_word to true if the review contains “damn” (case-insensitive).
 Set publication to REVIEW when contains_flagged_word is true,
 otherwise set it to PUBLISH.
+Return only a JSON object with the three fields named above. Use a Boolean for contains_flagged_word.
 
 ## INPUT
 Review: Damn delicious! I’ll be back tomorrow.
 ```
 
-Expect `POSITIVE, true, REVIEW`. Replace the first sentence with “Very tasty!” Now expect `POSITIVE, false, PUBLISH`. The customer is happy in both cases. To test order, swap RULES and INPUT without editing their text and compare all three fields separately.
+The expected response for the original review is:
+
+```json
+{"author_sentiment": "POSITIVE", "contains_flagged_word": true, "publication": "REVIEW"}
+```
+
+Replace “Damn delicious!” with “Very tasty!” and repeat the request. The expected response is:
+
+```json
+{"author_sentiment": "POSITIVE", "contains_flagged_word": false, "publication": "PUBLISH"}
+```
+
+The customer is happy in both cases. To test order, swap RULES and INPUT without editing their text and compare all three fields separately.
 
 !!! analogy "Everyday analogy"
     A letter thanks an employee but includes a private phone number. The praise counts toward evaluating the work. Before publication, the editor asks for the number to be removed. The writer’s sentiment and the editorial decision answer different questions.

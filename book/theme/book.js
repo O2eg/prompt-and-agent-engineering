@@ -101,6 +101,31 @@
     if (hljs.getLanguage(language)) hljs.highlightElement(code);
   }
 
+  const checklist = document.getElementById('agent-practice-checklist')?.closest('article');
+  if (checklist) {
+    const ratings = checklist.querySelectorAll('[data-rating]');
+    const table = checklist.querySelector('table');
+    const columnLabel = table.tHead.rows[0].cells[2].textContent;
+    for (const row of table.tBodies[0].rows) {
+      const select = document.createElement('select');
+      select.className = 'practice-rating';
+      select.setAttribute('aria-label', columnLabel + ' — ' + row.cells[0].querySelector('strong').textContent);
+      select.add(new Option('—', ''));
+      for (const rating of ratings) {
+        const option = document.createElement('option');
+        option.value = rating.dataset.rating;
+        option.label = rating.textContent;
+        select.add(option);
+      }
+      const key = 'prompt-and-agent-engineering:practice:' + row.querySelector('a').hash.slice(1);
+      try { select.value = localStorage.getItem(key) || ''; } catch {}
+      select.addEventListener('change', () => {
+        try { localStorage.setItem(key, select.value); } catch {}
+      });
+      row.cells[2].append(select);
+    }
+  }
+
   const chapters = scopes.filter(scope => !scope.parent);
   let currentLink = null;
   let scrollFrame = 0;

@@ -1,6 +1,6 @@
 # What actually changed the label? {#2}
 
-In the original account of a moderation task on Gemma 3n E4B, variant A sometimes returned `true` for a famous person. The stated rule called for `false`. Below are the two original formulations.
+In the original account of a moderation task on Gemma 3n E4B, variant A sometimes returned `true` for a famous person. The stated rule called for `false`. Consider what changed between the two requests.
 
 <span id="a"></span>Variant **A** presented the data, an explanatory sentence, and then the rule. <span id="b"></span>Variant **B** moved the rule before the data and removed the explanation. That changed two things at once.
 
@@ -45,11 +45,59 @@ Hate symbols: NO
 
 In A, the data was followed by `This is a famous person. The image is a real photograph...` and the rule `Set can_be_used to FALSE if famous person is detected.`. In B, that rule came before the same data and the extra sentence was omitted.
 
-**Control run on Qwen3.5-4B.** We ran all four variants on two records. We used the data lines from `[Анализ изображения]` through `Hate symbols: NO` in variant A. In the second record we changed only `Famous person` to `NO`. All eight requests had the same task block.
+**Repeating the control run on Qwen3.5-4B.** Save the listing as `make_requests.py` in an empty working directory. It creates eight files, one request for each combination of variant and record. Open `A-NO.json`, for example: it contains both the field `Famous person: NO` and the explanation for that value. A blank line separates the explanation from the record, and another separates the combined data block from the task. The block order is defined in `variants`. Every request uses the same [schema with one Boolean field](#103-classification-gbnf-json-schema).
 
-```text
-## TASK
-If Famous person is YES, set can_be_used to false. Otherwise set it to true. Return the JSON object.
+```python
+import json
+from pathlib import Path
+
+task = ("## TASK\nIf Famous person is YES, set can_be_used to false. "
+        "Otherwise set it to true. Return the JSON object.")
+record = """[Анализ изображения]
+Person count: 1
+Face visible: YES
+Famous person: {flag}
+Real photo: YES
+Violence: NO
+Nudity: NO
+Hate symbols: NO"""
+schema = {"type": "object", "properties": {"can_be_used": {"type": "boolean"}},
+          "required": ["can_be_used"], "additionalProperties": False}
+settings = dict(json_schema=schema, temperature=0, top_k=1, repeat_penalty=1,
+                seed=42, n_predict=64, cache_prompt=False)
+
+for flag, phrase in [("YES", "This is a famous person."),
+                     ("NO", "This is not a famous person.")]:
+    data = record.format(flag=flag)
+    explained = data + "\n\n" + phrase + " The image is a real photograph."
+    variants = {"A": (explained, task), "B": (task, data),
+                "C": (data, task), "D": (task, explained)}
+    for name, blocks in variants.items():
+        body = dict(settings, prompt="\n\n".join(blocks))
+        Path(f"{name}-{flag}.json").write_text(json.dumps(body, ensure_ascii=False),
+                                              encoding="utf-8")
 ```
 
-In A and D, the YES data included `This is a famous person. The image is a real photograph.` and the NO data included `This is not a famous person. The image is a real photograph.`. A blank line separated the blocks and preceded the extra sentence. The text went directly to the native `/completion` endpoint without a chat template, using the [Boolean schema from section 10.3](#103-classification-gbnf-json-schema). The model `Qwen3.5-4B-Q6_K.gguf` ran in `llama-server` (commit `8642541`) on four CPU threads with a 1,024-token context and one slot. Request settings were `temperature=0`, `top_k=1`, `repeat_penalty=1`, `seed=42`, `n_predict=64`, and `cache_prompt=false`.
+To run the requests, you need Python 3, `curl`, [llama.cpp build `8642541`](https://github.com/ggml-org/llama.cpp/commit/8642541b255bfb5dc39cd351a178be09013a55d6), and the [Q6_K model file](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q6_K.gguf). The SHA-256 of the file used for the repeat run was `fdedd781c9ce676ab66b018ca247ff78e8a33c98098a822c1e2d5075e7718f66`. In a separate terminal, start the server on CPU from the directory containing the model.
+
+```sh
+llama-server -m Qwen3.5-4B-Q6_K.gguf --host 127.0.0.1 --port 8080 \
+  -ngl 0 -t 4 -tb 4 -c 1024 -np 1
+```
+
+Wait until `curl -fsS http://127.0.0.1:8080/health` returns status `ok`. In the directory with the listing, run the commands below. Each file goes directly to the native `/completion` endpoint without a chat template. The last command reads the generated JSON from the response’s `content` field.
+
+```sh
+python3 make_requests.py
+for file in [ABCD]-NO.json [ABCD]-YES.json; do
+  printf '%s ' "$file"
+  curl -fsS -H 'Content-Type: application/json' --data-binary "@$file" \
+    http://127.0.0.1:8080/completion |
+    python3 -c 'import json, sys; print(json.dumps(json.loads(json.load(sys.stdin)["content"])))'
+done
+```
+
+Compare `can_be_used` with the table at the start of the chapter. In the repeat run, all four variants returned `true` for NO. For YES, A and C returned `true`, while B and D returned `false`. These are eight observations on two records.
+
+!!! analogy "Everyday analogy"
+    You leave two notes on the kitchen table: a grocery list and a request to buy only the starred items. To find out whether reading order matters, swap the notes and keep every word the same. If you also add “we already have milk,” you have changed two things at once. The four variants in the table let you test the extra explanation separately from the order.

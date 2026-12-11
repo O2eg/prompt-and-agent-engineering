@@ -110,26 +110,32 @@ Choose a term or task to jump to its section in the book.
 
 !!! concept-group cat-prod "Agentic software development"
     - [How an agent works in a repository](#agent-loop)
+    - [Investigating a persistent failure](#agent-debug-hypotheses)
     - [Choosing an approach for a task](#agent-methods)
     - [Spec-driven development](#agent-spec)
+    - [Research and planning before the first edit](#agent-research-plan)
     - [Tokens and context](#agent-context)
     - [Connecting a skill](#agent-skills)
     - [Reviewing a skill update](#agent-skill-provenance)
     - [An agent’s working environment: the harness](#agent-harness)
+    - [Comparing two versions of an agent workflow](#agent-workflow-eval)
     - [Where to put AGENTS.md and what to write](#agent-repo-instructions)
+    - [Directories for specifications, logs, and independent reviews](#agent-project-records)
     - [Checking apparently dead code](#agent-dead-code)
     - [Limits on agent authority](#agent-action-permissions)
     - [Whose identity an external tool uses](#agent-tool-identity)
     - [Comparing two lookup interfaces](#agent-tool-evals)
     - [Consolidating temporary scripts](#agent-script-workshop)
     - [Collaboration and handoff](#agent-execution)
-    - [A Markdown task log](#agent-work-journal)
+    - [A Markdown session log](#agent-work-journal)
     - [Resuming work from a log](#agent-resume-journal)
+    - [Delivering a change across several sessions](#agent-multi-session)
     - [Recovering an interrupted operation](#agent-recovery)
     - [Acceptance from the store operator’s point of view](#agent-acceptance)
     - [Testing the acceptance checks themselves](#agent-independent-verification)
     - [Controlling codebase entropy](#agent-code-entropy)
     - [Cross-agent review of a change](#agent-cross-review)
+    - [Delegating an investigation to a subagent](#agent-delegate-research)
 
 Return to the practical example in the [book’s conclusion](#book-conclusion).
 

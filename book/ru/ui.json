@@ -7,10 +7,11 @@
   "top_label": "Наверх",
   "page_title": "Промпт-инженерия и агентная разработка",
   "context_label": "Большие языковые модели",
-  "header_shortcut": {
-    "id": "vi",
-    "label": "Карта связей"
-  },
+  "header_shortcuts": [
+    {"id": "vi", "label": "Карта связей"},
+    {"id": "14-", "label": "Чек-лист промпта"},
+    {"id": "agent-practice-checklist", "label": "Чек-лист агентной разработки"}
+  ],
   "skip_label": "К тексту учебника",
   "build_label": "Дата сборки",
   "project_links_label": "Ссылки проекта",

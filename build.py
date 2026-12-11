@@ -102,17 +102,16 @@ def build(language, output=None):
     licenses = (VENDOR / "highlight-11.11.1.LICENSE.txt").read_text(encoding="utf-8")
     template = Template((THEME / "page.html").read_text(encoding="utf-8"))
     labels = json.loads((edition / "ui.json").read_text(encoding="utf-8"))
-    shortcut = labels.pop("header_shortcut", None)
-    header_link = ""
-    if shortcut:
-        header_link = (
-            f'<a class="header-glossary" href="#{escape(shortcut["id"])}">'
-            f'{escape(shortcut["label"])}</a>'
-        )
+    previous_shortcut = labels.pop("header_shortcut", None)
+    shortcuts = labels.pop("header_shortcuts", [previous_shortcut] if previous_shortcut else [])
+    header_links = "\n".join(
+        f'<a class="header-glossary" href="#{escape(shortcut["id"])}">{escape(shortcut["label"])}</a>'
+        for shortcut in shortcuts
+    )
     epoch = os.environ.get("SOURCE_DATE_EPOCH")
     built_at = datetime.fromtimestamp(int(epoch), timezone.utc) if epoch is not None else datetime.now(timezone.utc)
     page = template.substitute(
-        language=language, chapters=chapters, toc=md.toc, licenses=licenses, header_link=header_link,
+        language=language, chapters=chapters, toc=md.toc, licenses=licenses, header_links=header_links,
         language_links=edition_switch(edition, output),
         language_label=escape(labels.pop("language_label", "Language")),
         built_at=built_at.isoformat(timespec="seconds"), chapter_count=len(files),

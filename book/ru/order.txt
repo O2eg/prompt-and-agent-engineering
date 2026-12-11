@@ -43,9 +43,11 @@ chapters/agent-development/07-consolidating-scripts.md
 chapters/agent-development/09-acceptance.md
 chapters/agent-development/04-context-budget.md
 chapters/agent-development/08-execution-patterns.md
+chapters/agent-development/multi-session-changes.md
 chapters/agent-development/10-code-entropy.md
 chapters/agent-development/11-cross-agent-review.md
 chapters/agent-development/05-skills.md
 chapters/agent-development/external-tools.md
 chapters/agent-development/operation-recovery.md
+chapters/agent-development/checklist.md
 chapters/conclusion.md

@@ -45,6 +45,15 @@
 }
 .document > .document-title { margin-bottom: 4px; }
 .document > hr:last-child { display: none; }
+.practice-rating {
+  max-width: 100%;
+  padding: .3em;
+  color: var(--text);
+  background: var(--input-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font: inherit;
+}
 .markdown-body .document-path { margin: 0 0 20px; }
 .markdown-body > :is(h2,h3,h4,h5,h6) { margin: 26px 0 12px; line-height: 1.35; font-weight: 720; }
 .markdown-body > h2 { font-size: 19px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }

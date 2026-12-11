@@ -1,0 +1,20 @@
+# Checklist for effective agentic software development {#agent-practice-checklist}
+
+Pick one task you recently finished. For each practice, look for something you can point to on that task: a command, a code change, or a record of what you checked. Choose one rating per row: <span data-rating="regular">Use regularly</span>, <span data-rating="sometimes">Use sometimes</span>, <span data-rating="next">Worth adopting</span>, or <span data-rating="unneeded">Not needed yet</span>.
+
+| What can I verify on my task? | Where to read more | My rating |
+| --- | --- | --- |
+| **Choosing an approach.** Before the first edit, I could explain where to start. For a known defect, I had a way to reproduce the failure. When a new feature needed a decision, the owner and I recorded the rule and an example in a Markdown specification in `md_specs/`. | [Choosing an approach](#agent-method-fit) · [A sample specification](#agent-spec-example) | |
+| **Starting a session.** A new agent found the project rules in `AGENTS.md` and used the orientation prompt in `S.MD` to decide which files to read first. I could give it the task without retelling the previous conversation. | [Project rules](#agent-repo-instructions) · [The orientation prompt](#agent-session-warmup) | |
+| **Environment and permissions.** I know which command the agent can run to check the change and which data it can access. For example, it can verify order lookup with fictional records and permission to read files and run tests. | [Project environment](#agent-harness-design) · [Permitted actions](#agent-action-permissions) | |
+| **Context budget.** I can point to the files and log lines that helped diagnose the problem. On a follow-up request, the agent gets the relevant excerpt and a path to the full log. | [What to put in context](#agent-context-window) · [Cost across a task](#agent-context-cost) | |
+| **Acceptance.** I checked the result the same way a user would. For a bug fix, I have a test that fails before the change and passes afterward. | [Checking what the operator sees](#agent-order-criteria) · [Testing both versions](#agent-independent-verification) | |
+| **Handoff.** If the agent hits its quota, another agent can find the revision, last command, observed result, and next step in a timestamped Markdown log in `md_protocols/`. It can repeat the check using that entry. | [Session log](#agent-work-journal) · [Resuming work](#agent-resume-journal) | |
+| **Independent review.** For a risky change, another agent checked a specific failure scenario and saved a Markdown report in `md_reviews/`. I can use the report to reproduce the finding and verify the fix. | [Briefing a reviewer](#agent-review-input) · [Choosing review perspectives](#agent-review-example) | |
+| **Keeping duplication in check.** When a rule changes, I check where else the code implements it. When several temporary scripts check the same behavior, I can combine them and keep every original case covered. | [Finding duplication](#agent-entropy-routine) · [Working with one-off scripts](#agent-script-inventory) | |
+| **Repeatable procedures.** For a check I kept explaining from scratch, I wrote a skill in `SKILL.md`. In a fresh session the agent found the instructions, ran the check, and got the expected result. | [Writing a skill](#agent-skill-authoring) · [Evaluating whether it helps](#agent-workflow-eval) | |
+
+For your next task, choose one change that would have prevented a specific delay or mistake. Suppose Codex hit its quota and you spent half an hour retracing the investigation with Claude Code. Start by keeping a handoff log. Next time, see whether the new agent can repeat the last check on its first attempt using the entry.
+
+!!! analogy "Everyday analogy"
+    Think of what held you up on your last trip. If your flashlight was dead, try switching it on and packing spare batteries as you pack your bag for the next trip. Pick a practice the same way: start with one that would have helped in a situation you recognize.

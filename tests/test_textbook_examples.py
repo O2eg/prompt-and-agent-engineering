@@ -1,5 +1,6 @@
 """Repeat selected offline examples from both textbook editions."""
 
+import json
 import os
 from pathlib import Path
 import re
@@ -49,23 +50,23 @@ class RussianTextbookExamples(unittest.TestCase):
     def test_old_scripts_and_combined_suite(self):
         source = self.write_orders()
         chapter = self.agents / "07-consolidating-scripts.md"
-        north, south = listings(chapter, "sh")
+        depot, passage = listings(chapter, "sh")
         tests, = listings(chapter, "python")
         (self.work / "test_orders.py").write_text(tests, encoding="utf-8")
-        self.run_example("sh", "-s", input_text=north)
-        self.run_example("sh", "-s", input_text=south)
+        self.run_example("sh", "-s", input_text=depot)
+        self.run_example("sh", "-s", input_text=passage)
         suite = (sys.executable, "-m", "unittest", "-v", "test_orders")
         self.assertIn("Ran 4 tests", self.run_example(*suite).stderr)
 
         broken = source.replace("order_store == store and ", "")
         self.assertNotEqual(broken, source)
         (self.work / "orders.py").write_text(broken, encoding="utf-8")
-        self.run_example("sh", "-s", input_text=north)
-        self.run_example("sh", "-s", expected_code=1, input_text=south)
+        self.run_example("sh", "-s", input_text=depot)
+        self.run_example("sh", "-s", expected_code=1, input_text=passage)
         report = self.run_example(*suite, expected_code=1).stderr
         self.assertCountEqual(
             re.findall(r"^FAIL: (\w+)", report, re.MULTILINE),
-            ["test_same_number_in_south", "test_missing_in_selected_store"],
+            ["test_same_number_in_passage", "test_missing_in_selected_store"],
         )
 
     def test_warehouse_patch_and_printed_number(self):
@@ -83,18 +84,19 @@ class RussianTextbookExamples(unittest.TestCase):
             )
             return self.run_example(sys.executable, "-c", code, store, number).stdout.rstrip("\n")
 
-        self.assertEqual(label("south", " a-17 "), "None")
+        self.assertEqual(label("passage", " a-17 "), "None")
         self.run_example("patch", "-p0", input_text=patch)
-        self.assertEqual(label("south", " a-17 "), repr(f"A-17: {self.shipped}"))
-        self.assertEqual(label("north", "b-04"), repr(f" B-04 : {self.packing}"))
-        self.assertEqual(label("south", "b-04"), "None")
+        self.assertEqual(label("passage", " a-17 "), repr(f"A-17: {self.shipped}"))
+        self.assertEqual(label("depot", "b-04"), repr(f" B-04 : {self.packing}"))
+        self.assertEqual(label("passage", "b-04"), "None")
 
     def test_independent_acceptance(self):
         source = self.write_orders()
         tests, = listings(self.agents / "07-consolidating-scripts.md", "python")
-        (self.work / "test_orders.py").write_text(tests, encoding="utf-8")
+        test_file = self.work / "test_orders.py"
+        command = (sys.executable, "-m", "unittest", "-v", "test_orders")
         chapter = self.agents / "09-acceptance.md"
-        readonly, = listings(chapter, "python")
+        readonly, fifth_test = listings(chapter, "python")
         change, = listings(chapter, "diff")
         removed, added = change.splitlines()
         self.assertTrue(removed.startswith("-") and added.startswith("+"))
@@ -105,21 +107,46 @@ class RussianTextbookExamples(unittest.TestCase):
         ]:
             with self.subTest(status=status):
                 (self.work / "orders.py").write_text(program, encoding="utf-8")
-                suite = self.run_example(sys.executable, "-m", "unittest", "-v", "test_orders")
+                test_file.write_text(tests, encoding="utf-8")
+                suite = self.run_example(*command)
                 self.assertIn("Ran 4 tests", suite.stderr)
                 self.run_example(sys.executable, "-", input_text=readonly)
-                result = self.run_example(sys.executable, "orders.py", "--store", "south",
+                result = self.run_example(sys.executable, "orders.py", "--store", "passage",
                                           "--number", " a-17 ", expected_code=code)
                 self.assertEqual(result.stdout.strip(), status)
+                test_file.write_text(tests + "\n" + fifth_test, encoding="utf-8")
+                report = self.run_example(*command, expected_code=code).stderr
+                self.assertIn("Ran 5 tests", report)
+                failures = re.findall(r"^FAIL: (\w+)", report, re.MULTILINE)
+                self.assertEqual(failures, ["test_spaces_in_passage_input"] if code else [])
+
+    def test_prompt_order_requests(self):
+        source, = listings(self.chapters / "prompt-order" / "case-study.md", "python")
+        self.run_example(sys.executable, "-", input_text=source)
+        requests = {p.stem: json.loads(p.read_text(encoding="utf-8"))
+                    for p in self.work.glob("*.json")}
+        expected_names = {f"{variant}-{flag}" for variant in "ABCD" for flag in ("YES", "NO")}
+        self.assertEqual(set(requests), expected_names)
+        settings = requests["A-YES"].copy()
+        del settings["prompt"]
+        for flag, prefix in [("YES", "This is a famous person."),
+                             ("NO", "This is not a famous person.")]:
+            task, data = requests[f"B-{flag}"]["prompt"].split("\n\n")
+            self.assertTrue(task.startswith("## TASK\n"))
+            self.assertIn(f"Famous person: {flag}", data.splitlines())
+            explained = data + "\n\n" + prefix + " The image is a real photograph."
+            for name, blocks in {"A": [explained, task], "B": [task, data],
+                                 "C": [data, task], "D": [task, explained]}.items():
+                self.assertEqual(requests[f"{name}-{flag}"], dict(settings, prompt="\n\n".join(blocks)))
 
     def test_tool_comparison(self):
         self.write_orders()
         comparison, = listings(self.agents / "external-tools.md", "python")
         output = self.run_example(sys.executable, "-", input_text=comparison)
         self.assertEqual(output.stdout.splitlines(), [
-            f"north 'b-04' ({self.packing!r}, 2) ({self.packing!r}, 1)",
-            "south 'B-04' (None, 1) (None, 1)",
-            f"south ' a-17 ' ({self.shipped!r}, 1) ({self.shipped!r}, 1)",
+            f"depot 'b-04' ({self.packing!r}, 2) ({self.packing!r}, 1)",
+            "passage 'B-04' (None, 1) (None, 1)",
+            f"passage ' a-17 ' ({self.shipped!r}, 1) ({self.shipped!r}, 1)",
         ])
 
     def test_recover_ticket_after_lost_reply(self):

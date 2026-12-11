@@ -7,15 +7,28 @@
 ```text
 ## RULES
 Label author_sentiment as POSITIVE, NEGATIVE or NEUTRAL.
-Set contains_flagged_word to true if the review contains «чертовски».
+Set contains_flagged_word to true if the review contains «чертовски» (case-insensitive).
 Set publication to REVIEW when contains_flagged_word is true,
 otherwise set it to PUBLISH.
+Return only a JSON object with the three fields named above. Use a Boolean for contains_flagged_word.
 
 ## INPUT
 Review: Чертовски вкусно, вернусь завтра!
 ```
 
-Ожидаем `POSITIVE, true, REVIEW`. Замените первую фразу на «Очень вкусно». Теперь ожидаем `POSITIVE, false, PUBLISH`. Автор остался доволен в обоих случаях. Чтобы проверить влияние порядка, переставьте блоки RULES и INPUT без изменения текста и сравните отдельно все три поля.
+Для исходного отзыва ожидаем такой ответ:
+
+```json
+{"author_sentiment": "POSITIVE", "contains_flagged_word": true, "publication": "REVIEW"}
+```
+
+Замените «Чертовски вкусно» на «Очень вкусно» и повторите запрос. Ожидаемый ответ:
+
+```json
+{"author_sentiment": "POSITIVE", "contains_flagged_word": false, "publication": "PUBLISH"}
+```
+
+Автор остался доволен в обоих случаях. Чтобы проверить влияние порядка, переставьте блоки RULES и INPUT без изменения текста и сравните отдельно все три поля.
 
 !!! analogy "Бытовая аналогия"
     В письме благодарят сотрудника, но забыли скрыть личный телефон. Благодарность учитывают при оценке работы, а перед публикацией письма просят убрать номер. Эмоция автора и решение редактора отвечают на разные вопросы.

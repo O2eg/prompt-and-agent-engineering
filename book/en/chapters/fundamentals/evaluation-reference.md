@@ -22,10 +22,16 @@ The interval from +2 to +19 percentage points describes uncertainty for similar 
 
 ## Rubrics for an LLM judge {#53-eval-rubrics data-toc-label="Rubrics for LLM-as-a-judge"}
 
-Simply asking a model to “rate the quality” gives it little guidance. Provide a **rubric** with criteria and a scoring scale:
+An operator asks for the status of A-17 at Passage. Give the judge the question, the answer, and the reference record for that store at the time of the request. The engineer defines in advance which errors make the answer unusable.
 
 ```
-Rate the answer on these criteria (1–5 points each):
+Choose a decision first:
+- reject if the answer omits the status or the reference confirms that the store or status is wrong.
+- human_review if the record is insufficient to verify the store or the status.
+- accept if the answer gives the confirmed status for the order at the selected store.
+
+Give the reason for the decision. Score the properties you can verify from 1 to 5.
+Use null for accuracy if it cannot be checked.
 
 1. ACCURACY: Are all claims factually correct?
    5 = all facts are correct
@@ -42,11 +48,15 @@ Rate the answer on these criteria (1–5 points each):
    3 = minor deviations
    1 = format requirements missed
 
-Overall score: mean of the three scores.
-Return JSON: {"accuracy": N, "completeness": N, "format": N, "total": N}
+Return one JSON object with the fields decision, reason, accuracy, completeness, and format.
 ```
 
-A rubric helps judges apply consistent criteria and explain disagreements. Check agreement on examples independently scored by two people, especially near the decision threshold.
+The Passage record says “Shipped,” while the answer says “Ready for pickup.” Its scores might be 1, 5, and 5, averaging 3.67, yet the decision is `reject`. If the Passage record is missing, the judge returns `human_review` and identifies the missing evidence. Completeness and format scores help you choose between usable answers.
+
+!!! analogy "Everyday analogy"
+    A parcel is securely wrapped and clearly labeled, but the label names the house next door. The courier checks the address against the order before handing it over. If the address on the order is illegible, the courier contacts the sender. The judge needs the store record for the same kind of check.
+
+Check agreement on examples independently scored by two people, especially near the decision threshold.
 
 ## Choosing an evaluation metric {#53-eval-metrics data-toc-label="Choosing an evaluation metric"}
 

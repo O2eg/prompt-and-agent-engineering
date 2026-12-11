@@ -56,4 +56,4 @@ Determine whether the server reports scores before or after masks, penalties, an
 
 Parameter count alone does not determine where to put the rule. Instruction training, chat template, tokenizer, input length, and decoding method all affect the result. For mixture-of-experts models, also distinguish total parameters from parameters active per token.
 
-When porting the prompt, repeat the paired comparison on the same labeled set. Record the exact model and revision, quantization, template, and settings. Compare false approvals and false rejections separately. State conclusions about order for the models and conditions you actually tested.
+When porting the prompt, repeat the paired comparison on the same labeled set. Save the results in a Markdown log, for example `md_protocols/20261210T093000Z-prompt-order-eval.md`. Record the exact model and revision, quantization, template, and settings. Compare false approvals and false rejections separately. State conclusions about order for the models and conditions you actually tested.

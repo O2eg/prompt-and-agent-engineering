@@ -110,26 +110,32 @@
 
 !!! concept-group cat-prod "Агентная разработка ПО"
     - [Как агент работает в репозитории](#agent-loop)
+    - [Как разбираться с повторяющейся ошибкой](#agent-debug-hypotheses)
     - [Как выбрать подход к задаче](#agent-methods)
     - [Разработка по спецификации](#agent-spec)
+    - [Исследование и план до первой правки](#agent-research-plan)
     - [Токены и контекст](#agent-context)
     - [Как подключить навык](#agent-skills)
     - [Проверка обновления навыка](#agent-skill-provenance)
     - [Рабочая среда агента — harness](#agent-harness)
+    - [Как сравнить два варианта рабочего процесса](#agent-workflow-eval)
     - [Как разместить AGENTS.md и задать правила](#agent-repo-instructions)
+    - [Каталоги для ТЗ, протоколов и независимых ревью](#agent-project-records)
     - [Как проверить предполагаемый мёртвый код](#agent-dead-code)
     - [Границы полномочий агента](#agent-action-permissions)
     - [От чьего имени вызывают внешний инструмент](#agent-tool-identity)
     - [Как сравнить два интерфейса поиска](#agent-tool-evals)
     - [Как объединять временные скрипты](#agent-script-workshop)
     - [Совместная работа и передача задачи](#agent-execution)
-    - [Журнал действий в Markdown](#agent-work-journal)
+    - [Протокол сеанса в Markdown](#agent-work-journal)
     - [Как продолжить работу по журналу](#agent-resume-journal)
+    - [Как вести изменение через несколько сеансов](#agent-multi-session)
     - [Как восстановить операцию после сбоя](#agent-recovery)
     - [Приёмка глазами оператора магазина](#agent-acceptance)
     - [Как проверить саму приёмку](#agent-independent-verification)
     - [Как сдерживать энтропию кодовой базы](#agent-code-entropy)
     - [Кросс-агентное ревью изменения](#agent-cross-review)
+    - [Делегирование исследования субагенту](#agent-delegate-research)
 
 Вернуться к практическому примеру можно в [заключении учебника](#book-conclusion).
 

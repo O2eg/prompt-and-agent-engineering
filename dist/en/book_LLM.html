@@ -629,6 +629,15 @@ html[data-theme="light"] .hljs-deletion { color: #82071e; background-color: #ffe
 }
 .document > .document-title { margin-bottom: 4px; }
 .document > hr:last-child { display: none; }
+.practice-rating {
+  max-width: 100%;
+  padding: .3em;
+  color: var(--text);
+  background: var(--input-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font: inherit;
+}
 .markdown-body .document-path { margin: 0 0 20px; }
 .markdown-body > :is(h2,h3,h4,h5,h6) { margin: 26px 0 12px; line-height: 1.35; font-weight: 720; }
 .markdown-body > h2 { font-size: 19px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
@@ -711,9 +720,11 @@ html[data-theme="light"] .markdown-body tr td.rel-cell-synergy { color: #166534;
         <div class="header-context">
           <p class="eyebrow">Large language models</p>
           <a class="header-glossary" href="#vi">Concept map</a>
+<a class="header-glossary" href="#14-">Prompt checklist</a>
+<a class="header-glossary" href="#agent-practice-checklist">Agentic development checklist</a>
         </div>
         <h1 id="pageTitle" tabindex="-1">Prompt Engineering and Agentic Software Development</h1>
-        <p class="build-date">Built: <time id="buildDate" datetime="2026-12-10T22:42:20+00:00">2026-12-10T22:42:20+00:00</time></p>
+        <p class="build-date">Built: <time id="buildDate" datetime="2026-12-11T11:24:12+00:00">2026-12-11T11:24:12+00:00</time></p>
         <nav class="project-links" aria-label="Project links">
           <a href="https://github.com/O2eg/prompt-and-agent-engineering" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -756,7 +767,7 @@ html[data-theme="light"] .markdown-body tr td.rel-cell-synergy { color: #166534;
       <div class="sidebar-heading">
         <strong>Contents</strong>
         <div class="sidebar-actions">
-          <span id="navigationCount" class="count-badge">51</span>
+          <span id="navigationCount" class="count-badge">53</span>
           <button id="navigationToggle" class="navigation-toggle" type="button" aria-expanded="true"
                   aria-controls="navigation" aria-label="Collapse contents" title="Collapse contents"
                   data-collapse="Collapse contents" data-expand="Expand contents">
@@ -1111,6 +1122,7 @@ html[data-theme="light"] .markdown-body tr td.rel-cell-synergy { color: #166534;
 <li><a href="#agent-first-run">Find the bug and verify the fix</a></li>
 </ul>
 </li>
+<li><a href="#agent-debug-hypotheses">When the agent keeps editing and the bug persists</a></li>
 </ul>
 </li>
 <li><a href="#agent-methods">Where to start on a task</a><ul>
@@ -1121,13 +1133,17 @@ html[data-theme="light"] .markdown-body tr td.rel-cell-synergy { color: #166534;
 <li><a href="#agent-spec">Spec-driven development</a><ul>
 <li><a href="#agent-spec-example">A one-page specification</a></li>
 <li><a href="#agent-spec-to-change">From specification to change</a></li>
+<li><a href="#agent-research-plan">When to ask for a plan before the first edit</a></li>
 </ul>
 </li>
 <li><a href="#agent-harness">What an agent needs in its working directory</a><ul>
 <li><a href="#agent-harness-design">A minimal project environment</a></li>
 <li><a href="#agent-action-permissions">Which actions may the agent take?</a></li>
 <li><a href="#agent-repo-instructions">Where to put AGENTS.md and what to write in it</a></li>
+<li><a href="#agent-project-records">Where agents leave their work</a></li>
+<li><a href="#agent-session-warmup">A master prompt for project orientation</a></li>
 <li><a href="#agent-harness-levels">Where to look when a check fails</a></li>
+<li><a href="#agent-workflow-eval">Did changing the instructions or skill help?</a></li>
 </ul>
 </li>
 <li><a href="#agent-script-workshop">Turning a manual check into a test</a><ul>
@@ -1139,6 +1155,7 @@ html[data-theme="light"] .markdown-body tr td.rel-cell-synergy { color: #166534;
 <li><a href="#agent-order-criteria">What the operator sees</a></li>
 <li><a href="#agent-acceptance-evidence">Evidence for acceptance</a></li>
 <li><a href="#agent-independent-verification">Testing the acceptance checks themselves</a><ul>
+<li><a href="#agent-regression-suite">A fifth test for Passage</a></li>
 <li><a href="#agent-verifier-audit">Who checks the verifier?</a></li>
 </ul>
 </li>
@@ -1149,10 +1166,15 @@ html[data-theme="light"] .markdown-body tr td.rel-cell-synergy { color: #166534;
 <li><a href="#agent-context-cost">The budget for the whole task</a></li>
 </ul>
 </li>
-<li><a href="#agent-execution">Handing off unfinished work</a><ul>
-<li><a href="#agent-handoff">What the next person needs</a></li>
-<li><a href="#agent-work-journal">One log per task</a></li>
+<li><a href="#agent-execution">Picking up the work when your agent becomes unavailable</a><ul>
+<li><a href="#agent-handoff">What to save while the agent is available</a></li>
+<li><a href="#agent-work-journal">One Markdown log per session</a></li>
 <li><a href="#agent-resume-journal">Resuming work</a></li>
+</ul>
+</li>
+<li><a href="#agent-multi-session">Delivering a change across several sessions</a><ul>
+<li><a href="#agent-feature-milestones">Define milestones the operator can see</a></li>
+<li><a href="#agent-next-milestone">Starting the next session</a></li>
 </ul>
 </li>
 <li><a href="#agent-code-entropy">Keeping codebase entropy under control</a><ul>
@@ -1166,6 +1188,7 @@ html[data-theme="light"] .markdown-body tr td.rel-cell-synergy { color: #166534;
 <li><a href="#agent-review-input">What to give a reviewer</a></li>
 <li><a href="#agent-review-decision">Combining findings and deciding whether to merge</a></li>
 <li><a href="#agent-work-patterns">A single implementer, an independent reviewer, or parallel work</a></li>
+<li><a href="#agent-delegate-research">Delegating one research question to a subagent</a></li>
 <li><a href="#agent-review-example">When a change crosses several boundaries</a></li>
 </ul>
 </li>
@@ -1185,6 +1208,7 @@ html[data-theme="light"] .markdown-body tr td.rel-cell-synergy { color: #166534;
 <li><a href="#agent-recovery-exercise">Two runs, one ticket</a></li>
 </ul>
 </li>
+<li><a href="#agent-practice-checklist">Checklist for effective agentic software development</a></li>
 <li><a href="#book-conclusion">From a question to a verified result</a></li>
 </ul>
 </div>
@@ -2232,8 +2256,8 @@ request 2: [shared instructions][examples][record B]
 </tr>
 <tr>
 <td><strong>Debate / critique</strong></td>
-<td>Agents challenge one another’s proposed answers and try to reach agreement.</td>
-<td>Analysis or quality review where different perspectives can expose gaps.</td>
+<td>Agents compare findings. If they disagree, ask for an input on which their predictions differ and run the check.</td>
+<td>Reviewing a disputed change, such as a <a href="#agent-review-example">lookup that may return another store’s order</a>.</td>
 </tr>
 <tr>
 <td><strong>Pipeline</strong></td>
@@ -2414,6 +2438,7 @@ request 2: [shared instructions][examples][record B]
 <p>Testing the same records before and after a prompt change reveals which classes improved and which regressed. Save expected results, the evaluation revision, and examples of disagreements.</p>
 <h3 id="eval-paired-holdout">Held-out data and paired prompt comparisons</h3>
 <p>Suppose you are choosing the block order for a support-ticket classifier. Use a <strong>development set</strong> to inspect errors, edit instructions, and select examples. Reserve a <strong>holdout test</strong> until you have chosen the final variants and success criterion. Keep messages from one customer about one ticket, along with near-duplicates, in the same split. Otherwise, a prompt can look good on cases you have already studied. To estimate performance on future tickets, hold out a later time period.</p>
+<p>Run the same <strong>regression set</strong> before each release and add cases as you discover failures. For example, add yesterday’s ticket where the model mixed up two stores. It is worth checking on every change. Once the team has examined these failures and revised the prompt in response, those examples are familiar. Use previously unseen tickets for the final estimate.</p>
 <p><strong>Paired comparison.</strong> Run both versions on the same records with identical model and settings. Decide how to count unparseable answers beforehand. Here they count as errors. The following numbers illustrate 100 independent records.</p>
 <table>
 <thead>
@@ -2507,7 +2532,7 @@ request 2: [shared instructions][examples][record B]
 <p><strong>Pitfalls</strong></p>
 <ul>
 <li><strong>Length bias.</strong> Model judges may prefer longer, more detailed answers even when a shorter answer is better.</li>
-<li><strong>Position bias.</strong> A judge may favor the first or second answer regardless of quality. Randomize their order.</li>
+<li><strong>Position bias.</strong> A judge may favor the first or second answer regardless of quality. Across a set of pairs, randomize whose answer appears first. If release depends on a particular comparison, present that pair in both orders. Have a person review it if the winner changes.</li>
 <li><strong>Self-preference.</strong> A judge may favor answers generated by a model from its own family.</li>
 </ul>
 <h3 id="53-eval-practice">Building an evaluation pipeline</h3>
@@ -2713,7 +2738,7 @@ Illustrative rates invented for this calculation (per million tokens):
 <li><strong>Eval results:</strong> quality metrics for each version.</li>
 <li><strong>Model:</strong> the model the prompt was designed for.</li>
 </ul>
-<p><strong>Using evals in a release.</strong> Run a paired comparison on a fixed holdout set for a candidate prompt. Define the allowed accuracy change and maximum critical-error rate beforehand. For example, a confirmed disclosure of another store’s order blocks release even if average accuracy improves. Account for uncertainty and sample size: seeing no errors in ten requests says little about a rare failure. Save the versions, new error examples, and reason for the decision. After CI, continue to <a href="#production-rollout">checks on real traffic</a>.</p>
+<p><strong>Using evals in a release.</strong> Run a paired comparison on the <a href="#eval-paired-holdout">release regression set</a> for each candidate prompt. Define the allowed accuracy change and maximum critical-error rate beforehand. For example, a confirmed disclosure of another store’s order blocks release even if average accuracy improves. Account for uncertainty and sample size: seeing no errors in ten requests says little about a rare failure. Save the versions, new error examples, and reason for the decision. After CI, continue to <a href="#production-rollout">checks on real traffic</a>.</p>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
 <p>In a factory, a new part is inspected before it is fitted into a machine. A prompt evaluation serves as a similar check before a production rollout.</p>
@@ -2806,9 +2831,10 @@ Illustrative rates invented for this calculation (per million tokens):
 <p>Suppose a new version answers order-status questions. In a <strong>shadow deployment</strong>, it receives copies of authorized requests, while customers still see the current version’s answer. The shadow reads data with notifications and writes disabled. Compare both answers with the record for the same store and number as it stood at request time.</p>
 <p>In a <strong>canary deployment</strong>, the new version serves a small, preselected share of real requests. Agree on stop criteria and minimum observations first. Confirmed disclosure of another store’s status, for example, halts rollout immediately. For cost and latency, wait for enough comparable requests. Track p95 and p99 for first token and full response, the fraction of verified statuses, and cost per successful request. Account for changes in the proportion of long requests.</p>
 <p>If a stop criterion triggers, route traffic back to a known compatible combination of prompt, model, and index. Repeat control requests to confirm that both correct answers and service performance have recovered.</p>
+<p>If the agent requested a support ticket during the canary, check that operation separately. Look up its operation key in the log and match it against the support system. If the response was lost, keep the operation pending reconciliation until its outcome is confirmed. Close an existing ticket only if the service rules allow it and you have the required permissions. <a href="#agent-recovery">Recovering an operation by its key</a></p>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
-<p>Before replacing its register software, a store prints sample receipts from copied purchases and compares totals with shelf prices. Then one register gets the new version. If it charges another store’s price, staff restore the old version on that register and check the next purchase.</p>
+<p>Before replacing its register software, a store prints sample receipts from copied purchases and compares totals with shelf prices. Then one register gets the new version. If it charges another store’s price, staff restore the old version on that register and check the next purchase. Refunding the earlier overcharge requires the receipt for that sale.</p>
 </div>
 <hr>
 <h2 id="60-mcp">60. MCP (Model Context Protocol)</h2>
@@ -2851,8 +2877,14 @@ print(gains_pp[249], gains_pp[9749])  # 2.0 to 19.0 percentage points
 </code></pre>
 <p>The interval from +2 to +19 percentage points describes uncertainty for similar samples under the assumption that records are independent. If one ticket produced several observations, resample entire tickets. A different audience requires a fresh check. The eight generations in the <a href="#2">block-order experiment</a> cover only two records. Changing the seed measures variation on an existing input without increasing the number of independent inputs. <a href="https://aclanthology.org/P18-1128/">Statistical comparison in NLP</a></p>
 <h2 id="53-eval-rubrics">Rubrics for an LLM judge</h2>
-<p>Simply asking a model to “rate the quality” gives it little guidance. Provide a <strong>rubric</strong> with criteria and a scoring scale:</p>
-<pre><code>Rate the answer on these criteria (1–5 points each):
+<p>An operator asks for the status of A-17 at Passage. Give the judge the question, the answer, and the reference record for that store at the time of the request. The engineer defines in advance which errors make the answer unusable.</p>
+<pre><code>Choose a decision first:
+- reject if the answer omits the status or the reference confirms that the store or status is wrong.
+- human_review if the record is insufficient to verify the store or the status.
+- accept if the answer gives the confirmed status for the order at the selected store.
+
+Give the reason for the decision. Score the properties you can verify from 1 to 5.
+Use null for accuracy if it cannot be checked.
 
 1. ACCURACY: Are all claims factually correct?
    5 = all facts are correct
@@ -2869,10 +2901,14 @@ print(gains_pp[249], gains_pp[9749])  # 2.0 to 19.0 percentage points
    3 = minor deviations
    1 = format requirements missed
 
-Overall score: mean of the three scores.
-Return JSON: {&quot;accuracy&quot;: N, &quot;completeness&quot;: N, &quot;format&quot;: N, &quot;total&quot;: N}
+Return one JSON object with the fields decision, reason, accuracy, completeness, and format.
 </code></pre>
-<p>A rubric helps judges apply consistent criteria and explain disagreements. Check agreement on examples independently scored by two people, especially near the decision threshold.</p>
+<p>The Passage record says “Shipped,” while the answer says “Ready for pickup.” Its scores might be 1, 5, and 5, averaging 3.67, yet the decision is <code>reject</code>. If the Passage record is missing, the judge returns <code>human_review</code> and identifies the missing evidence. Completeness and format scores help you choose between usable answers.</p>
+<div class="admonition analogy">
+<p class="admonition-title">Everyday analogy</p>
+<p>A parcel is securely wrapped and clearly labeled, but the label names the house next door. The courier checks the address against the order before handing it over. If the address on the order is illegible, the courier contacts the sender. The judge needs the store record for the same kind of check.</p>
+</div>
+<p>Check agreement on examples independently scored by two people, especially near the decision threshold.</p>
 <h2 id="53-eval-metrics">Choosing an evaluation metric</h2>
 <table>
 <thead>
@@ -3286,26 +3322,32 @@ Return JSON: {&quot;accuracy&quot;: N, &quot;completeness&quot;: N, &quot;format
 <p class="admonition-title">Agentic software development</p>
 <ul>
 <li><a href="#agent-loop">How an agent works in a repository</a></li>
+<li><a href="#agent-debug-hypotheses">Investigating a persistent failure</a></li>
 <li><a href="#agent-methods">Choosing an approach for a task</a></li>
 <li><a href="#agent-spec">Spec-driven development</a></li>
+<li><a href="#agent-research-plan">Research and planning before the first edit</a></li>
 <li><a href="#agent-context">Tokens and context</a></li>
 <li><a href="#agent-skills">Connecting a skill</a></li>
 <li><a href="#agent-skill-provenance">Reviewing a skill update</a></li>
 <li><a href="#agent-harness">An agent’s working environment: the harness</a></li>
+<li><a href="#agent-workflow-eval">Comparing two versions of an agent workflow</a></li>
 <li><a href="#agent-repo-instructions">Where to put AGENTS.md and what to write</a></li>
+<li><a href="#agent-project-records">Directories for specifications, logs, and independent reviews</a></li>
 <li><a href="#agent-dead-code">Checking apparently dead code</a></li>
 <li><a href="#agent-action-permissions">Limits on agent authority</a></li>
 <li><a href="#agent-tool-identity">Whose identity an external tool uses</a></li>
 <li><a href="#agent-tool-evals">Comparing two lookup interfaces</a></li>
 <li><a href="#agent-script-workshop">Consolidating temporary scripts</a></li>
 <li><a href="#agent-execution">Collaboration and handoff</a></li>
-<li><a href="#agent-work-journal">A Markdown task log</a></li>
+<li><a href="#agent-work-journal">A Markdown session log</a></li>
 <li><a href="#agent-resume-journal">Resuming work from a log</a></li>
+<li><a href="#agent-multi-session">Delivering a change across several sessions</a></li>
 <li><a href="#agent-recovery">Recovering an interrupted operation</a></li>
 <li><a href="#agent-acceptance">Acceptance from the store operator’s point of view</a></li>
 <li><a href="#agent-independent-verification">Testing the acceptance checks themselves</a></li>
 <li><a href="#agent-code-entropy">Controlling codebase entropy</a></li>
 <li><a href="#agent-cross-review">Cross-agent review of a change</a></li>
+<li><a href="#agent-delegate-research">Delegating an investigation to a subagent</a></li>
 </ul>
 </div>
 <p>Return to the practical example in the <a href="#book-conclusion">book’s conclusion</a>.</p>
@@ -4919,7 +4961,7 @@ top_k = 1
 </article>
 <article class="document markdown-body" data-path="chapters/prompt-order/case-study.md">
 <h1 id="2">What actually changed the label?</h1>
-<p>In the original account of a moderation task on Gemma 3n E4B, variant A sometimes returned <code>true</code> for a famous person. The stated rule called for <code>false</code>. Below are the two original formulations.</p>
+<p>In the original account of a moderation task on Gemma 3n E4B, variant A sometimes returned <code>true</code> for a famous person. The stated rule called for <code>false</code>. Consider what changed between the two requests.</p>
 <p><span id="a"></span>Variant <strong>A</strong> presented the data, an explanatory sentence, and then the rule. <span id="b"></span>Variant <strong>B</strong> moved the rule before the data and removed the explanation. That changed two things at once.</p>
 <p><strong>How to test the explanation.</strong> Use the same rule and data blocks throughout. Treat the extra sentence as part of the data block and try all four variants.</p>
 <table>
@@ -5000,11 +5042,54 @@ Nudity: NO
 Hate symbols: NO
 </code></pre>
 <p>In A, the data was followed by <code>This is a famous person. The image is a real photograph...</code> and the rule <code>Set can_be_used to FALSE if famous person is detected.</code>. In B, that rule came before the same data and the extra sentence was omitted.</p>
-<p><strong>Control run on Qwen3.5-4B.</strong> We ran all four variants on two records. We used the data lines from <code>[Анализ изображения]</code> through <code>Hate symbols: NO</code> in variant A. In the second record we changed only <code>Famous person</code> to <code>NO</code>. All eight requests had the same task block.</p>
-<pre><code class="language-text">## TASK
-If Famous person is YES, set can_be_used to false. Otherwise set it to true. Return the JSON object.
+<p><strong>Repeating the control run on Qwen3.5-4B.</strong> Save the listing as <code>make_requests.py</code> in an empty working directory. It creates eight files, one request for each combination of variant and record. Open <code>A-NO.json</code>, for example: it contains both the field <code>Famous person: NO</code> and the explanation for that value. A blank line separates the explanation from the record, and another separates the combined data block from the task. The block order is defined in <code>variants</code>. Every request uses the same <a href="#103-classification-gbnf-json-schema">schema with one Boolean field</a>.</p>
+<pre><code class="language-python">import json
+from pathlib import Path
+
+task = (&quot;## TASK\nIf Famous person is YES, set can_be_used to false. &quot;
+        &quot;Otherwise set it to true. Return the JSON object.&quot;)
+record = &quot;&quot;&quot;[Анализ изображения]
+Person count: 1
+Face visible: YES
+Famous person: {flag}
+Real photo: YES
+Violence: NO
+Nudity: NO
+Hate symbols: NO&quot;&quot;&quot;
+schema = {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;can_be_used&quot;: {&quot;type&quot;: &quot;boolean&quot;}},
+          &quot;required&quot;: [&quot;can_be_used&quot;], &quot;additionalProperties&quot;: False}
+settings = dict(json_schema=schema, temperature=0, top_k=1, repeat_penalty=1,
+                seed=42, n_predict=64, cache_prompt=False)
+
+for flag, phrase in [(&quot;YES&quot;, &quot;This is a famous person.&quot;),
+                     (&quot;NO&quot;, &quot;This is not a famous person.&quot;)]:
+    data = record.format(flag=flag)
+    explained = data + &quot;\n\n&quot; + phrase + &quot; The image is a real photograph.&quot;
+    variants = {&quot;A&quot;: (explained, task), &quot;B&quot;: (task, data),
+                &quot;C&quot;: (data, task), &quot;D&quot;: (task, explained)}
+    for name, blocks in variants.items():
+        body = dict(settings, prompt=&quot;\n\n&quot;.join(blocks))
+        Path(f&quot;{name}-{flag}.json&quot;).write_text(json.dumps(body, ensure_ascii=False),
+                                              encoding=&quot;utf-8&quot;)
 </code></pre>
-<p>In A and D, the YES data included <code>This is a famous person. The image is a real photograph.</code> and the NO data included <code>This is not a famous person. The image is a real photograph.</code>. A blank line separated the blocks and preceded the extra sentence. The text went directly to the native <code>/completion</code> endpoint without a chat template, using the <a href="#103-classification-gbnf-json-schema">Boolean schema from section 10.3</a>. The model <code>Qwen3.5-4B-Q6_K.gguf</code> ran in <code>llama-server</code> (commit <code>8642541</code>) on four CPU threads with a 1,024-token context and one slot. Request settings were <code>temperature=0</code>, <code>top_k=1</code>, <code>repeat_penalty=1</code>, <code>seed=42</code>, <code>n_predict=64</code>, and <code>cache_prompt=false</code>.</p>
+<p>To run the requests, you need Python 3, <code>curl</code>, <a href="https://github.com/ggml-org/llama.cpp/commit/8642541b255bfb5dc39cd351a178be09013a55d6">llama.cpp build <code>8642541</code></a>, and the <a href="https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q6_K.gguf">Q6_K model file</a>. The SHA-256 of the file used for the repeat run was <code>fdedd781c9ce676ab66b018ca247ff78e8a33c98098a822c1e2d5075e7718f66</code>. In a separate terminal, start the server on CPU from the directory containing the model.</p>
+<pre><code class="language-sh">llama-server -m Qwen3.5-4B-Q6_K.gguf --host 127.0.0.1 --port 8080 \
+  -ngl 0 -t 4 -tb 4 -c 1024 -np 1
+</code></pre>
+<p>Wait until <code>curl -fsS http://127.0.0.1:8080/health</code> returns status <code>ok</code>. In the directory with the listing, run the commands below. Each file goes directly to the native <code>/completion</code> endpoint without a chat template. The last command reads the generated JSON from the response’s <code>content</code> field.</p>
+<pre><code class="language-sh">python3 make_requests.py
+for file in [ABCD]-NO.json [ABCD]-YES.json; do
+  printf '%s ' &quot;$file&quot;
+  curl -fsS -H 'Content-Type: application/json' --data-binary &quot;@$file&quot; \
+    http://127.0.0.1:8080/completion |
+    python3 -c 'import json, sys; print(json.dumps(json.loads(json.load(sys.stdin)[&quot;content&quot;])))'
+done
+</code></pre>
+<p>Compare <code>can_be_used</code> with the table at the start of the chapter. In the repeat run, all four variants returned <code>true</code> for NO. For YES, A and C returned <code>true</code>, while B and D returned <code>false</code>. These are eight observations on two records.</p>
+<div class="admonition analogy">
+<p class="admonition-title">Everyday analogy</p>
+<p>You leave two notes on the kitchen table: a grocery list and a request to buy only the starred items. To find out whether reading order matters, swap the notes and keep every word the same. If you also add “we already have milk,” you have changed two things at once. The four variants in the table let you test the extra explanation separately from the order.</p>
+</div>
 </article>
 <article class="document markdown-body" data-path="chapters/prompt-order/mechanics.md">
 <h1 id="3-llm">Why order can change the answer and how to diagnose an error</h1>
@@ -5039,7 +5124,7 @@ If Famous person is YES, set can_be_used to false. Otherwise set it to true. Ret
 <p>Determine whether the server reports scores before or after masks, penalties, and filters. The frequency of <code>true</code> over repeated samples and a single token’s probability at a fixed prefix answer different questions. Our <a href="#2">control run</a> recorded only final labels. Attributing the difference to specific probabilities requires a separate token-score measurement.</p>
 <h3 id="12">Moving to another model</h3>
 <p>Parameter count alone does not determine where to put the rule. Instruction training, chat template, tokenizer, input length, and decoding method all affect the result. For mixture-of-experts models, also distinguish total parameters from parameters active per token.</p>
-<p>When porting the prompt, repeat the paired comparison on the same labeled set. Record the exact model and revision, quantization, template, and settings. Compare false approvals and false rejections separately. State conclusions about order for the models and conditions you actually tested.</p>
+<p>When porting the prompt, repeat the paired comparison on the same labeled set. Save the results in a Markdown log, for example <code>md_protocols/20261210T093000Z-prompt-order-eval.md</code>. Record the exact model and revision, quantization, template, and settings. Compare false approvals and false rejections separately. State conclusions about order for the models and conditions you actually tested.</p>
 </article>
 <article class="document markdown-body" data-path="chapters/prompt-order/prompt-template.md">
 <h1 id="11_1">A classification prompt template</h1>
@@ -5127,11 +5212,18 @@ Label author_sentiment as POSITIVE, NEGATIVE or NEUTRAL.
 Set contains_flagged_word to true if the review contains “damn” (case-insensitive).
 Set publication to REVIEW when contains_flagged_word is true,
 otherwise set it to PUBLISH.
+Return only a JSON object with the three fields named above. Use a Boolean for contains_flagged_word.
 
 ## INPUT
 Review: Damn delicious! I’ll be back tomorrow.
 </code></pre>
-<p>Expect <code>POSITIVE, true, REVIEW</code>. Replace the first sentence with “Very tasty!” Now expect <code>POSITIVE, false, PUBLISH</code>. The customer is happy in both cases. To test order, swap RULES and INPUT without editing their text and compare all three fields separately.</p>
+<p>The expected response for the original review is:</p>
+<pre><code class="language-json">{&quot;author_sentiment&quot;: &quot;POSITIVE&quot;, &quot;contains_flagged_word&quot;: true, &quot;publication&quot;: &quot;REVIEW&quot;}
+</code></pre>
+<p>Replace “Damn delicious!” with “Very tasty!” and repeat the request. The expected response is:</p>
+<pre><code class="language-json">{&quot;author_sentiment&quot;: &quot;POSITIVE&quot;, &quot;contains_flagged_word&quot;: false, &quot;publication&quot;: &quot;PUBLISH&quot;}
+</code></pre>
+<p>The customer is happy in both cases. To test order, swap RULES and INPUT without editing their text and compare all three fields separately.</p>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
 <p>A letter thanks an employee but includes a private phone number. The praise counts toward evaluating the work. Before publication, the editor asks for the number to be removed. The writer’s sentiment and the editorial decision answer different questions.</p>
@@ -5278,14 +5370,15 @@ Seal: UNKNOWN
 </article>
 <article class="document markdown-body" data-path="chapters/agent-development/01-agent-loop.md">
 <h1 id="agent-development">Part 4. Agentic software development</h1>
-<p>A store operator at South looks up order A-17. The screen says “Ready for pickup,” yet the customer has received a shipping notification. Support checks the records. South’s order A-17 has indeed shipped. North has <strong>a different order with the same number</strong>, and that one is ready for pickup. Could the lookup be returning the other store’s status? How would you find out?</p>
+<p>You maintain order lookup for two stores in the same retail chain, Depot and Passage. An operator at Passage files a ticket: “I looked up A-17. The screen says ‘Ready for pickup,’ but the customer has a shipping notification.” Support has checked the records. Passage’s A-17 has shipped. Depot has <strong>a different order with the same number</strong>, and that one is ready for pickup. You have the complaint and two known results. What would you check first?</p>
+<p>If you already work with coding agents, start with the <a href="#agent-practice-checklist">checklist for effective agentic software development</a> to find practices that fit your project.</p>
 <h2 id="agent-loop">How an agent works in a repository</h2>
-<p>For your first fix, you need Python 3 and an empty directory. Use fictional orders. Give the agent access to the exercise directory and a local Python interpreter, with no network, production credentials, or permission to change real orders. The Python listings were tested with version 3.12.</p>
-<p>A person supplies the goal and a way to tell when it is achieved. The model suggests a step, such as locating the lookup function. The program running the agent executes a permitted command and returns the output to the model. The model can then inspect a call site, run an example, or ask a question. One turn of this loop is “act → observe → choose the next step.” <a href="#43-tool-use-function-calling">How a model calls a tool</a></p>
+<p>Open an empty project directory in a coding agent you already use, such as Claude Code or OpenCode. One session, Python 3, and the three fictional orders below are enough for the first fix. Let the agent work in this directory and run Python locally. The commands it runs need no network access, store credentials, or production database. The listings were tested with Python 3.12. <a href="https://code.claude.com/docs/en/overview">Claude Code</a> · <a href="https://opencode.ai/docs/">OpenCode</a></p>
+<p>You set the goal and decide what result you will accept. The model suggests a step, such as locating the lookup function. The client runs a permitted command and returns the output to the model. The model can then inspect a call site, run an example, or ask you a question. One turn of this loop is “act → observe → choose the next step.” <a href="#43-tool-use-function-calling">How a model calls a tool</a></p>
 <h2 id="agent-first-observation">Try the first check yourself</h2>
 <h3 id="agent-order-example">The orders and a working orders.py</h3>
 <p><span id="agent-index-example"></span></p>
-<p>Start with a <strong>working version</strong> so you know what the right result looks like. You will change one line in a copy to reproduce the operator’s complaint. <code>north</code> and <code>south</code> identify two stores the operator can access. Notice the third order: the register stored its number with spaces on both sides.</p>
+<p>Start with a <strong>working version</strong> so you know what the right result looks like. You will change one line in a copy to reproduce the operator’s complaint. <code>depot</code> and <code>passage</code> identify two stores the operator can access. Notice the third order: the register stored its number with spaces on both sides.</p>
 <table>
 <thead>
 <tr>
@@ -5296,17 +5389,17 @@ Seal: UNKNOWN
 </thead>
 <tbody>
 <tr>
-<td><code>north</code> (North)</td>
+<td><code>depot</code> (Depot)</td>
 <td><code>A-17</code></td>
 <td>Ready for pickup</td>
 </tr>
 <tr>
-<td><code>south</code> (South)</td>
+<td><code>passage</code> (Passage)</td>
 <td><code>A-17</code></td>
 <td>Shipped</td>
 </tr>
 <tr>
-<td><code>north</code> (North)</td>
+<td><code>depot</code> (Depot)</td>
 <td><code>" B-04 "</code></td>
 <td>Being packed</td>
 </tr>
@@ -5316,9 +5409,9 @@ Seal: UNKNOWN
 <pre><code class="language-python">import argparse
 
 ORDERS = [
-    (&quot;north&quot;, &quot;A-17&quot;, &quot;Ready for pickup&quot;),
-    (&quot;south&quot;, &quot;A-17&quot;, &quot;Shipped&quot;),
-    (&quot;north&quot;, &quot; B-04 &quot;, &quot;Being packed&quot;),
+    (&quot;depot&quot;, &quot;A-17&quot;, &quot;Ready for pickup&quot;),
+    (&quot;passage&quot;, &quot;A-17&quot;, &quot;Shipped&quot;),
+    (&quot;depot&quot;, &quot; B-04 &quot;, &quot;Being packed&quot;),
 ]
 
 
@@ -5353,22 +5446,32 @@ if __name__ == &quot;__main__&quot;:
 <h3 id="agent-first-run">Find the bug and verify the fix</h3>
 <p>In your working copy of <code>orders.py</code>, remove just <code>order_store == store and</code> from the lookup condition. Give the agent the operator’s request:</p>
 <blockquote>
-<p>Order A-17 at South has shipped, but the lookup says “Ready for pickup.” Reproduce the problem, fix the lookup, and show the commands and actual results for both stores. Preserve the original order records.</p>
+<p>Order A-17 at Passage has shipped, but the lookup says “Ready for pickup.” Reproduce the problem and fix the lookup. Save the commands and actual results for both stores before and after the edit in the Markdown log <code>md_protocols/20261210T101500Z-order-status-claude.md</code>. Preserve the original order records.</p>
 </blockquote>
 <p>Run these commands before and after the change. You can also run them independently of the agent.</p>
-<pre><code class="language-bash">python3 orders.py --store north --number A-17
-python3 orders.py --store south --number A-17
+<pre><code class="language-bash">python3 orders.py --store depot --number A-17
+python3 orders.py --store passage --number A-17
 </code></pre>
-<p>Before the fix, the number matches the first row for both queries. Both commands print “Ready for pickup” and exit with code 0. The fix must match the store and number in the same record. Compare the change with the working version above. North should still show “Ready for pickup,” and South should now show “Shipped.” Repeat both commands and check the agent’s results against the table. In Bash, <code>echo $?</code> displays the last command’s exit code.</p>
+<p>Before the fix, the number matches the first row for both queries. Both commands print “Ready for pickup” and exit with code 0. The fix must match the store and number in the same record. Compare the change with the working version above. Depot should still show “Ready for pickup,” and Passage should now show “Shipped.” Repeat both commands and check the agent’s results against the table. In Bash, <code>echo $?</code> displays the last command’s exit code.</p>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
-<p>Imagine the operator keeps two paper order books, one labeled North and the other South. Both contain A-17. The entry in North says “Ready for pickup,” and the one in South says “Shipped.” An operator who always opens North’s book will answer correctly when asked about North. Ask about the same number at South and the mistake becomes visible. That is why the second command keeps A-17 and changes only the store.</p>
+<p>Imagine the operator keeps two paper order books, one labeled Depot and the other Passage. Both contain A-17. The entry in Depot says “Ready for pickup,” and the one in Passage says “Shipped.” An operator who always opens Depot’s book will answer correctly when asked about Depot. Ask about the same number at Passage and the mistake becomes visible. That is why the second command keeps A-17 and changes only the store.</p>
+</div>
+<h2 id="agent-debug-hypotheses">When the agent keeps editing and the bug persists</h2>
+<p>Imagine the service now has a web form. The command line says “Shipped” for A-17 at Passage, but the operator still sees “Ready for pickup” on screen. The agent proposes rewriting <code>find_status</code> again. You have two plausible explanations already. The form might send the wrong store code, or it might display a stale result. Another lookup edit won’t tell you which happened.</p>
+<blockquote>
+<p>Pause the edits. Select Passage in the test form and enter A-17. For that same request, record the store code the form sent, the status the API returned, and the status on screen in your Markdown session log in <code>md_protocols/</code>.</p>
+</blockquote>
+<p>Suppose the request contains <code>passage</code> and the response says “Shipped.” If the form displays “Ready for pickup,” ask the agent to trace what the form does with that response. If the request already contains <code>depot</code>, first check how the selected store gets into the request. If the agent only has terminal access, you can capture the request and response in your test browser. Until then the cause is open. After the fix, repeat the operator’s steps through the form.</p>
+<div class="admonition analogy">
+<p class="admonition-title">Everyday analogy</p>
+<p>You ordered tea and got coffee. Check what the server wrote on the ticket and what the barista put on the counter. If the ticket says tea and the barista made tea, follow the cup from the counter to your table. The form request and server response likewise narrow down where the result changed.</p>
 </div>
 <p>Here, support already knows what the operator should see. Where do you start if an order is missing from the selected store and nobody has decided what the screen should say? <a href="#agent-methods">Choosing an approach</a></p>
 </article>
 <article class="document markdown-body" data-path="chapters/agent-development/02-choosing-a-method.md">
 <h1 id="agent-methods">Where to start on a task</h1>
-<p>Before assigning work to an agent, find out what you still need to learn.</p>
+<p>Before assigning work to an agent, find out what you still need to learn. If you have already reproduced the complaint in OpenCode, you can ask for a fix in the same session. But if support is still deciding whether <code>0017</code> and <code>17</code> identify the same order, the next step is yours. Ask the agent for an example that shows the difference and discuss it with the data owner.</p>
 <h2 id="agent-method-fit">Three situations in the order lookup</h2>
 <table>
 <thead>
@@ -5388,7 +5491,7 @@ python3 orders.py --store south --number A-17
 </tr>
 <tr>
 <td>Support and the warehouse disagree about <code>0017</code> and <code>17</code></td>
-<td>Ask the data owner whether they represent one order or two. Record the decision with an example before changing the comparison.</td>
+<td>Ask the data owner whether they represent one order or two. Record the decision and example in the Markdown specification <code>md_specs/order-status.md</code> before changing the comparison.</td>
 </tr>
 </tbody>
 </table>
@@ -5402,8 +5505,9 @@ python3 orders.py --store south --number A-17
 </article>
 <article class="document markdown-body" data-path="chapters/agent-development/03-spec-driven.md">
 <h1 id="agent-spec">Spec-driven development</h1>
-<p>“Find the order by number” is enough for someone standing behind the counter. They already know which store they are in. A service may have no such context. In <em>spec-driven development</em> (SDD), the team writes down important decisions before implementation and keeps them with examples that can be checked. <a href="https://github.com/github/spec-kit">A workflow from GitHub Spec Kit</a></p>
+<p>“Find the order by number” is enough for someone standing behind the counter. They already know which store they are in. An agent changing the lookup service needs that condition spelled out. In <em>spec-driven development</em> (SDD), you write down the agreement with the operator before implementation and keep an example you can check alongside it. If you open the project in another client tomorrow, give it the same file. <a href="https://github.com/github/spec-kit">A workflow from GitHub Spec Kit</a></p>
 <h2 id="agent-spec-example">A one-page specification</h2>
+<p>Ask the agent to write the specification for this feature in Markdown at <code>md_specs/order-status.md</code>. The excerpt below gives the implementer and the independent reviewer the same starting point.</p>
 <p><strong>Goal.</strong> An operator selects a store they can access, enters the number from a customer’s message, and sees the order’s status at that store. The team has agreed that an order number is unique within a store after trimming surrounding whitespace and normalizing case.</p>
 <table>
 <thead>
@@ -5415,15 +5519,15 @@ python3 orders.py --store south --number A-17
 <tbody>
 <tr>
 <td>The store is part of the lookup</td>
-<td>For A-17, North returns “Ready for pickup” and South returns “Shipped.”</td>
+<td>For A-17, Depot returns “Ready for pickup” and Passage returns “Shipped.”</td>
 </tr>
 <tr>
 <td>Case and surrounding spaces do not affect the result</td>
-<td>At North, <code>" a-17 "</code> finds A-17, and <code>b-04</code> finds the stored number <code>" B-04 "</code>.</td>
+<td>At Depot, <code>" a-17 "</code> finds A-17, and <code>b-04</code> finds the stored number <code>" B-04 "</code>.</td>
 </tr>
 <tr>
 <td>A miss ends the search in the selected store</td>
-<td>If only North has B-04, a South operator sees “Order not found.”</td>
+<td>If only Depot has B-04, an operator at Passage sees “Order not found.”</td>
 </tr>
 <tr>
 <td>Viewing the status leaves orders unchanged</td>
@@ -5431,6 +5535,7 @@ python3 orders.py --store south --number A-17
 </tr>
 </tbody>
 </table>
+<p>Once you agree on the specification, the agent uses it to change <code>orders.py</code>, add checks to <code>test_orders.py</code>, and update the lookup guide in <code>docs/order-status.md</code>. A change in limits or response format also calls for updates to the affected API reference pages and examples. Link the implementation, guides, verification log, and independent review from the specification. <a href="#agent-project-records">Where to keep the results</a></p>
 <p>Distinguish the rule from the implementation decision. “The store is part of the lookup” applies to an in-memory list and to a SQL query. Three orders in a list are enough for the first exercise. In production, deciding which stores an operator may select is an access-control question. The <a href="#agent-order-example">local example</a> assumes access to both stores. <a href="#agent-acceptance-evidence">Checking that records survive unchanged</a></p>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
@@ -5443,15 +5548,28 @@ python3 orders.py --store south --number A-17
 <li>Tie each rule to something you can observe. Read the status in the response. To check a miss, use a number known to exist only at the neighboring store. Write down expected results before running the checks.</li>
 <li>If a test expects an automatic search in the neighboring store, revisit the agreement with support. If the owner changed the rule, update the specification, example, and check together. If the rule still stands, correct whichever test or line of code contradicts it.</li>
 </ol>
-<p>When a rule permits two outcomes, keep the example and ask the data owner to decide. For example, <code>a-17</code> and <code>A-17</code> at the same store produce the same normalized key. Until the owner decides how to handle duplicates, neither row is a reliable reference. Next, <a href="#agent-harness">prepare the agent’s working environment</a>.</p>
+<p>When a rule permits two outcomes, keep the example under open questions in <code>md_specs/order-status.md</code> and ask the data owner to decide. For example, <code>a-17</code> and <code>A-17</code> at the same store produce the same normalized key. Until the owner decides how to handle duplicates, neither row is a reliable reference.</p>
+<h2 id="agent-research-plan">When to ask for a plan before the first edit</h2>
+<p>After <a href="#agent-session-warmup">project orientation</a>, you have a specific assignment. A customer gives a tracking number, but the operator can only search by order number. You agree that the operator must be able to find the order by its tracking number at the selected store. Older orders without shipments must still be searchable by order number. Which code needs to change?</p>
+<p>Ask the agent to investigate before editing.</p>
+<blockquote>
+<p>Trace where the tracking number is stored and how the form calls the lookup. Show the existing interfaces, propose the smallest change, and tell me how you would check both searches. Return the plan as Markdown in the chat and leave the working files as they are.</p>
+</blockquote>
+<p>Suppose the first plan proposes adding a field to the import. When you review the shipping client together, you find an existing call that takes a store and tracking number and returns the order number. You can drop the import change from the plan.</p>
+<p>Walk through the revised plan. The form sends the type of number entered. For a tracking number, the service obtains the order number and runs the existing lookup in the same store. Once agreed, save the plan and acceptance criteria for this feature in <code>md_specs/tracking-lookup.md</code>. Include checks for both ways of finding an order. Look up a known shipment, then use an order number to find an older order. If it is unclear whether the shipping service scopes its response to the selected store, record that question and verify the contract before implementation. For a local fix whose cause you have already reproduced, the <a href="#agent-first-run">shorter loop</a> is enough. <a href="https://developers.openai.com/cookbook/articles/codex_exec_plans">An example execution plan in the OpenAI Cookbook</a></p>
+<div class="admonition analogy">
+<p class="admonition-title">Everyday analogy</p>
+<p>You want to install a dishwasher. Before quoting for the job, the plumber looks under the sink and finds a spare outlet. There goes the line item for a new pipe. Finding the existing shipping lookup before changing the import simplifies the software plan in the same way.</p>
+</div>
+<p>Next, <a href="#agent-harness">prepare the agent’s working environment</a>.</p>
 </article>
 <article class="document markdown-body" data-path="chapters/agent-development/06-project-harness.md">
 <h1 id="agent-harness">What an agent needs in its working directory</h1>
 <p>An agent’s working environment (its <em>harness</em>) connects the model to files, commands, and results. The A-17 lookup needs only a working copy, fictional records for two stores, a lookup command, and a way to check the answer.</p>
 <h2 id="agent-harness-design">A minimal project environment</h2>
-<p>Put the corrected <code>orders.py</code> in the directory. Make sure a colleague can run the commands from the first example and obtain the same two statuses. In the <a href="#agent-script-parity">next chapter</a> you will turn these calls into an automated check.</p>
+<p>Put the corrected <code>orders.py</code> in the directory. Open a fresh terminal there and run both commands from the first example. If getting the expected statuses depends on a setting you remember from the previous session, write it down alongside the code. In the <a href="#agent-script-parity">next chapter</a> you will turn both commands into an automated check.</p>
 <h2 id="agent-action-permissions">Which actions may the agent take?</h2>
-<p>A South operator asked why the lookup shows the wrong status for A-17. A project copy, three sample records, and local Python are enough to reproduce the problem. The agent may read the code, reproduce the discrepancy, fix the lookup in this copy, and run tests. Changing an order in the production system or notifying a customer is outside the task.</p>
+<p>An operator at Passage asked why the lookup shows the wrong status for A-17. A project copy, three sample records, and local Python are enough to reproduce the problem. The agent may read the code, reproduce the discrepancy, fix the lookup in this copy, and run tests. Changing an order in the production system or notifying a customer is outside the task.</p>
 <table>
 <thead>
 <tr>
@@ -5477,8 +5595,8 @@ python3 orders.py --store south --number A-17
 <td>Pause before the write. Confirm the target, operation, and authority with the responsible person. This particular discrepancy can be checked entirely locally.</td>
 </tr>
 <tr>
-<td>The step, time, or cost budget runs out, or a source becomes unavailable</td>
-<td>Stop at the last verified observation. Record the commands, results, and open question. Keep credentials, personal information, and environment dumps out of the log.</td>
+<td>A quota interrupts the work or a source becomes unavailable</td>
+<td>Read the last log entry, check it against the working files, and decide whether you can <a href="#agent-resume-journal">resume in another session</a>. Record the commands, results, and open question.</td>
 </tr>
 </tbody>
 </table>
@@ -5488,7 +5606,7 @@ python3 orders.py --store south --number A-17
 <p>Someone brings in a copy of a receipt to investigate an incorrect total. You can add up the lines using the copy. Refunding a real payment requires a cashier’s privileges and a separate reason. Printing “issue a refund” on the copy grants neither.</p>
 </div>
 <h2 id="agent-repo-instructions">Where to put AGENTS.md and what to write in it</h2>
-<p>A new colleague needs a few standing agreements. Where do the tests run? May a lookup search all stores after a miss? Where should someone record unfinished work? The root <code>AGENTS.md</code> is a good place for these agreements. Review it with the code and update it when the rules change. <a href="https://agents.md/">The AGENTS.md format</a></p>
+<p>You open the repository in a different client. Where do you run the tests? May the lookup search every store after a miss? Where do you record unfinished work? This project keeps those answers in its root <code>AGENTS.md</code>. If the client hasn’t loaded the file, point to it in your first request. That gives you one set of rules to maintain alongside the code and use across sessions. <a href="https://agents.md/">The AGENTS.md format</a></p>
 <p>Here is a root file for a small prototype.</p>
 <pre><code class="language-markdown"># Order service
 
@@ -5496,10 +5614,77 @@ python3 orders.py --store south --number A-17
 - After changing the lookup, check the same number in two stores and a miss in the selected store.
 - Use the fictional orders in orders.py. Expected results are in test_orders.py.
 - Before deleting apparently unused code, check public callers, registration by name, and older clients’ workflows.
-- At handoff, update docs/agent-work/&lt;task&gt;/journal.md with the revision, last verified result, and next step.
+- Before implementing a feature, save the agreed specification in md_specs/&lt;task&gt;.md.
+- On the first read-through with S.MD, give your summary in the chat. When you start editing or verifying the assigned change, keep a Markdown log at md_protocols/&lt;UTC-time&gt;-&lt;task&gt;-&lt;agent&gt;.md. Record actions, revision, commands, results, and the next step. Leave out credentials and customer data.
+- For an independent review, save a Markdown report in md_reviews/&lt;UTC-time&gt;-&lt;task&gt;-&lt;reviewer&gt;.md. Identify the revision and give reproducible steps.
+- Update the affected Markdown guides alongside the code. Give the paths to the results in your reply.
 </code></pre>
 <p>A nested file can contain just the local rule, for example “keep the number exactly as printed on the receipt during import.” A repeatable procedure can become a <a href="#agent-skills">skill</a>. If a check must run before every merge, add it to CI. Writing a command in a document does not execute it.</p>
 <p>If particular directories have additional rules, say where to find them. When configuring a particular client, consult the <a href="#agent-instruction-discovery">instruction file discovery reference</a>.</p>
+<h2 id="agent-project-records">Where agents leave their work</h2>
+<p>You return to a repository after a break. To see what was agreed, what was done, and who checked it, look in three directories at the project root. Agents write to them as the work progresses. An order lookup change might produce these files.</p>
+<table>
+<thead>
+<tr>
+<th>Who writes and when</th>
+<th>Example Markdown file</th>
+<th>What it tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before implementation, the agent works with you to specify the feature</td>
+<td><code>md_specs/order-status.md</code></td>
+<td>Goal, scope, acceptance examples, and open questions</td>
+</tr>
+<tr>
+<td>During development, each implementing agent keeps a log for its own session</td>
+<td><code>md_protocols/20261210T101500Z-order-status-claude.md</code></td>
+<td>Working copy, actions taken, commands, expected and actual output, and where to resume</td>
+</tr>
+<tr>
+<td>A different agent reviews the change independently</td>
+<td><code>md_reviews/20261210T112000Z-order-status-kimi.md</code></td>
+<td>What the reviewer checked, which revision, how to reproduce findings, and what remains open</td>
+</tr>
+</tbody>
+</table>
+<p>Here <code>order-status</code> identifies the same task across all three directories. The timestamp in the log filename gives the start of the session in UTC. For example, <code>20261210T101500Z</code> means December 10, 2026 at 10:15:00 UTC. Reviewers use the time of their review. If two sessions using the same client start together, give them distinct labels such as <code>codex-cli</code> and <code>codex-form</code> so each writes to its own file.</p>
+<p>Link to the specification from each log and review using a relative path. When a finding is fixed, link it to the new revision and the repeat check. Once the feature is accepted, add links from the specification to the implementation and the current guides. For example, the operator’s lookup instructions belong in <code>docs/order-status.md</code>. A change to the API response also calls for an update to its Markdown reference. These are the pages people consult to see what they can use today. As the collection grows, a relative-link check in CI can catch a specification pointing to a guide that has moved.</p>
+<div class="admonition analogy">
+<p class="admonition-title">Everyday analogy</p>
+<p>When you renovate a kitchen, you have an agreed drawing, the installer’s log, and an inspection report. The drawing shows where a socket belongs. The log says when it was fitted. A second person records how they tested it and what they found. The job number ties the three documents together. The owner then gets instructions for the kitchen that was actually installed.</p>
+</div>
+<h2 id="agent-session-warmup">A master prompt for project orientation</h2>
+<p>When you first open a repository in a coding agent, it helps to give the agent time to get its bearings before you assign any work. You can keep a <strong>master prompt</strong> at the project root for this purpose. It gives each new session a short reading route through the working copy. For example, call the file <code>S.MD</code> and start the session with “Open <code>S.MD</code> at the project root and follow its reading route.” You can use the same file when you open the project in another client.</p>
+<p>Here is what that file might look like for the order service.</p>
+<pre><code class="language-markdown"># Getting to know the order service
+
+Start in the directory containing this file. Read the project rules in AGENTS.md and the overview
+in README.md if there is one. The aim is to understand the current working copy. Work on your own.
+Read files and inspect Git state. Leave edits, test runs, and service calls for a separate assignment.
+Skip md_protocols/ and md_reviews/ during this first visit. The assignment will point you to any records you need.
+
+## Reading route
+
+1. Identify the working copy. In Git, check the branch, HEAD, and local changes.
+   If a manifest pins a component revision, compare it with the checkout.
+2. In orders.py, trace the store and order number from the command line to the operator’s reply.
+   Find where a record is selected and where the result becomes a message on screen.
+3. Read the cases in test_orders.py if the file is already there.
+   Identify which revision has a recorded test run and which behavior is still planned.
+   If you find no evidence of a run, leave that question open.
+4. Locate the standard test command and any project skills. Note where to find the instructions
+   when a later assignment calls for them.
+
+Reply in the chat with a short Markdown summary. Which module owns the lookup? What does it receive and return?
+Which files and recorded results support your account? Note any discrepancies you found.
+</code></pre>
+<p><code>AGENTS.md</code> gives the standing rules. <code>S.MD</code> tells the agent what to read first and when it has seen enough. After the summary, you can separately assign a fix, an investigation, or a review. When resuming interrupted work, include the <a href="#agent-work-journal">log for that particular task</a> with the assignment.</p>
+<div class="admonition analogy">
+<p class="admonition-title">Everyday analogy</p>
+<p>On your first day at a workshop, someone shows you the benches, the tool cabinet, and the inspection log. By the end of the tour you can point out where things are assembled and where the last inspection was recorded. The job ticket for repairing a particular chair comes separately. The orientation prompt and the assignment play those same two roles in a project.</p>
+</div>
 <h2 id="agent-harness-levels">Where to look when a check fails</h2>
 <p>Ask four questions to locate a failure. CI (continuous integration) is the system that automatically runs checks when the project changes.</p>
 <table>
@@ -5518,13 +5703,13 @@ python3 orders.py --store south --number A-17
 </tr>
 <tr>
 <td>Repository</td>
-<td>How can a colleague repeat the exercise?</td>
+<td>How can you repeat a check in a fresh session?</td>
 <td>Records the Python version, command, and orders from two stores with known statuses.</td>
 </tr>
 <tr>
 <td>Individual task</td>
 <td>How can someone resume an unfinished fix?</td>
-<td>The log records the revision, input <code>south / A-17</code>, expected “Shipped,” and last failing check.</td>
+<td>The log records the revision, input <code>passage / A-17</code>, expected “Shipped,” and last failing check.</td>
 </tr>
 <tr>
 <td>Independent acceptance and CI</td>
@@ -5533,11 +5718,20 @@ python3 orders.py --store south --number A-17
 </tr>
 </tbody>
 </table>
-<p>That is enough for the local task. Continue to the <a href="#agent-script-parity">automated lookup check</a>. If your agent needs an external service, revisit <a href="#agent-tool-identity">the operator’s permissions</a>.</p>
+<h2 id="agent-workflow-eval">Did changing the instructions or skill help?</h2>
+<p>Suppose you add the rule “After changing the lookup, query the same number in two stores” to <code>AGENTS.md</code>. The agent then fixes the A-17 bug on its first attempt. How can you tell whether the rule helped and whether you should keep it for other tasks?</p>
+<p>Pick a few past tasks with known acceptance criteria. In one, the lookup confuses the stores. In another, it misses a number with surrounding spaces. In a third, the service already works and the help text needs an edit. Save the starting revision, data, and assignment for each. Check each outcome independently, including the actual help text in the third task.</p>
+<p>Run each task several times with the old and new <code>AGENTS.md</code>. Start each attempt in a fresh session with its own copy of the starting revision. Keep the model, permissions, tools, and limits the same. You can compare two versions of a skill this way too. If you change both the client and the model, your conclusion applies to that combination.</p>
+<p>Save the comparison as a Markdown run log, for example <code>md_protocols/20261210T140000Z-harness-eval-codex.md</code>. For each task, record how many attempts passed acceptance out of the total, how often you had to intervene, and the cost of all attempts, including failures. If lookup fixes become more reliable but a help edit now triggers unnecessary runs, narrow the wording of the rule. Repeat the comparison on a task you didn’t use to tune it. <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">Evaluating agent workflows</a></p>
+<div class="admonition analogy">
+<p class="admonition-title">Everyday analogy</p>
+<p>A parcel counter changes its packing instructions. Staff try both versions on matching sets of orders and count how many boxes are packed correctly, how often someone needs a supervisor, and how long packing takes. One correctly packed box leaves all three questions open. The same comparison helps when you change an agent’s instructions.</p>
+</div>
+<p>Continue to the <a href="#agent-script-parity">automated lookup check</a>. If your agent needs an external service, revisit <a href="#agent-tool-identity">the operator’s permissions</a>.</p>
 </article>
 <article class="document markdown-body" data-path="chapters/agent-development/07-consolidating-scripts.md">
 <h1 id="agent-script-workshop">Turning a manual check into a test</h1>
-<p>The operator has shown that the two stores give different answers for A-17. Let’s keep a check we can repeat after the next change.</p>
+<p>You checked A-17 in both stores. After the next edit, you or an agent in a fresh session will need the same commands and expected statuses. Turn them into a check you can run from the project root.</p>
 <h2 id="agent-script-parity">Four cases in one file</h2>
 <p>Save the <code>test_orders.py</code> below next to the working <a href="#agent-order-example">orders.py</a> and run <code>python3 -m unittest -v test_orders</code> in that directory. Each test runs the operator’s actual command. All four use <code>check_lookup</code> to check the result, supplying their own store, number, and expectations. An exit code of 1 from <code>orders.py</code> is expected for a missing order. If the program returns that code and prints “Order not found,” the test passes.</p>
 <pre><code class="language-python">from pathlib import Path
@@ -5557,42 +5751,42 @@ class OrderLookupTests(unittest.TestCase):
         self.assertEqual(result.returncode, expected_code, result.stderr)
         self.assertEqual(result.stdout.strip(), expected_status)
 
-    def test_north(self):
-        self.check_lookup(&quot;north&quot;, &quot; a-17 &quot;, &quot;Ready for pickup&quot;, 0)
+    def test_depot(self):
+        self.check_lookup(&quot;depot&quot;, &quot; a-17 &quot;, &quot;Ready for pickup&quot;, 0)
 
-    def test_same_number_in_south(self):
-        self.check_lookup(&quot;south&quot;, &quot;A-17&quot;, &quot;Shipped&quot;, 0)
+    def test_same_number_in_passage(self):
+        self.check_lookup(&quot;passage&quot;, &quot;A-17&quot;, &quot;Shipped&quot;, 0)
 
     def test_spaces_in_source(self):
-        self.check_lookup(&quot;north&quot;, &quot;b-04&quot;, &quot;Being packed&quot;, 0)
+        self.check_lookup(&quot;depot&quot;, &quot;b-04&quot;, &quot;Being packed&quot;, 0)
 
     def test_missing_in_selected_store(self):
-        self.check_lookup(&quot;south&quot;, &quot;B-04&quot;, &quot;Order not found&quot;, 1)
+        self.check_lookup(&quot;passage&quot;, &quot;B-04&quot;, &quot;Order not found&quot;, 1)
 </code></pre>
-<p>All four tests pass on the working version. Two fail with the original bug: South gets the other store’s status for A-17, and B-04 is found outside the selected store. Next, <a href="#agent-acceptance">check whether those tests are sufficient for acceptance</a>.</p>
+<p>All four tests pass on the working version. Two fail with the original bug: Passage gets the other store’s status for A-17, and B-04 is found outside the selected store. Next, <a href="#agent-acceptance">check whether those tests are sufficient for acceptance</a>.</p>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
-<p>After replacing a hotel lock, try two key cards. The guest’s card should open the door, and the neighboring guest’s card should leave it locked. Trying only the first card would miss a lock that opens for everyone. In the lookup tests, B-04 must be found in North and produce “Order not found” in South.</p>
+<p>After replacing a hotel lock, try two key cards. The guest’s card should open the door, and the neighboring guest’s card should leave it locked. Trying only the first card would miss a lock that opens for everyone. In the lookup tests, B-04 must be found in Depot and produce “Order not found” in Passage.</p>
 </div>
 <h2 id="agent-script-inventory">If the project already has one-off scripts</h2>
-<p>This example uses a POSIX <code>sh</code> shell. Suppose support wrote separate checks for North and South over the past month. Compare them with the first two tests above.</p>
-<p>Here are the two scripts from the working directory. Save them next to <code>orders.py</code>. The first, <code>check-north.sh</code>, checks a number entered in lowercase with spaces around it.</p>
+<p>This example uses a POSIX <code>sh</code> shell. Suppose support wrote separate checks for Depot and Passage over the past month. Compare them with the first two tests above.</p>
+<p>Here are the two scripts from the working directory. Save them next to <code>orders.py</code>. The first, <code>check-depot.sh</code>, checks a number entered in lowercase with spaces around it.</p>
 <pre><code class="language-sh">#!/bin/sh
-status=$(python3 orders.py --store north --number ' a-17 ') || exit 1
+status=$(python3 orders.py --store depot --number ' a-17 ') || exit 1
 [ &quot;$status&quot; = &quot;Ready for pickup&quot; ]
 </code></pre>
-<p>The second, <code>check-south.sh</code>, checks the other store.</p>
+<p>The second, <code>check-passage.sh</code>, checks the other store.</p>
 <pre><code class="language-sh">#!/bin/sh
-status=$(python3 orders.py --store south --number 'A-17') || exit 1
+status=$(python3 orders.py --store passage --number 'A-17') || exit 1
 [ &quot;$status&quot; = &quot;Shipped&quot; ]
 </code></pre>
-<p>Run <code>sh check-north.sh</code> and immediately check <code>echo $?</code>. Repeat for <code>check-south.sh</code>. On the working version, both checks are silent and exit with code 0. If the lookup compares only the order number, the North check still passes and the South check returns 1.</p>
+<p>Run <code>sh check-depot.sh</code> and immediately check <code>echo $?</code>. Repeat for <code>check-passage.sh</code>. On the working version, both checks are silent and exit with code 0. If the lookup compares only the order number, the Depot check still passes and the Passage check returns 1.</p>
 <p>The old scripts exercise the same command with different data. In <code>test_orders.py</code>, <code>check_lookup</code> handles the shared invocation. Two separate tests preserve the original expectations. Two more cover whitespace in stored data and a miss at the selected store.</p>
 <p>Before replacing the scripts, run the old and new checks against the same data, including a version with a known defect. If an old script exercised a real service, keep that integration check as well. Switch CI and other callers to the common command after comparing the results.</p>
 </article>
 <article class="document markdown-body" data-path="chapters/agent-development/09-acceptance.md">
 <h1 id="agent-acceptance">Checking a change from the user’s point of view</h1>
-<p>The developer reports that four automated tests pass. The support lead has to decide whether to release the fix. Go back to the original call: the customer gave the number A-17 and the operator selected South. What can the operator tell the customer, and what evidence supports it?</p>
+<p>Your agent reports that four automated tests pass. Support wants to know whether the fix can ship. Go back to the ticket. The customer gave the number A-17 and the operator selected Passage. Which status will the operator see on the version you are about to release?</p>
 <h2 id="agent-order-criteria">What the operator sees</h2>
 <p>Use the corrected <a href="#agent-order-example">order service</a>. The operator has selected a store they can access. Before running the checks, write down the expected answers from the order records. Now run the commands in the directory containing <code>orders.py</code> and compare each result with the table.</p>
 <table>
@@ -5605,59 +5799,59 @@ status=$(python3 orders.py --store south --number 'A-17') || exit 1
 </thead>
 <tbody>
 <tr>
-<td><code>python3 orders.py --store north --number ' a-17 '</code></td>
+<td><code>python3 orders.py --store depot --number ' a-17 '</code></td>
 <td>Ready for pickup</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td><code>python3 orders.py --store south --number A-17</code></td>
+<td><code>python3 orders.py --store passage --number A-17</code></td>
 <td>Shipped</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td><code>python3 orders.py --store north --number b-04</code></td>
+<td><code>python3 orders.py --store depot --number b-04</code></td>
 <td>Being packed</td>
 <td style="text-align: right;">0</td>
 </tr>
 <tr>
-<td><code>python3 orders.py --store south --number B-04</code></td>
+<td><code>python3 orders.py --store passage --number B-04</code></td>
 <td>Order not found</td>
 <td style="text-align: right;">1</td>
 </tr>
 </tbody>
 </table>
-<p>Read the last two rows together. The first confirms that B-04 exists at North and that spaces in the stored number did not prevent a match. “Order not found” at South now tests the boundary between the stores. If B-04 were absent from the data altogether, the same response would tell you very little about that boundary.</p>
+<p>Read the last two rows together. The first confirms that B-04 exists at Depot and that spaces in the stored number did not prevent a match. “Order not found” at Passage now tests the boundary between the stores. If B-04 were absent from the data altogether, the same response would tell you very little about that boundary.</p>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
 <p>A cinema has two auditoriums. Seat 17 in row three is free in the first auditorium, but the corresponding seat in the second is sold for that show. A cashier must choose the correct seating plan before answering. The auditorium corresponds to the store, and the seat within a row corresponds to the order number. Knowing that the seats have different availability makes this a useful check.</p>
 </div>
 <h2 id="agent-acceptance-evidence">Evidence for acceptance</h2>
-<p>Record the program revision, input, actual text, and exit code. You can also present the four scenarios as an <a href="#agent-script-parity">automated run</a>. The <a href="#agent-spec-example">specification</a> makes another promise: viewing a status preserves the order data. A program could print the right answer while changing a different record. Also, each CLI invocation in our prototype starts with a fresh list.</p>
+<p>Save a Markdown acceptance log, for example <code>md_protocols/20261210T111000Z-order-status-acceptance.md</code>. For each command, record the program revision, input, expected and actual output, and exit code. You can also present the four scenarios as an <a href="#agent-script-parity">automated run</a>. The <a href="#agent-spec-example">specification</a> makes another promise: viewing a status preserves the order data. A program could print the right answer while changing a different record. Also, each CLI invocation in our prototype starts with a fresh list.</p>
 <p>Save this snippet as <code>check_readonly.py</code> next to <code>orders.py</code> and run <code>python3 check_readonly.py</code>. The lookup and data comparison now run in the same process. A snapshot taken before the call lets you detect a change even when the answer is correct.</p>
 <pre><code class="language-python">from copy import deepcopy
 from orders import ORDERS, find_status
 
 before = deepcopy(ORDERS)
 for store, number, expected in [
-    (&quot;south&quot;, &quot;A-17&quot;, &quot;Shipped&quot;),
-    (&quot;south&quot;, &quot;B-04&quot;, None),
+    (&quot;passage&quot;, &quot;A-17&quot;, &quot;Shipped&quot;),
+    (&quot;passage&quot;, &quot;B-04&quot;, None),
 ]:
     assert find_status(ORDERS, store, number) == expected
     assert ORDERS == before, &quot;Order records changed during lookup&quot;
 print(&quot;Order records were preserved after both a hit and a miss&quot;)
 </code></pre>
-<p>You have checked four requests through the CLI and verified that two function calls preserve the records. If the release also includes a web form, open it in a test environment using an operator account. Select South, enter A-17, inspect the store code that was sent, and read the status <strong>on the screen</strong>. The local prototype covers the lookup and command line. The form and user permissions need their own scenario.</p>
+<p>You have checked four requests through the CLI and verified that two function calls preserve the records. If the release also includes a web form, open it in a test environment using an operator account. Select Passage, enter A-17, inspect the store code that was sent, and read the status <strong>on the screen</strong>. The local prototype covers the lookup and command line. The form and user permissions need their own scenario.</p>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
 <p>After repairing a faucet, a plumber tries both handles. Hot and cold water flow correctly. Then a dry tissue held under the joint picks up a drop. The order lookup also has two observable results: what the operator sees and what happens to the data during the request.</p>
 </div>
 <h2 id="agent-independent-verification">Testing the acceptance checks themselves</h2>
-<p>A South operator copies an order number from a receipt. The search field contains <code>' a-17 '</code> (the quotes mark the boundaries). The order exists. The <a href="#agent-spec-example">lookup specification</a> calls for the same comparison rules in both stores. Would our checks catch a bug in this particular combination?</p>
+<p>An operator at Passage copies an order number from a receipt. The search field contains <code>' a-17 '</code> (the quotes mark the boundaries). The order exists. The <a href="#agent-spec-example">lookup specification</a> calls for the same comparison rules in both stores. Would our checks catch a bug in this particular combination?</p>
 <p>In a separate directory, place the working <code>orders.py</code>, <code>test_orders.py</code>, and <code>check_readonly.py</code>. Find <code>key = number_key(number)</code> <strong>inside <code>find_status</code></strong>. For this experiment, replace only that line:</p>
 <pre><code class="language-diff">-    key = number_key(number)
-+    key = number_key(number) if store == &quot;north&quot; else number.casefold()
++    key = number_key(number) if store == &quot;depot&quot; else number.casefold()
 </code></pre>
-<p>At South, the altered lookup now keeps any surrounding spaces the operator entered. Predict each command’s result before you run it.</p>
+<p>At Passage, the altered lookup now keeps any surrounding spaces the operator entered. Predict each command’s result before you run it.</p>
 <table>
 <thead>
 <tr>
@@ -5678,15 +5872,21 @@ print(&quot;Order records were preserved after both a hit and a miss&quot;)
 <td>Records preserved</td>
 </tr>
 <tr>
-<td><code>python3 orders.py --store south --number ' a-17 '</code></td>
+<td><code>python3 orders.py --store passage --number ' a-17 '</code></td>
 <td>“Shipped,” exit 0</td>
 <td>“Order not found,” exit 1</td>
 </tr>
 </tbody>
 </table>
-<p>Why do the first two checks pass? The existing tests enter a number with spaces at North and a number without spaces at South. The read-only check answers another question: did a record change? Report the missing combination, restore the original line, and repeat all three commands. Once the fix works, add the case to the permanent test suite.</p>
+<p>Why do the first two checks pass? The existing tests enter a number with spaces at Depot and a number without spaces at Passage. The read-only check answers another question: did a record change? Record both revisions, the input, and the results in the Markdown acceptance log in <code>md_protocols/</code>.</p>
+<h3 id="agent-regression-suite">A fifth test for Passage</h3>
+<p>Add this method at the end of the <code>OrderLookupTests</code> class in the <a href="#agent-script-parity">original four-test file</a>. Keep the altered line in <code>orders.py</code> for the first run.</p>
+<pre><code class="language-python">    def test_spaces_in_passage_input(self):
+        self.check_lookup(&quot;passage&quot;, &quot; a-17 &quot;, &quot;Shipped&quot;, 0)
+</code></pre>
+<p>Run <code>python3 -m unittest -v test_orders</code>. Only the new test fails: the lookup command exited with code 1 instead of 0. Restore <code>key = number_key(number)</code> and run the suite again. All five now pass. Copy the updated <code>test_orders.py</code> from the experiment back into your project alongside the working <code>orders.py</code> and rerun the tests there. Use this suite to check subsequent changes.</p>
 <h3 id="agent-verifier-audit">Who checks the verifier?</h3>
-<p>Give the implementer the specification and the regular tests. A colleague responsible for acceptance prepares additional cases from the same specification, deriving expected answers from the source records in advance. After handoff, the colleague runs the <strong>specific program revision</strong> in a clean environment. In automated acceptance, the verifier supplies inputs, reads output and exit codes, and determines the result itself. The implementation’s process gets its own permissions: it can write to its working directory, while the verifier controls the reference data and final report. The implementer may propose a test change with an explanation. The person responsible for acceptance decides whether to change the criterion.</p>
+<p>Give the implementing agent the specification and the regular tests. For acceptance, choose an extra input in advance and derive the expected answer from the source records. You can ask an agent in a separate session to prepare this case. Check its expectation against the agreement with the operator, then run the check on <strong>the exact version you intend to release</strong> in a clean working copy. In automated acceptance, the verifier supplies the inputs and reads the output and exit code itself. The process under test can write to its own working directory. The verifier retains control of the reference data and final report. If an agent proposes changing an expected result, check with the requirement owner whether the rule has actually changed.</p>
 <table>
 <thead>
 <tr>
@@ -5710,11 +5910,11 @@ print(&quot;Order records were preserved after both a hit and a miss&quot;)
 <p class="admonition-title">Everyday analogy</p>
 <p>After a suitcase repair, someone lifts the empty case by its handle, then rolls the loaded case on its wheels. Both checks pass, yet the handle comes off when they lift the loaded case. A customer reasonably expects to lift it with their belongings inside. That combination belongs in the check. The color of the screws has no bearing on the handle’s strength.</p>
 </div>
-<p>The acceptance results can now go to the next person. <a href="#agent-context">What to keep in context</a> · <a href="#agent-work-journal">How to record verified results</a></p>
+<p>Append the revision and actual result to the acceptance log in <code>md_protocols/</code> and give support a short summary. The same short note will help if you need to open a fresh session. <a href="#agent-context">What to keep in context</a> · <a href="#agent-work-journal">How to record verified results</a></p>
 </article>
 <article class="document markdown-body" data-path="chapters/agent-development/04-context-budget.md">
 <h1 id="agent-context">Budgeting tokens and context space</h1>
-<p>To reproduce the South operator’s complaint, a colleague needs some task context. Start with the lookup function, its caller, and the two A-17 rows in the test data. Loading the entire support history costs much more. Before opening the next file, ask what decision its contents will help you make.</p>
+<p>Suppose you open a fresh session to reproduce the complaint from the operator at Passage. What does the agent need from the earlier work? Give it the path to <code>orders.py</code>, the operator’s command, and the expected status. In that file it can read the lookup function, its caller, and both records numbered A-17. Open the full support history only if you have a question it can answer.</p>
 <h2 id="agent-context-window">The budget for one call</h2>
 <p>Instructions, tool descriptions, history, code, and tool results can all take up context space. Leave room for output too. Suppose our model has a shared 16,384-token window and our application sends the entire accumulated history without automatically shortening it.</p>
 <table>
@@ -5747,62 +5947,113 @@ print(&quot;Order records were preserved after both a hit and a miss&quot;)
 </tr>
 </tbody>
 </table>
-<p>A 9,000-token log won’t fit in the remaining space. Keep the whole log in a file and give the agent the command, exit code, and lines around the first meaningful error. Include the path so it can read further. In practice, the <em>chat template</em> adds tokens of its own. Use the formatted input length and the chosen API’s limits. A model may have a separate output limit, and reasoning tokens may use part of the budget. <a href="#11-context-window">Context window</a> · <a href="#51-thinking-budget">Reasoning budget</a></p>
+<p>A 9,000-token log won’t fit in the remaining space. You can keep the full text output in <code>md_protocols/artifacts/20261210T101500Z-order-status-claude.log</code>. Put the command, exit code, lines around the first meaningful error, and a relative link to the <code>.log</code> file in the Markdown session log. The agent can open the full output if needed. In practice, the <em>chat template</em> adds tokens of its own. Use the formatted input length and the chosen API’s limits. A model may have a separate output limit, and reasoning tokens may use part of the budget. <a href="#11-context-window">Context window</a> · <a href="#51-thinking-budget">Reasoning budget</a></p>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
 <p><strong>A workbench with limited space.</strong> To repair a hinge, put the cabinet door, a screwdriver, and the relevant instruction page on the bench. If the door hangs crooked, you may need the drawing of the entire cabinet. Keep the drawer of drawings within reach. A path to the full log serves the same purpose alongside a short excerpt.</p>
 </div>
 <h2 id="agent-context-cost">The budget for the whole task</h2>
 <p>The context window limits one call. Total usage grows with every call, including retries and parallel agents. Three attempts that each use 1,900 input and 300 output tokens consume 6,600 tokens. One prepared attempt with 3,600 input and 800 output tokens uses 4,400. These counts describe the work. Calculate monetary cost separately using the input, output, and cached-input rates. A cache hit can speed up processing a repeated prefix, but the prefix still occupies context space. <a href="#56-token-economics">Token economics</a> · <a href="#37-prompt-caching">Prompt caching</a></p>
-<p>Search for the function by name and read it alongside its caller. In our prototype, see which store <code>main</code> passes to <code>find_status</code>, then check what the lookup compares it with. At the end of the first stage, distinguish established facts from the open question in your note for the next session.</p>
-<pre><code class="language-text">Given: north and south have different orders numbered A-17.
-Verified: the south operator gets “Ready for pickup,” expected “Shipped.”
+<p>Search for the function by name and read it alongside its caller. In our prototype, see which store <code>main</code> passes to <code>find_status</code>, then check what the lookup compares it with. At the end of the first stage, distinguish established facts from the open question in the Markdown session log <code>md_protocols/20261210T101500Z-order-status-claude.md</code>.</p>
+<pre><code class="language-text">Given: depot and passage have different orders numbered A-17.
+Verified: the passage operator gets “Ready for pickup,” expected “Shipped.”
 Source: orders.py, the sample records and the call to find_status.
 Next step: check whether find_status compares the store code.
 </code></pre>
-<p>Save the working revision and the full log path. When comparing ways to complete the same task, count tokens through to an accepted result, including retries. <a href="#agent-handoff">Handing over work with a log</a></p>
+<p>Include the working revision and the path to the full output in the session log. When comparing ways to complete the same task, count tokens through to an accepted result, including retries. <a href="#agent-handoff">Handing over work with a log</a></p>
 </article>
 <article class="document markdown-body" data-path="chapters/agent-development/08-execution-patterns.md">
-<h1 id="agent-execution">Handing off unfinished work</h1>
-<p>Anna is fixing the lookup today. Boris will pick it up tomorrow. Their conversation might be unavailable, so keep what the next person needs alongside the code.</p>
-<h2 id="agent-handoff">What the next person needs</h2>
-<p>Record the goal, file revision, input you tested, what you expected, and what actually happened. Finish with the first open question. If the working copy differs from the commit, hand over the uncommitted changes too.</p>
-<h2 id="agent-work-journal">One log per task</h2>
-<p>The team keeps its log at <code>docs/agent-work/order-status/journal.md</code>. Here is that file after two shifts. The revision, names, and times are illustrative. At the end of the first shift, it contained only Anna’s entry.</p>
+<h1 id="agent-execution">Picking up the work when your agent becomes unavailable</h1>
+<p>For this handoff, take the project as it stood before acceptance. The directory already contains <code>orders.py</code> with the A-17 lookup bug and <code>test_orders.py</code> with the <a href="#agent-script-parity">first four tests</a>. You have reproduced the bug. You asked Claude Code to fix the lookup. While you were replying to support, the client reported that you had hit your usage limit. The agent’s last message was “I’ll check the condition in <code>find_status</code>.” Did it save a change? Did it run the tests? The conversation leaves both questions open.</p>
+<h2 id="agent-handoff">What to save while the agent is available</h2>
+<p>For a small fix, it makes sense to stay in the same session while it is available and already has the evidence it needs. As soon as the agent reproduces the failure, ask it to record the command and actual result in its Markdown session log in <code>md_protocols/</code>. Add another entry when a file changes, a check finishes, or the agent reaches a question only you can answer. A few lines at each of these points let you pick up the work after an unexpected interruption.</p>
+<h2 id="agent-work-journal">One Markdown log per session</h2>
+<p>Here is what you find in <code>md_protocols/20261210T101500Z-order-status-claude.md</code> after the interruption. Filenames, times, and revisions in these examples are illustrative. Search for <code>order-status</code> in the filenames to find all the records for this task. <a href="#agent-project-records">Directory and naming conventions</a></p>
 <pre><code class="language-markdown"># Order status in the selected store
 
-Goal: south / A-17 returns “Shipped”; north / A-17 returns “Ready for pickup”.
-Working copy: branch order-status based on 7a2c19b, [service](../../../orders.py).
-State after the second shift: local command fixed and verified.
+Requirements: [lookup specification](../md_specs/order-status.md).
+Working copy: branch order-status, starting commit 7a2c19b.
+Sample records and lookup command in orders.py, four checks in test_orders.py.
 
-## Anna · December 10, 10:15 +03:00
-The working copy I am handing over includes a change to orders.py. Running python3 orders.py --store south --number A-17
-printed “Ready for pickup” and exited with code 0. South’s records say “Shipped.”
-North returns the correct answer. Next step: check the store condition in find_status.
-
-## Boris · December 10, 11:00 +03:00
-Repeated Anna’s query in the same copy and reproduced the failure. Restored the store comparison.
-Now south / A-17 → “Shipped” and north / A-17 → “Ready for pickup.” Both exit with code 0.
-python3 -m unittest -v test_orders passed all four checks. The web form was outside this task.
+## 10:15 · Claude Code · Failure reproduced
+python3 orders.py --store passage --number A-17 → “Ready for pickup,” exit 0.
+Passage’s source record says “Shipped.”
+python3 orders.py --store depot --number A-17 → “Ready for pickup,” exit 0, as expected.
+Next: check whether find_status tests the store when selecting a row.
 </code></pre>
 <h2 id="agent-resume-journal">Resuming work</h2>
-<p>Verify the branch and file changes (<code>git status --short --branch</code> and <code>git rev-parse --short HEAD</code> in a Git project). Repeat the command from the last unfinished entry. If the result has changed, record the new observation. Append an entry with the actual result and update the current state, keeping the history.</p>
-<p>A status read can be repeated. If a response was lost after <strong>creating</strong> a ticket, first determine whether the service accepted the request. <a href="#agent-recovery">Recovering from a lost response</a></p>
+<p>If your allowance renews soon and the fix can wait, you can return to the same session. If the fix is due today, choose an available client approved for the project’s code. During provider maintenance, check which service the alternative uses. A different interface may still rely on the same unavailable service or the same account with an exhausted quota.</p>
+<p>Suppose Codex is available to you. If the previous agent still has a command running, let it finish or stop it before handing over write access. Open the same working directory. If the new session runs elsewhere, it also needs the local changes, including new files and the log itself. A branch name alone gives it only what is in the repository it can reach. If the original directory is unavailable, start from the last copy you can access and establish what works there.</p>
+<p>If the client is new to the project, start with the <a href="#agent-session-warmup">project orientation prompt</a>. Then give it the assignment for the interrupted task:</p>
+<blockquote>
+<p>Read <code>md_protocols/20261210T101500Z-order-status-claude.md</code>. Inspect <code>git status --short --branch</code>, <code>git rev-parse --short HEAD</code>, and <code>git diff HEAD -- orders.py</code>. Leave the files as they are for now. Run both lookup commands from the log and reply in the chat with a short Markdown list of the actual statuses and anything that still needs fixing.</p>
+</blockquote>
+<p>Suppose the diff already contains the store comparison and both commands now return the expected statuses. The first agent saved the fix. Ask the new agent to run the tests and record the result in its own Markdown session log at <code>md_protocols/20261210T110000Z-order-status-codex.md</code>. If Passage still gets the other store’s status, ask it to continue from the failure it just reproduced. In the first case, the next entry would read:</p>
+<pre><code class="language-markdown"># 11:00 UTC · Codex · Checked the edit from the interrupted session
+[Requirements](../md_specs/order-status.md) · [Previous session](20261210T101500Z-order-status-claude.md)
+Branch order-status, HEAD 7a2c19b. Local orders.py already contains the store comparison.
+Repeated both commands from 10:15. Passage → “Shipped,” Depot → “Ready for pickup,” both exit 0.
+python3 -m unittest -v test_orders — four checks passed. The change is ready for review.
+</code></pre>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
-<p>A mechanic starting a shift sees “brake rubs against rim” in the log. They spin the wheel on that particular bicycle first. A colleague may have straightened the rim since writing the note. After the repair, the mechanic adds “wheel spins freely, brake engages when squeezed.” Boris follows the same sequence: reproduce the request on the revision he received, make the fix, and record the result afterward.</p>
+<p>In the morning you found a puddle under the kitchen sink, wrote down “drain trap leaks,” and tightened the joint before you got called away. That evening you dry the trap and run water through it. If no new drops appear, you can leave the joint alone. The note tells you where you started. Running water tells you how far you got. After a session drops, inspecting the current file and looking up A-17 again does the same job.</p>
 </div>
-<p>Next, see <a href="#agent-code-entropy">how to maintain the lookup when it acquires a second caller</a>.</p>
+<p>You can safely repeat an order lookup. If the session dropped after sending a request to <strong>create a ticket</strong>, first find out whether the service accepted it. <a href="#agent-recovery">Recovering after a lost response</a> · <a href="#agent-multi-session">Delivering a larger change across several sessions</a></p>
+</article>
+<article class="document markdown-body" data-path="chapters/agent-development/multi-session-changes.md">
+<h1 id="agent-multi-session">Delivering a change across several sessions</h1>
+<p>An operator at Passage can see an order’s current status, but a customer wants to know when it was handed to the carrier. You agree to add an event history to the order screen. You have an hour today and will pick up the work tomorrow in a different client. How will you know which part you can already show support?</p>
+<h2 id="agent-feature-milestones">Define milestones the operator can see</h2>
+<p>Ask the agent to write the scenarios and acceptance criteria in the Markdown specification <code>md_specs/order-history.md</code>. Track the state of each scenario alongside it. Here is how that note might look after the first session.</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>How you will check it</th>
+<th>Where it stands</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Events belong to the selected order</td>
+<td>Depot’s A-17 has a “Ready for pickup” event. Passage’s A-17 has a “Shipped” event. Open both order screens. Each should show only its own event.</td>
+<td>Verified on the test build</td>
+</tr>
+<tr>
+<td>Events appear from earliest to latest</td>
+<td>Supply two events for the Passage order in reverse order on the same day. The screen should list “Received” at 09:00 before “Shipped” at 11:00.</td>
+<td>Next check</td>
+</tr>
+<tr>
+<td>An existing order has no events yet</td>
+<td>Open that order. Its number and current status are visible, with “No events yet” underneath.</td>
+<td>Still to implement</td>
+</tr>
+</tbody>
+</table>
+<p>In the first session, ask the agent to take <strong>one scenario</strong> all the way to the operator’s screen. Ask to see the result for both stores. If only the API response is ready, record that and leave the screen check open. Put the revision, test data, and steps to repeat the check in the Markdown session log <code>md_protocols/20261211T090000Z-order-history-claude.md</code>. Link to that log from the verified row in the specification. The table helps you pick the next scenario. The log tells you what evidence earned the previous row its status.</p>
+<h2 id="agent-next-milestone">Starting the next session</h2>
+<p>Suppose you used Claude Code yesterday and open the same working copy in Codex today. Include the table and the latest log entry with your request.</p>
+<blockquote>
+<p>Check the revision and repeat the two-store check. If each order still shows only its own event, work on the event order at Passage. Record what happens when the later event arrives first in <code>md_protocols/20261212T090000Z-order-history-codex.md</code>. Return the path to this Markdown file.</p>
+</blockquote>
+<p>If the first check already disagrees with the log, find out which revision and data you are looking at. Once the ordering check passes, update the second row and leave the empty-history case for the next session. Before delivery, run all three scenarios on the same final revision and update the operator’s Markdown guide in <code>docs/order-history.md</code>. That will catch a regression such as the order screen failing to open once it tries to sort an empty history. <a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents">Working incrementally across agent sessions</a></p>
+<div class="admonition analogy">
+<p class="admonition-title">Everyday analogy</p>
+<p>You are building a chest of drawers in the evenings. By the end of the first evening one drawer is on its runners and opens freely. A note that says “all boards cut” tells you little about which drawer you can use. Trying the finished drawer gives you a starting point for tomorrow. When all the drawers are in place, open each one again in case a neighboring drawer front now catches.</p>
+</div>
+<p>So far you have been working on the support screen. Suppose the warehouse now wants its own lookup. <a href="#agent-code-entropy">Maintaining one lookup rule across several callers</a></p>
 </article>
 <article class="document markdown-body" data-path="chapters/agent-development/10-code-entropy.md">
 <h1 id="agent-code-entropy">Keeping codebase entropy under control</h1>
-<p>Support has accepted the fix. A month later, the warehouse asks for its own order-status screen. A developer writes a similar function. It trims spaces but treats uppercase and lowercase letters as different. Both screens look fine for <code>A-17</code>. Look up <code>a-17</code> at South, though, and support sees “Shipped” while the warehouse sees “Order not found.” One rule now has to be maintained in two places. How could a reviewer spot this?</p>
+<p>A month after the fix, the warehouse asks for an order-status screen like the one support uses. You give the task to an agent in a fresh session. It finds the warehouse module and adds a lookup function there. Both screens look fine for <code>A-17</code>. But for <code>a-17</code> at Passage, support sees “Shipped” while the warehouse sees “Order not found.” The project now has two lookup functions, and only one handles differences in case. Where would you look in the change to catch that before release?</p>
 <h2 id="agent-entropy-signals">How a small convenience makes the next change expensive</h2>
 <p><strong>Codebase entropy</strong> is an informal name for the inconsistencies and unnecessary dependencies that accumulate until the consequences of a change become hard to predict. Ask two concrete questions here: how many implementations must you find to change one rule, and which user gets the wrong answer if you miss one?</p>
 <table>
 <thead>
 <tr>
-<th>What the team noticed</th>
+<th>What you notice during review</th>
 <th>Why it matters</th>
 <th>How to investigate</th>
 </tr>
@@ -5811,7 +6062,7 @@ python3 -m unittest -v test_orders passed all four checks. The web form was outs
 <tr>
 <td>Warehouse and support compare numbers differently</td>
 <td>A customer receives conflicting answers</td>
-<td>Enter <code>south / a-17</code> on both screens and check both results against the same source record.</td>
+<td>Enter <code>passage / a-17</code> on both screens and check both results against the same source record.</td>
 </tr>
 <tr>
 <td>The store-selection rule is repeated in the form, service, and export</td>
@@ -5837,7 +6088,7 @@ python3 -m unittest -v test_orders passed all four checks. The web form was outs
 <h2 id="agent-entropy-routine">What to review on every change and what to revisit periodically</h2>
 <p><strong>For each change</strong>, trace one operation, from the number entered by the warehouse worker to the status on screen. When the author adds <code>strip()</code> and a case comparison, ask where the project already compares numbers. Search for the function name to find direct callers. Search for order fields, the error message, and the sample input to find copies with different names.</p>
 <p><strong>Periodically widen the review.</strong> After three order-related changes, for example, look at which files changed together, where the same bug needed two fixes, and which one-off support script now runs every shift. Compare metrics across equivalent revisions and the same set of modules. Exclude generated and vendor code when counting your implementations. Similar lines identify candidates. Callers and observed behavior tell you whether the fragments serve the same purpose. <a href="#agent-script-workshop">Reviewing temporary scripts</a> · <a href="#agent-dead-code">Investigating apparently dead code</a></p>
-<p>A review note might read: “Before the fix, support and the warehouse each had a comparison rule. For <code>south / " a-17 "</code>, only support showed the status. After the fix, both screens use one rule and return ‘Shipped.’ The receipt still prints the original number.” A reviewer a month from now has an input and expected results with which to check that conclusion.</p>
+<p>If another agent reviews the change, ask it to save a Markdown report such as <code>md_reviews/20261211T120000Z-order-lookup-entropy.md</code>. A finding after the repeat check might read: “Before the fix, support and the warehouse each had a comparison rule. For <code>passage / " a-17 "</code>, only support showed the status. After the fix, both screens use one rule and return ‘Shipped.’ The receipt still prints the original number.” A reviewer a month from now has an input and expected results with which to check that conclusion.</p>
 <h2 id="agent-entropy-refactor">Simplifying code while preserving behavior</h2>
 <p>Ask <strong>which operations are supposed to change together</strong>. Support and the warehouse can use <code>number_key(text)</code> to produce the same comparison key. The receipt still needs the original number: printing the key would give <code>a-17</code> instead of <code>A-17</code>. Keep the test independent too. Write down the expected status literally. If the test computes the expectation using the same function as the implementation, both sides can share the same bug. <a href="https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction">Sandi Metz on premature abstraction</a></p>
 <p>Save <code>warehouse.py</code> next to <code>orders.py</code>. The warehouse looks up a record to print a label, so it needs the original number and the status. Support needs only the status.</p>
@@ -5850,7 +6101,7 @@ def warehouse_label(store, number):
             return f&quot;{raw_number}: {status}&quot;
     return None
 </code></pre>
-<p>Run <code>python3 -c "from warehouse import warehouse_label; print(repr(warehouse_label('south', ' a-17 ')))"</code>. The warehouse returns <code>None</code>, while support finds the order under the same conditions. The warehouse introduced a second comparison rule with a subtle difference.</p>
+<p>Run <code>python3 -c "from warehouse import warehouse_label; print(repr(warehouse_label('passage', ' a-17 ')))"</code>. The warehouse returns <code>None</code>, while support finds the order under the same conditions. The warehouse introduced a second comparison rule with a subtle difference.</p>
 <p>Ask the agent to use the existing <code>number_key</code> for comparisons and keep the original spelling for printing. Save the change below as <code>warehouse.patch</code> and apply it in the exercise directory with <code>patch -p0 &lt; warehouse.patch</code>. You can also make the two replacements and add the key calculation by hand.</p>
 <pre><code class="language-diff">--- warehouse.py
 +++ warehouse.py
@@ -5867,19 +6118,19 @@ def warehouse_label(store, number):
              return f&quot;{raw_number}: {status}&quot;
      return None
 </code></pre>
-<p>Repeat the call. It should now return <code>'A-17: Shipped'</code>. For <code>warehouse_label('north', 'b-04')</code>, use <code>repr</code> to verify the exact value <code>' B-04 : Being packed'</code>, including the original spaces. For <code>warehouse_label('south', 'b-04')</code>, expect <code>None</code>. Lowercase input, a store boundary, and preservation of the printed number expose three different mistakes.</p>
+<p>Repeat the call. It should now return <code>'A-17: Shipped'</code>. For <code>warehouse_label('depot', 'b-04')</code>, use <code>repr</code> to verify the exact value <code>' B-04 : Being packed'</code>, including the original spaces. For <code>warehouse_label('passage', 'b-04')</code>, expect <code>None</code>. Lowercase input, a store boundary, and preservation of the printed number expose three different mistakes.</p>
 <ol>
-<li>Record each caller’s original behavior on the same data. Try an ordinary number, one with surrounding spaces, and an order from another store. Record separately what appears on the receipt.</li>
+<li>In your Markdown session log in <code>md_protocols/</code>, record each caller’s original behavior on the same data. Try an ordinary number, one with surrounding spaces, and an order from another store. Record separately what appears on the receipt.</li>
 <li>If existing behavior is wrong, capture the defect and fix it. Then move the agreed rule to a shared location in a separate step and rerun the checks. This distinguishes a deliberate behavior change from an accidental consequence of moving code. <a href="https://martinfowler.com/bliki/DefinitionOfRefactoring.html">Definition of refactoring</a></li>
-<li>Repeat each caller’s original scenario. Record the example, results, and decision in the <a href="#agent-work-journal">task log</a>. If sharing the code requires many client-specific exceptions, reconsider whether the clients truly have the same responsibility.</li>
+<li>Repeat each caller’s original scenario. Record the example, results, and decision in your <a href="#agent-work-journal">Markdown session log</a> in <code>md_protocols/</code>. If sharing the code requires many client-specific exceptions, reconsider whether the clients truly have the same responsibility.</li>
 </ol>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
 <p>A librarian searches for authors’ names regardless of case, but copies each name exactly from the cover for a display label. Lowercasing both the index and the label would simplify the process at a cost. Orders also have two representations: <code>a-17</code> and <code>A-17</code> must match during lookup, and the receipt must preserve the original <code>A-17</code>.</p>
 </div>
 <h2 id="agent-dead-code">Checking for dead code before deleting it</h2>
-<p><em>Dead code</em> often means an unreachable branch, or a side-effect-free computation whose result nobody uses. Finding no direct call in a text search is a starting point for investigation. For example, the <a href="#agent-script-parity">test file</a> contains no line that calls <code>test_same_number_in_south()</code>. Nevertheless, <code>unittest</code> discovers methods with the <code>test</code> prefix on its own. <a href="https://docs.python.org/3/library/unittest.html#unittest.TestLoader.testMethodPrefix">How unittest loads test methods</a></p>
-<p>Try this in a separate copy of the two files. Run <code>python3 -m unittest -v test_orders</code>. You should see four tests, including <code>test_same_number_in_south</code>. Rename only that method to <code>example_same_number_in_south</code> and repeat the command. The run still succeeds, but only three tests ran. You lost the check that finds A-17 at South. The check for a missing B-04 at the same store still runs. Restore the original name and confirm that all four run again.</p>
+<p><em>Dead code</em> often means an unreachable branch, or a side-effect-free computation whose result nobody uses. Finding no direct call in a text search is a starting point for investigation. For example, the <a href="#agent-script-parity">test file</a> contains no line that calls <code>test_same_number_in_passage()</code>. Nevertheless, <code>unittest</code> discovers methods with the <code>test</code> prefix on its own. <a href="https://docs.python.org/3/library/unittest.html#unittest.TestLoader.testMethodPrefix">How unittest loads test methods</a></p>
+<p>Try this in a separate copy of the two files. Run <code>python3 -m unittest -v test_orders</code>. All five tests in the <a href="#agent-regression-suite">suite after acceptance</a> should pass. Rename just <code>test_spaces_in_passage_input</code> to <code>example_spaces_in_passage_input</code> and repeat the command. The four remaining tests pass. Look for <code>test_same_number_in_passage</code> in the output: A-17 without spaces is still covered, while padded input at Passage now goes unchecked. Restore the <code>test_</code> prefix and confirm that all five tests run.</p>
 <p>For application code, check handler registrations, plugins, public imports, scheduled jobs, and older formats you still support. Look for an input that distinguishes behavior before and after deletion. If an external client may exist, record who knows its contract. Once you establish what the code does and why it is redundant, remove it in a small change and rerun the checks through the usual entry points.</p>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
@@ -5889,18 +6140,33 @@ def warehouse_label(store, number):
 </article>
 <article class="document markdown-body" data-path="chapters/agent-development/11-cross-agent-review.md">
 <h1 id="agent-cross-review">Independent review based on what can go wrong</h1>
-<p>A colleague has simplified the order lookup. Before accepting the change, ask three questions. Which input exposes the bug? Does the neighboring case that used to work still work? Which test can tell the cases apart?</p>
+<p>Your agent proposes simplifying the lookup. The implementer’s log in <code>md_protocols/</code> shows that A-17 at Depot is still ready for pickup. What will an operator at Passage see when only Depot has the order number? Open a separate session for an independent check. You can use your usual client or, for example, Kimi Code CLI, provided it can access the revision under review and run Python locally. <a href="https://github.com/MoonshotAI/kimi-code">Kimi Code CLI</a></p>
 <h2 id="agent-review-input">What to give a reviewer</h2>
-<p>One independent reviewer is enough for a small fix. Give them the original revision, the proposed revision, the diff, and the agreement with the operator. Ask for the command, expected status, actual response, and exit code. Choose review angles appropriate to each increment. An interface change calls for tracing a request from form to service. Adding an external tool calls for checking permissions and what goes into the log.</p>
+<p>Give the agent the original revision, the proposed revision, the diff, the agreement with the operator, and the command to run. You can discuss the author’s explanation once the reviewer has obtained its own results. Start with one request:</p>
+<blockquote>
+<p>Check whether an operator at Passage can see another store’s order status. Only Depot has B-04. Look it up in both stores and compare the results with the records in <code>orders.py</code>. For each store, report the command, expected status, actual response, and exit code. Save a Markdown report at <code>md_reviews/20261210T112000Z-order-status-kimi.md</code> and leave the source code unchanged.</p>
+</blockquote>
+<p>You can repeat the query that exposed a discrepancy. If the form changed, also ask the reviewer to trace a request from store selection to the on-screen message. If an external tool changed, check whose permissions it uses and what it writes to the log.</p>
 <h2 id="agent-review-decision">Combining findings and deciding whether to merge</h2>
 <p>You can give an agent the revision under review and this assignment:</p>
 <pre><code class="language-text">Check the interface boundaries. Trace one request from store selection to the operator’s message.
 For each finding, identify the location, affected user, input, expected result, and observed result.
 If you ran an example, give the command. If the finding comes from reading code, name the function and condition.
-List unresolved requirements and scenarios you did not check. Give the results to the person responsible for the change.
+List unresolved requirements and scenarios you did not check. Save a Markdown report at
+md_reviews/20261210T112000Z-order-status-interfaces.md. Include the revision, a link to the spec, and the commands I can use to repeat the check.
 </code></pre>
-<p>A finding might read: “In <code>orders.py</code>, <code>find_status</code> returns ‘Ready for pickup’ for <code>south / A-17</code>. We expected ‘Shipped.’ A South operator would give the customer another store’s status. Reproduce with <code>python3 orders.py --store south --number A-17</code>. The caller passes <code>store</code>, but the selection condition ignores it.” In a real report, also identify the revision you examined.</p>
-<p>The owner groups findings by cause and consequence. Two reports of a missing store condition describe one defect. A whitespace discrepancy has a different input and fix. If reviewers disagree about whether orders can be indexed by number alone, ask them to retrieve both A-17 statuses in turn. The requirement owner decides disputes about intended behavior.</p>
+<p>Here is an excerpt from the file in <code>md_reviews/</code> with an illustrative revision. When reviewing local edits, include a link to an accessible snapshot or a patch against that commit so another agent can check the same code.</p>
+<pre><code class="language-markdown"># Order lookup review · interface boundaries
+
+Revision checked: order-status at commit 82bd913, clean working copy.
+Criterion: [return the selected store’s status](../md_specs/order-status.md).
+Finding R1 · open. An operator at Passage gets another store’s order status.
+Repeat from the project root: python3 orders.py --store passage --number A-17
+Expected “Shipped,” exit 0. Observed “Ready for pickup,” exit 0.
+The caller in orders.py passes store, but find_status compares only the number.
+The CLI was checked. The web form was not run on this revision.
+</code></pre>
+<p>Group the findings by cause and consequence. If two agents find that the lookup ignores the store, you have two observations of one defect. A whitespace discrepancy has its own input and fix. If the agents disagree on whether you can index orders by number alone, ask them to retrieve both A-17 statuses in turn. Resolve questions about what the operator should see with the requirement owner.</p>
 <table>
 <thead>
 <tr>
@@ -5911,11 +6177,11 @@ List unresolved requirements and scenarios you did not check. Give the results t
 <tbody>
 <tr>
 <td>A criterion is demonstrably violated</td>
-<td>The author fixes the cause. The reviewer repeats the original input and then checks the other store.</td>
+<td>Give the implementing agent the input and observed failure. After the fix, ask the reviewer to repeat that input and check the other store.</td>
 </tr>
 <tr>
 <td>A promised scenario is missing</td>
-<td>The author and requirement owner decide whether it belongs in this release. If so, add the implementation and check. If it is deferred, record the decision.</td>
+<td>Ask the requirement owner whether it belongs in this release. If so, assign the implementation and check. If it is deferred, record the decision.</td>
 </tr>
 <tr>
 <td>A simplification is proposed or an older defect discovered</td>
@@ -5927,8 +6193,25 @@ List unresolved requirements and scenarios you did not check. Give the results t
 </tr>
 </tbody>
 </table>
-<p>After the fix, identify the new revision. The reviewer repeats their example. The owner checks the affected areas and runs the operator’s end-to-end scenario on the final version. Support needs a short result: “For A-17, the verified version shows ‘Shipped’ at South. North’s order still shows ‘Ready for pickup.’” Keep the commands and revision details in the <a href="#agent-work-journal">task log</a>.</p>
-<p>The main path ends here. <a href="#book-conclusion">Book conclusions</a> · <a href="#agent-skills">When to use a repeatable skill</a></p>
+<p>After the fix, identify the new revision. The reviewer repeats its example. You run the operator’s end-to-end scenario on the final version and decide whether to accept the change. Support needs a short result: “For A-17, the verified version shows ‘Shipped’ at Passage. Depot’s order still shows ‘Ready for pickup.’” The implementer records the fix in their Markdown log in <code>md_protocols/</code>. The reviewer saves the repeat check as a new <code>.md</code> file in <code>md_reviews/</code>, linking the original finding and the fixed revision.</p>
+<p><strong>What the project contains after acceptance.</strong> These are the files another engineer can use to check one promise to the operator.</p>
+<pre><code class="language-text">order-lookup/
+├── orders.py
+├── test_orders.py
+├── check_readonly.py
+├── docs/order-status.md
+├── md_specs/order-status.md
+├── md_protocols/20261210T111000Z-order-status-acceptance.md
+└── md_reviews/
+    ├── 20261210T112000Z-order-status-interfaces.md
+    └── 20261210T114500Z-order-status-recheck.md
+</code></pre>
+<p>Start at <code>md_specs/order-status.md</code>. Beside the rule “search the selected store,” add relative links to <code>../orders.py</code>, <code>../test_orders.py</code>, and <code>../docs/order-status.md</code>. One example is enough for the operator guide: <code>python3 orders.py --store passage --number A-17</code> prints “Shipped” and exits with code 0. Beside that rule in the spec, add a note like this:</p>
+<pre><code class="language-markdown">Verified through the CLI. See the [acceptance log](../md_protocols/20261210T111000Z-order-status-acceptance.md)
+and [follow-up review](../md_reviews/20261210T114500Z-order-status-recheck.md).
+</code></pre>
+<p>The first link gives the engineer the command and observed result. The second identifies the verified revision and links back to the original finding.</p>
+<p>The main path ends here. <a href="#agent-practice-checklist">Agentic development checklist</a> · <a href="#book-conclusion">Book conclusions</a> · <a href="#agent-skills">When to use a repeatable skill</a></p>
 <h2 id="agent-work-patterns">A single implementer, an independent reviewer, or parallel work</h2>
 <table>
 <thead>
@@ -5950,16 +6233,26 @@ List unresolved requirements and scenarios you did not check. Give the results t
 <td>The specification, changes, and service startup instructions. The reviewer looks for an input that violates the rule.</td>
 </tr>
 <tr>
-<td>Two implementers work in parallel</td>
+<td>Two agents work in parallel</td>
 <td>The contract is agreed and changes touch separate files</td>
-<td>Assign the lookup and command in <code>orders.py</code> to one person and the checks in <code>test_orders.py</code> to the other. Give both the expected-results table.</td>
+<td>Assign the lookup and command in <code>orders.py</code> to one agent and the checks in <code>test_orders.py</code> to the other. Give both the expected-results table.</td>
 </tr>
 </tbody>
 </table>
-<p>If a lookup returns <code>None</code> for a miss while its caller expects an exception, their integration might display a literal <code>None</code> in place of “Order not found.” Each part could pass isolated tests written around incompatible expectations. Agree on one miss example before splitting the work. Separate Git worktrees let people edit files and run checks independently. After merging, repeat the shared scenario. <a href="https://www.anthropic.com/research/building-effective-agents">Agent workflow patterns</a> · <a href="https://git-scm.com/docs/git-worktree">Git worktrees</a></p>
+<p>If a lookup returns <code>None</code> for a miss while its caller expects an exception, their integration might display a literal <code>None</code> in place of “Order not found.” Each part could pass isolated tests written around incompatible expectations. Agree on one miss example before splitting the work. Separate Git worktrees let each agent edit files and run checks independently. After merging, repeat the shared scenario. <a href="https://www.anthropic.com/research/building-effective-agents">Agent workflow patterns</a> · <a href="https://git-scm.com/docs/git-worktree">Git worktrees</a></p>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
 <p>During a move, one person packs dishes and another packs books. Parallel work helps if they label the destination rooms consistently. Otherwise, some of the time saved is lost at unloading. The labeling convention serves the same purpose as the contract between a function and its caller.</p>
+</div>
+<h2 id="agent-delegate-research">Delegating one research question to a subagent</h2>
+<p>The warehouse wants the lookup command to return JSON. You are managing the change in your main session. Before changing the output, you need to know who reads its current format. If tracing callers will take time, the main agent can delegate that question to a <strong>subagent</strong>, a separate agent that investigates a limited question and brings its findings back to the main session. If you already know the one script involved, it is quicker to open it yourself.</p>
+<blockquote>
+<p>On the same revision, find the callers that read the text printed by <code>orders.py</code>. For each one, identify the file and the line or condition that depends on the format. Give one input for which replacing the text with a JSON object would break the check. Leave the files unchanged. Return your findings to the main session in a short Markdown message. Mention any external consumers that remain unknown.</p>
+</blockquote>
+<p>You can check the answer against the <a href="#agent-script-inventory">support scripts</a>. For example, <code>check-passage.sh</code> compares the entire line with “Shipped.” For A-17, <code>{"status":"Shipped"}</code> would fail that comparison even if the command exited with code 0. The main agent opens the script and checks the condition. You now have a reason to keep text as the default and propose a separate JSON mode for the warehouse. The subagent reports back in the chat, the main agent records the finding in its Markdown log in <code>md_protocols/</code> and updates the plan, and you decide what compatibility to preserve. <a href="https://www.anthropic.com/research/building-effective-agents">Delegating focused investigations</a></p>
+<div class="admonition analogy">
+<p class="admonition-title">Everyday analogy</p>
+<p>Before ordering furniture, you ask a friend to measure the doorway and send a photo of the tape measure. They bring back the measurement. You use it to decide whether the wardrobe will fit. A reference to the condition in the script lets you check the finding just as the photo lets you check the measurement.</p>
 </div>
 <h2 id="agent-review-example">When a change crosses several boundaries</h2>
 <p>Give several agents the same revision if the change warrants it. Choose viewpoints according to risk. One reviewer can cover several.</p>
@@ -5979,7 +6272,7 @@ List unresolved requirements and scenarios you did not check. Give the results t
 </tr>
 <tr>
 <td>Implementation coverage</td>
-<td>Match each promise to the operator with behavior the operator can reach. What happens after a miss at South?</td>
+<td>Match each promise to the operator with behavior the operator can reach. What happens after a miss at Passage?</td>
 <td>The rule, the path checked, and any remaining gap.</td>
 </tr>
 <tr>
@@ -6009,7 +6302,7 @@ List unresolved requirements and scenarios you did not check. Give the results t
 </tr>
 </tbody>
 </table>
-<p>Save the <a href="#agent-order-example">working service</a> and <a href="#agent-script-parity">four tests</a> in a separate directory and confirm that <code>python3 -m unittest -v test_orders</code> passes. Suppose a colleague “shortened the lookup.” In this copy only, replace the definition of <code>find_status</code> with the following code. Keep the rest of the files as they are.</p>
+<p>Save the <a href="#agent-order-example">working service</a> and <a href="#agent-regression-suite">five tests from acceptance</a> in a separate directory and confirm that <code>python3 -m unittest -v test_orders</code> passes. Below is a simplification an agent might propose. To see its effects, replace just the definition of <code>find_status</code> in your copy.</p>
 <pre><code class="language-python">def find_status(orders, store, number):
     key = number.strip().casefold()
     for order_store, order_number, status in orders:
@@ -6029,7 +6322,7 @@ List unresolved requirements and scenarios you did not check. Give the results t
 <tbody>
 <tr>
 <td>Behavior</td>
-<td><code>python3 orders.py --store south --number A-17</code> prints “Ready for pickup.” Expected “Shipped.”</td>
+<td><code>python3 orders.py --store passage --number A-17</code> prints “Ready for pickup.” Expected “Shipped.”</td>
 <td>The operator’s request reproduces the defect. The status exists, but it belongs to another store.</td>
 </tr>
 <tr>
@@ -6039,18 +6332,18 @@ List unresolved requirements and scenarios you did not check. Give the results t
 </tr>
 <tr>
 <td>Simplicity</td>
-<td>The query passes through <code>strip().casefold()</code>, but the stored number goes through only <code>casefold()</code>. For <code>north / b-04</code>, the program says “Order not found.”</td>
+<td>The query passes through <code>strip().casefold()</code>, but the stored number goes through only <code>casefold()</code>. For <code>depot / b-04</code>, the program says “Order not found.”</td>
 <td>This is a separate discrepancy. The existing <code>number_key</code> rule suits both sides of the comparison.</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Why did one test pass by accident?</strong> Only North has <code>" B-04 "</code>. In the broken function, spaces in the stored value mask another bug: the missing store comparison. Watch the two results as you restore the rules one at a time.</p>
+<p><strong>Why did one test pass by accident?</strong> Only Depot has <code>" B-04 "</code>. In the broken function, spaces in the stored value mask another bug: the missing store comparison. Watch the two results as you restore the rules one at a time.</p>
 <table>
 <thead>
 <tr>
 <th>Lookup version</th>
-<th><code>north / b-04</code></th>
-<th><code>south / B-04</code></th>
+<th><code>depot / b-04</code></th>
+<th><code>passage / B-04</code></th>
 </tr>
 </thead>
 <tbody>
@@ -6078,7 +6371,7 @@ List unresolved requirements and scenarios you did not check. Give the results t
 </article>
 <article class="document markdown-body" data-path="chapters/agent-development/05-skills.md">
 <h1 id="agent-skills">When to turn a check into a skill</h1>
-<p>For a one-time check, a command is enough. When the same procedure recurs across tasks, package it as a <strong>skill</strong>: describe when to use it and what results to provide. We already have <a href="#agent-script-parity">four automated tests</a>.</p>
+<p>For a one-time check, a command is enough. When the same procedure recurs across tasks, package it as a <strong>skill</strong>: describe when to use it and what results to provide. We already have <a href="#agent-regression-suite">five automated lookup tests</a>.</p>
 <h2 id="agent-skill-authoring">What belongs in SKILL.md</h2>
 <p>Consider a skill called <code>check-orders</code>. In the Agent Skills format, it has a directory, a <code>SKILL.md</code> file, and a small set of metadata. The <code>name</code> value matches the directory name. The agent client uses the <code>description</code> to decide which tasks the skill fits. Examples, references, or scripts can sit alongside it. Try the following file with <code>orders.py</code> and <code>test_orders.py</code> from the main exercise.</p>
 <pre><code class="language-markdown">---
@@ -6087,7 +6380,7 @@ description: Checks order lookup after changes to store filtering, number compar
 ---
 
 1. In the directory containing orders.py and test_orders.py, run python3 -m unittest -v test_orders.
-2. Report how many tests ran and the result. If one fails, repeat the operator’s command with the same input and include the actual output and exit code.
+2. Record how many tests ran and the result in the current Markdown session log in md_protocols/. If one fails, repeat the operator’s command with the same input and include the actual output and exit code.
 </code></pre>
 <p>Project instructions hold general facts, such as where the source lives and where to run commands. A skill connects commands into a procedure for a particular situation. A tool performs an action and returns an observation. MCP can connect an external tool to a client. A skill can explain when to call that tool and how to verify its result. <a href="#60-mcp">How MCP works</a> · <a href="https://agentskills.io/specification">Agent Skills specification</a></p>
 <div class="admonition analogy">
@@ -6095,8 +6388,8 @@ description: Checks order lookup after changes to store filtering, number compar
 <p><strong>A cookbook and an oven.</strong> A cook picks the apple pie recipe by its name. The recipe tells them when to turn on the oven and how to test the center with a skewer. A skill likewise has a description for selection and instructions for execution. Running the command does the cooking. Comparing the response with the expected status is the skewer test.</p>
 </div>
 <h2 id="agent-skill-discovery">Using a skill in Claude Code</h2>
-<p>To try this example in <strong>Claude Code</strong>, put the file at <code>.claude/skills/check-orders/SKILL.md</code> and open the project in the client. Invoke the project skill with <code>/check-orders</code> and give it the task of checking the modified lookup. Its description matters for automatic selection. Other clients have their own discovery directories or registration mechanisms. The <code>.claude/skills/</code> path is specific to this client. <a href="https://code.claude.com/docs/en/skills">Skills in Claude Code</a></p>
-<p>With progressive loading, the client initially exposes a catalog of names and short descriptions. When a skill is selected, it provides the main instructions. The agent reads supporting files as needed, so dozens of long procedures do not fill the context window on every task. Execution depends on the available tools, permissions, and installed environment. If test data is unavailable, state which case remains to be verified. <a href="#agent-script-parity">Tests for the exercise</a> · <a href="https://agentskills.io/client-implementation/adding-skills-support">Adding skill support to a client</a></p>
+<p>To try <code>check-orders</code> in a local <strong>Claude Code</strong> session, put the file at <code>.claude/skills/check-orders/SKILL.md</code> and open the project in the client. After changing the lookup, invoke the skill with <code>/check-orders</code>. Its description matters when the agent selects a skill on its own. Suppose you pick up the work tomorrow in a different client and <code>/check-orders</code> is missing. For this task, give the agent the path to <code>SKILL.md</code> and ask it to follow the steps. If you expect to use it regularly, check where that client discovers project skills. <a href="https://code.claude.com/docs/en/skills">Skills in Claude Code</a></p>
+<p>With progressive loading, the client initially exposes a catalog of names and short descriptions. When a skill is selected, it provides the main instructions. The agent reads supporting files as needed, so dozens of long procedures do not fill the context window on every task. Execution depends on the available tools, permissions, and installed environment. If test data is unavailable, state which case remains to be verified. <a href="#agent-regression-suite">Tests for the exercise</a> · <a href="https://agentskills.io/client-implementation/adding-skills-support">Adding skill support to a client</a></p>
 <pre><code class="language-text">available skill descriptions → does the task match?
                               ├─ yes → open SKILL.md → read the resource you need → verify the result
                               └─ no  → handle the task normally
@@ -6128,7 +6421,7 @@ description: Checks order lookup after changes to store filtering, number compar
 <ol>
 <li>Identify the repository the installed copy came from and the revision that was reviewed. Compare the entire skill directory with the proposed revision, including the script and dependencies. Pinning a revision makes the choice reproducible. Compare any hash with a value from a trusted source.</li>
 <li>Read the changed command. If a simple lookup suddenly needs a networking library, a production credential, or permission to edit orders, determine which agreed task requires that access. Check the origin of a new package and what it installs. A name that matches a model suggestion is insufficient.</li>
-<li>Try the update on fictional orders in the exercise directory without production credentials. Record the revision and the two stores’ responses. For an MCP server, likewise check the source, version, and actual startup command. <a href="#agent-tool-identity">Where permissions are checked</a> · <a href="https://agentskills.io/specification">Contents of an Agent Skills directory</a></li>
+<li>Try the update on fictional orders in the exercise directory without production credentials. Record the revision and the two stores’ responses in a Markdown log for the skill update in <code>md_protocols/</code>. For an MCP server, likewise check the source, version, and actual startup command. <a href="#agent-tool-identity">Where permissions are checked</a> · <a href="https://agentskills.io/specification">Contents of an Agent Skills directory</a></li>
 </ol>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
@@ -6140,9 +6433,9 @@ description: Checks order lookup after changes to store filtering, number compar
 </article>
 <article class="document markdown-body" data-path="chapters/agent-development/external-tools.md">
 <h1 id="agent-external-tools">When an agent uses an external service</h1>
-<p>In our example <code>orders.py</code>, the operator can see both stores’ orders. For the first section, all you need is the distinction between a user and a service. To compare tools, use a working copy of <code>orders.py</code>. Connecting a real service raises two separate questions. <a href="#agent-tool-identity">Which stores may the operator access?</a> <a href="#agent-tool-evals">Which lookup tool fits the task?</a></p>
+<p>With <code>orders.py</code>, you could check either store by running a local command. Now suppose support asks you to connect the agent to an order service where each operator has access only to their assigned stores. Before giving the agent a lookup tool, establish whose orders a call made on behalf of a particular operator can return. Then use the same fictional orders to compare two ways to look them up. <a href="#agent-tool-identity">Which stores may the operator access?</a> · <a href="#agent-tool-evals">Which lookup tool fits the task?</a></p>
 <h2 id="agent-tool-identity">How the service decides whose order can be read</h2>
-<p>Extend the example. An operator signs in, and the application receives their list of permitted stores from an access service. A South operator asks for A-17. The agent proposes <code>find_order(store="south", number="A-17")</code>. If the arguments say <code>north</code> instead, whose authority will govern the request?</p>
+<p>Extend the example. An operator signs in, and the application receives their list of permitted stores from an access service. An operator at Passage asks for A-17. The agent proposes <code>find_order(store="passage", number="A-17")</code>. If the arguments say <code>depot</code> instead, whose authority will govern the request?</p>
 <pre><code class="language-text">operator → application establishes identity and permitted stores
 model    → proposes a tool name and arguments
            tool handler checks the store and requested action
@@ -6150,7 +6443,7 @@ model    → proposes a tool name and arguments
            └─ denied  → refuse without disclosing the other store’s order
 </code></pre>
 <p>One design puts a trusted broker between the working environment and the service. It takes the user’s identity from an authenticated session, stores or obtains service credentials outside the process that runs agent-suggested scripts, and permits the connection to the required service. The receiving service verifies the token’s audience and allowed operations. With OAuth in MCP, the token is bound to the receiving server. A downstream API call needs credentials valid for that API. The log needs only an operation ID and the access decision. <a href="https://modelcontextprotocol.io/specification/latest/basic/authorization">MCP authorization</a></p>
-<p><strong>Acceptance checks using test data.</strong> For an operator with access only to South, try three requests. <code>south / A-17</code> should return “Shipped.” <code>north / A-17</code> should be denied before any details of that order are returned. Trying to change the status with read-only access should also be denied, leaving the record intact. These checks cover the account integration. In our local <code>orders.py</code>, the operator has access to both stores.</p>
+<p><strong>Acceptance checks using test data.</strong> For an operator with access only to Passage, try three requests. <code>passage / A-17</code> should return “Shipped.” <code>depot / A-17</code> should be denied before any details of that order are returned. Trying to change the status with read-only access should also be denied, leaving the record intact. These checks cover the account integration. In our local <code>orders.py</code>, the operator has access to both stores.</p>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
 <p>At a parcel counter, an employee can open the lockers assigned to their shift. A visitor gives a parcel number, but the employee still needs permission to open the locker. The number helps locate the parcel. The permission determines whether it can be handed over. An order number and an operator’s authority have similarly different roles in a tool request.</p>
@@ -6184,7 +6477,7 @@ def scan(store, number):
     return None, calls
 
 
-for shop, number in [(&quot;north&quot;, &quot;b-04&quot;), (&quot;south&quot;, &quot;B-04&quot;), (&quot;south&quot;, &quot; a-17 &quot;)]:
+for shop, number in [(&quot;depot&quot;, &quot;b-04&quot;), (&quot;passage&quot;, &quot;B-04&quot;), (&quot;passage&quot;, &quot; a-17 &quot;)]:
     status, calls = scan(shop, number)
     direct = find_order(shop, number)
     print(shop, repr(number), (status, calls), (direct, 1))
@@ -6201,19 +6494,19 @@ for shop, number in [(&quot;north&quot;, &quot;b-04&quot;), (&quot;south&quot;, 
 </thead>
 <tbody>
 <tr>
-<td><code>north / b-04</code></td>
+<td><code>depot / b-04</code></td>
 <td>Being packed</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td><code>south / B-04</code></td>
+<td><code>passage / B-04</code></td>
 <td>Order absent (<code>None</code>)</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">1</td>
 </tr>
 <tr>
-<td><code>south / ' a-17 '</code></td>
+<td><code>passage / ' a-17 '</code></td>
 <td>Shipped</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">1</td>
@@ -6221,7 +6514,7 @@ for shop, number in [(&quot;north&quot;, &quot;b-04&quot;), (&quot;south&quot;, 
 </tbody>
 </table>
 <p><strong>What did we measure?</strong> Both tools produce three correct answers. In the first scenario, the list shows A-17 even though the task concerns another order. To establish a miss, the list must be read through the last page. Vary the page size and number of records in a copy: call count and irrelevant data volume can change in different directions.</p>
-<p><strong>What needs an actual agent?</strong> Fix the model, starting context, permissions, expected results, and budget. Give one set of runs only the list tool and the other only direct lookup. Use the same requests, including a missing order and a request without a store that needs clarification. Record the fraction of correct outcomes, calls and retries, actual input and output tokens from model usage, and time to an accepted answer. The script measures tool calls alone. Test alternate tool descriptions on fresh requests. Two paths can both be acceptable if they return the right answer within the user’s permissions. <a href="https://www.anthropic.com/research/writing-tools-for-agents">Examples of tool evaluation</a></p>
+<p><strong>What needs an actual agent?</strong> Fix the model, starting context, permissions, expected results, and budget. Give one set of runs only the list tool and the other only direct lookup. Use the same requests, including a missing order and a request without a store that needs clarification. Save the comparison in the Markdown log <code>md_protocols/20261211T130000Z-order-tools-eval.md</code>. For each option, record the fraction of correct outcomes, calls and retries, actual input and output tokens from model usage, and time to an accepted answer. The script measures tool calls alone. Test alternate tool descriptions on fresh requests. Two paths can both be acceptable if they return the right answer within the user’s permissions. <a href="https://www.anthropic.com/research/writing-tools-for-agents">Examples of tool evaluation</a></p>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
 <p>In a coatroom, you can read the inventory one page at a time or ask which hook holds the coat for a particular claim ticket. For finding one coat, the ticket is convenient. For a full stock count, you need the inventory. You can compare the methods only after you know why the visitor came.</p>
@@ -6229,10 +6522,10 @@ for shop, number in [(&quot;north&quot;, &quot;b-04&quot;), (&quot;south&quot;, 
 </article>
 <article class="document markdown-body" data-path="chapters/agent-development/operation-recovery.md">
 <h1 id="agent-recovery">When execution stops before the response arrives</h1>
-<p>Anna’s log lets a colleague repeat a <strong>read</strong> of an order. Now consider a different request. A customer wants their parcel held longer, and the operator authorizes creating one ticket. The service records it, but the agent process stops before receiving the reply. What can the next shift tell the customer?</p>
-<p>Three records serve different purposes. The model context contains what was shown at the current step. The Markdown log tells a colleague why the ticket was requested. To resume automatically, the program needs <strong>durable operation state</strong>: the key, parameters, and last confirmation. Save the key before sending and keep it somewhere accessible after a restart. The example uses a database file. If the working directory can disappear along with the process, keep the state outside it. <a href="#tool-idempotency">How idempotency keys work</a></p>
+<p>In the <a href="#agent-work-journal">task log</a> you found the command and repeated the order lookup. Now consider a different request. A customer wants their parcel held longer, and the operator authorizes creating one ticket. Your agent sends the request and loses the connection. The log shows it was sent but contains no ticket number. Asking another agent to “finish the job” could create a second ticket. How do you find out what happened to the first one?</p>
+<p>The model context holds what the agent saw on the current step. The Markdown log tells you and a new agent why the operator requested an extension. To check the outcome with the service, the program needs <strong>durable operation state</strong>: the key, parameters, and last confirmation. Save the key before sending and keep it somewhere accessible after a restart. The example uses a database file. If the working directory can disappear along with the process, keep the state outside it. <a href="#tool-idempotency">How idempotency keys work</a></p>
 <h2 id="agent-recovery-exercise">Two runs, one ticket</h2>
-<p>Some familiarity with SQLite tables and transactions helps with this optional example. Save <code>recover_ticket.py</code> in a new, empty directory. One SQLite database represents the application log, the other the pickup counter’s service. The session handles request <code>request-7</code> for order <code>south / A-17</code>, saving <code>op-42</code> as the external operation key. In a real system, distinct requests get distinct keys.</p>
+<p>Some familiarity with SQLite tables and transactions helps with this optional example. Save <code>recover_ticket.py</code> in a new, empty directory. One SQLite database represents the application log, the other the pickup counter’s service. The session handles request <code>request-7</code> for order <code>passage / A-17</code>, saving <code>op-42</code> as the external operation key. In a real system, distinct requests get distinct keys.</p>
 <pre><code class="language-python">import argparse
 import sqlite3
 
@@ -6280,10 +6573,75 @@ print(&quot;Service confirmed ticket&quot;, receipt[0])
 <li>Run <code>python3 recover_ticket.py resume</code> in the same directory. The new process reads the key, asks the service for the result, and reports “Service confirmed ticket T17.” Repeat <code>resume</code>. The ticket number stays the same and there is still only one ticket.</li>
 <li>From a fresh, empty directory, start directly with <code>resume</code>, pointing to the same script. Expect “No such operation in the log.” The program reports only a request for which it has a saved key. If the key exists but the service cannot confirm the outcome, leave the operation pending reconciliation.</li>
 </ol>
-<p>In the Markdown entry, say where the result came from: “The system of record returned T17 for op-42.” A previous agent’s “the ticket was probably created” remains a guess. An order’s status can change between shifts. Before giving the customer a new answer, query it again using the current operator’s permissions.</p>
+<p>Once you have confirmation, append “The system of record returned T17 for op-42” to the Markdown recovery log in <code>md_protocols/</code>. You can now give the operator the ticket number. If the customer later asks for the order’s current status as well, look it up again using the operator’s permissions. It may have changed since the ticket was created.</p>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
 <p>A register runs out of paper immediately after payment. The cashier still has the transaction number, and the payment system has the result. The next cashier uses the number to verify the payment and print confirmation. A note saying “the customer came in to pay” explains the circumstances but establishes neither that payment succeeded nor that it is safe to charge again.</p>
+</div>
+</article>
+<article class="document markdown-body" data-path="chapters/agent-development/checklist.md">
+<h1 id="agent-practice-checklist">Checklist for effective agentic software development</h1>
+<p>Pick one task you recently finished. For each practice, look for something you can point to on that task: a command, a code change, or a record of what you checked. Choose one rating per row: <span data-rating="regular">Use regularly</span>, <span data-rating="sometimes">Use sometimes</span>, <span data-rating="next">Worth adopting</span>, or <span data-rating="unneeded">Not needed yet</span>.</p>
+<table>
+<thead>
+<tr>
+<th>What can I verify on my task?</th>
+<th>Where to read more</th>
+<th>My rating</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Choosing an approach.</strong> Before the first edit, I could explain where to start. For a known defect, I had a way to reproduce the failure. When a new feature needed a decision, the owner and I recorded the rule and an example in a Markdown specification in <code>md_specs/</code>.</td>
+<td><a href="#agent-method-fit">Choosing an approach</a> · <a href="#agent-spec-example">A sample specification</a></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Starting a session.</strong> A new agent found the project rules in <code>AGENTS.md</code> and used the orientation prompt in <code>S.MD</code> to decide which files to read first. I could give it the task without retelling the previous conversation.</td>
+<td><a href="#agent-repo-instructions">Project rules</a> · <a href="#agent-session-warmup">The orientation prompt</a></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Environment and permissions.</strong> I know which command the agent can run to check the change and which data it can access. For example, it can verify order lookup with fictional records and permission to read files and run tests.</td>
+<td><a href="#agent-harness-design">Project environment</a> · <a href="#agent-action-permissions">Permitted actions</a></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Context budget.</strong> I can point to the files and log lines that helped diagnose the problem. On a follow-up request, the agent gets the relevant excerpt and a path to the full log.</td>
+<td><a href="#agent-context-window">What to put in context</a> · <a href="#agent-context-cost">Cost across a task</a></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Acceptance.</strong> I checked the result the same way a user would. For a bug fix, I have a test that fails before the change and passes afterward.</td>
+<td><a href="#agent-order-criteria">Checking what the operator sees</a> · <a href="#agent-independent-verification">Testing both versions</a></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Handoff.</strong> If the agent hits its quota, another agent can find the revision, last command, observed result, and next step in a timestamped Markdown log in <code>md_protocols/</code>. It can repeat the check using that entry.</td>
+<td><a href="#agent-work-journal">Session log</a> · <a href="#agent-resume-journal">Resuming work</a></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Independent review.</strong> For a risky change, another agent checked a specific failure scenario and saved a Markdown report in <code>md_reviews/</code>. I can use the report to reproduce the finding and verify the fix.</td>
+<td><a href="#agent-review-input">Briefing a reviewer</a> · <a href="#agent-review-example">Choosing review perspectives</a></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Keeping duplication in check.</strong> When a rule changes, I check where else the code implements it. When several temporary scripts check the same behavior, I can combine them and keep every original case covered.</td>
+<td><a href="#agent-entropy-routine">Finding duplication</a> · <a href="#agent-script-inventory">Working with one-off scripts</a></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Repeatable procedures.</strong> For a check I kept explaining from scratch, I wrote a skill in <code>SKILL.md</code>. In a fresh session the agent found the instructions, ran the check, and got the expected result.</td>
+<td><a href="#agent-skill-authoring">Writing a skill</a> · <a href="#agent-workflow-eval">Evaluating whether it helps</a></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>For your next task, choose one change that would have prevented a specific delay or mistake. Suppose Codex hit its quota and you spent half an hour retracing the investigation with Claude Code. Start by keeping a handoff log. Next time, see whether the new agent can repeat the last check on its first attempt using the entry.</p>
+<div class="admonition analogy">
+<p class="admonition-title">Everyday analogy</p>
+<p>Think of what held you up on your last trip. If your flashlight was dead, try switching it on and packing spare batteries as you pack your bag for the next trip. Pick a practice the same way: start with one that would have helped in a situation you recognize.</p>
 </div>
 </article>
 <article class="document markdown-body" data-path="chapters/conclusion.md">
@@ -6293,7 +6651,7 @@ print(&quot;Service confirmed ticket&quot;, receipt[0])
 <li><strong>What data do you need?</strong> Two stores use this number. The application takes the selected store from the interface or asks the user to specify it. When it contacts the system of record, it verifies permission to read that store’s orders.</li>
 <li><strong>What should the model do?</strong> It can extract the number from the request and propose a lookup call. A decoding grammar constrains the form of its arguments. If generation hits a token limit, the object may be incomplete. The application first parses a complete object, checks the number against the request, and gets the current status from the store’s order record.</li>
 <li><strong>How do you check the prompt?</strong> Save two versions with the same rules and data, changing only their order. Compare them on the same inputs, including a request without a store. Valid JSON that invents a store is an error.</li>
-<li><strong>How do you accept the agent’s work?</strong> Check the result through the operator’s interface. In the example, North should show “Ready for pickup” and South “Shipped.” Check a missing order and verify that the source records survive unchanged. Log the command, expectation, and observed result so the next person can repeat the check.</li>
+<li><strong>How do you accept the agent’s work?</strong> Check the result through the operator’s interface. In the example, Depot should show “Ready for pickup” and Passage “Shipped.” Check a missing order and verify that the source records survive unchanged. Save the command, expectation, and observed result in the Markdown session log in <code>md_protocols/</code> so the next person can repeat the check.</li>
 </ol>
 <div class="admonition analogy">
 <p class="admonition-title">Everyday analogy</p>
@@ -7685,6 +8043,31 @@ return Pe}()
   for (const code of app.querySelectorAll('pre code[class*="language-"]')) {
     const language = Array.from(code.classList).find(name => name.startsWith('language-')).slice(9);
     if (hljs.getLanguage(language)) hljs.highlightElement(code);
+  }
+
+  const checklist = document.getElementById('agent-practice-checklist')?.closest('article');
+  if (checklist) {
+    const ratings = checklist.querySelectorAll('[data-rating]');
+    const table = checklist.querySelector('table');
+    const columnLabel = table.tHead.rows[0].cells[2].textContent;
+    for (const row of table.tBodies[0].rows) {
+      const select = document.createElement('select');
+      select.className = 'practice-rating';
+      select.setAttribute('aria-label', columnLabel + ' — ' + row.cells[0].querySelector('strong').textContent);
+      select.add(new Option('—', ''));
+      for (const rating of ratings) {
+        const option = document.createElement('option');
+        option.value = rating.dataset.rating;
+        option.label = rating.textContent;
+        select.add(option);
+      }
+      const key = 'prompt-and-agent-engineering:practice:' + row.querySelector('a').hash.slice(1);
+      try { select.value = localStorage.getItem(key) || ''; } catch {}
+      select.addEventListener('change', () => {
+        try { localStorage.setItem(key, select.value); } catch {}
+      });
+      row.cells[2].append(select);
+    }
   }
 
   const chapters = scopes.filter(scope => !scope.parent);
