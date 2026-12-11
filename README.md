@@ -69,6 +69,8 @@ Each “Everyday analogy” is expanded when the page opens, including when Java
 
 Give each new heading a stable ID and list two to five question references for it in `book/quiz-sections.json`. A reference such as `nucleus.2` means the second question in the `nucleus` group. Each group in the language's `quizzes/*.json` has an `options` list and a `questions` list. A question's `answers` contains the zero-based indices of all correct options. The page shuffles the display order independently for each question.
 
+Write each question so a reader can answer it using the section where it opens. Include any input values or rules the reader needs, even when another question already gave them. If a group's shared choices would make little sense for a particular question, set `options` on that question. Its answer indices then refer to its own choices.
+
 Keep the question references, option order and answer indices aligned across translations so a reader can continue in either edition. Preserve existing references for wording corrections. When replacing a question with one that assesses a different skill, give it a new reference. Each build checks that every section has a quiz and that every referenced answer exists.
 
 ## Add a language

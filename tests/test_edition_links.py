@@ -68,6 +68,14 @@ class EditionLinks(unittest.TestCase):
                     self.assertEqual(len(set(refs)), len(refs))
                     used.update(refs)
             self.assertEqual(used, set(bank["questions"]))
+            for path in (DIST.parent / "book" / language / "quizzes").glob("*.json"):
+                groups = json.loads(path.read_text(encoding="utf-8"))
+                for topic, group in groups.items():
+                    for number, item in enumerate(group["questions"], 1):
+                        ref = f"{topic}.{number}"
+                        with self.subTest(lang=language, ref=ref):
+                            self.assertEqual(bank["questions"][ref]["options"],
+                                             item.get("options", group["options"]))
         self.assertEqual(banks["ru"]["sections"], banks["en"]["sections"])
         for ref, ru in banks["ru"]["questions"].items():
             with self.subTest(ref=ref):

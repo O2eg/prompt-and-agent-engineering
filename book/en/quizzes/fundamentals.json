@@ -39,10 +39,10 @@
     ]
   },
   "read": {
-    "options": ["Compare two prompts on labeled cases","Trace the decoding stages","Reproduce the operator's complaint","Increase the output limit","Choose the prompt that gives one convincing answer"],
+    "options": ["Give both prompts the same messages, some with a number and some without. Check each reply against whether a follow-up was needed.","Give the first prompt messages with numbers and the second messages without them. Compare the number of follow-ups.","Choose the prompt that asks for a number more often, regardless of the message.","Try both prompts on one message without a number and choose the more polite reply.","Ask the model to read both instructions and choose the one it finds clearer."],
     "questions": [
-      {"prompt":"Which evaluation would help you choose between two wordings of the same rule?","answers":[0]},
-      {"prompt":"A coding agent claims it fixed order lookup. Where would you start checking that claim?","answers":[2]}
+      {"prompt":"You wrote two prompts for a shop assistant. One says “If the order number is missing, ask for it.” The other says “Ask for the order number if the customer leaves it out.” How would you find out which prompt follows this rule more reliably?","answers":[0]},
+      {"prompt":"An operator looked up order A-17 at Passage, but the software showed the status of an order at Depot. A coding agent says it fixed the lookup. How would you check whether the reported bug is fixed?","answers":[2],"options":["Look up A-17 only at Depot and compare the status with Depot’s record.","Enter a number that exists only at Passage and check that an order is found.","Look up A-17 at Passage again and compare the displayed status with Passage’s record.","Look up A-17 at Passage and check that the status field is filled in.","Read the agent’s report and check that it mentions both stores."]}
     ]
   },
   "transformer": {
@@ -75,10 +75,10 @@
     ]
   },
   "embedding": {
-    "options": ["A learned numeric vector","A token ID","A dictionary definition","A probability of truth","A nearby point in the learned space"],
+    "options": ["A learned numeric vector","A token ID","A dictionary definition","A probability of truth","Their vectors point in almost the same direction in the learned space"],
     "questions": [
       {"prompt":"What is looked up for a token before the first transformer block?","answers":[0]},
-      {"prompt":"What does high vector similarity suggest about another representation?","answers":[4]}
+      {"prompt":"Two text embeddings have a cosine similarity close to 1. What does that tell you about the two vectors?","answers":[4]}
     ]
   },
   "position": {
@@ -110,10 +110,10 @@
     ]
   },
   "fast-attention": {
-    "options": ["Reduce transfers between memory levels during attention","Manage KV storage in blocks","Reduce the bit width of the projection weights","Change the causal mask to allow future tokens","Restrict attention to recent positions instead of the full available context"],
+    "options": ["Transfers of intermediate data between fast on-chip memory and GPU main memory","The vocabulary size used to select the next token","Weight storage by using lower precision","The number of visible positions by dropping the start of the context","The prompt length by merging similar tokens"],
     "questions": [
-      {"prompt":"Which problem does FlashAttention address?","answers":[0]},
-      {"prompt":"Sequences finish at different times and leave fragmented cache space. What does PagedAttention help do?","answers":[1]}
+      {"prompt":"When computing attention over a long text, the model spends time reading and writing intermediate data. What specifically does FlashAttention reduce?","answers":[0]},
+      {"prompt":"A server is processing requests of different lengths. How does PagedAttention allocate KV-cache memory as the responses grow?","answers":[1],"options":["Reserve one contiguous region of maximum length for every request in advance","Allocate blocks to requests as needed and reuse blocks after they are freed","Move every active cache entry to the start of memory whenever a new request arrives","Keep keys and values only for the newest token of each request","Wait for every request in the group to finish, then release the whole group’s memory"]}
     ]
   },
   "window": {
@@ -190,7 +190,7 @@
     "options": ["Add conditional token log probabilities","Multiply conditional token probabilities","Average raw logits across positions","Use only the last token's probability","Sum the token probabilities"],
     "questions": [
       {"prompt":"How do you obtain the log probability of a particular multi-token string at a fixed prefix?","answers":[0]},
-      {"prompt":"How do you obtain that same string's probability on the ordinary probability scale?","answers":[1]}
+      {"prompt":"A model produces a three-token string. You know the probability of each next token given the preceding tokens. How do you get the probability of the entire string?","answers":[1]}
     ]
   },
   "sampling": {
@@ -204,7 +204,7 @@
     "options": ["Predict the next token from a prefix","Use the actual next token as a training target","Look up a verified fact for every sentence","Require a human preference pair for every example","Reward compliance with the user's latest instruction"],
     "questions": [
       {"prompt":"What is the basic objective in next-token pretraining?","answers":[0]},
-      {"prompt":"Where does the label for a self-supervised position come from?","answers":[1]}
+      {"prompt":"During pretraining, the model sees the start of a sentence and learns to predict the next token. Where does the correct answer for this example come from?","answers":[1]}
     ]
   },
   "instruction": {
@@ -354,7 +354,7 @@
     "options": ["Check the claim against the source record","Confirm the source applies to this request","Increase the answer's fluency","Repeat the same answer five times","Validate only JSON syntax"],
     "questions": [
       {"prompt":"An answer invents a delivery date but sounds confident. Which check reveals the factual error?","answers":[0]},
-      {"prompt":"What evidence supports an answer about the current order at a particular store?","answers":[0,1]}
+      {"prompt":"An assistant tells a customer that their order has shipped. What evidence would confirm that status for the order at the selected store?","answers":[0,1]}
     ]
   },
   "retrieval": {
@@ -438,7 +438,7 @@
     "options": ["Run both variants on the same labeled records","Reserve unseen records until selection is finished","Tune repeatedly on the final test","Compare different records in each arm","Count repeated draws of one record as independent cases"],
     "questions": [
       {"prompt":"Which setup makes the prompt comparison paired?","answers":[0]},
-      {"prompt":"What preserves an independent final quality estimate after tuning?","answers":[1]}
+      {"prompt":"You revised a prompt several times after inspecting its errors. What data should you use to estimate how the finished prompt will perform on new cases?","answers":[1]}
     ]
   },
   "judge": {
@@ -608,7 +608,7 @@
     "options": ["100 tokens/s","50 tokens/s","200 tokens/s","25 tokens/s","4 tokens/s"],
     "questions": [
       {"prompt":"Four simultaneous requests each produce 50 tokens in the same two seconds. What is the aggregate throughput?","answers":[0]},
-      {"prompt":"What is the average output rate for one of those requests over those two seconds?","answers":[3]}
+      {"prompt":"Four requests run at the same time. One produces 50 tokens in 2 seconds. What is the average output rate for that request alone?","answers":[3]}
     ]
   },
   "training-data": {
@@ -650,7 +650,7 @@
     "options": ["False positive","False negative","True positive","True negative","An unparseable response by definition"],
     "questions": [
       {"prompt":"If “positive” means a policy violation, how do you classify blocking an allowed review?","answers":[0]},
-      {"prompt":"Under the same definition, what is a missed violation?","answers":[1]}
+      {"prompt":"A moderation filter treats violations as the positive class. A review violates the publication policy, but the filter lets it through. What kind of error is this?","answers":[1]}
     ]
   },
   "verifier": {
@@ -790,8 +790,8 @@
   "concept-adapt": {
     "options": ["Update the context for this request","Change model parameters during training","Rebuild the vector index as a side effect of generation","Increase the number of attention heads at runtime","Assume a new example grants permission to access records"],
     "questions": [
-      {"prompt":"An engineer adds a worked example without training. What changed?","answers":[0]},
-      {"prompt":"What distinguishes actual fine-tuning from including that example in a prompt?","answers":[1]}
+      {"prompt":"You send a labeled review alongside the instruction without retraining the model. What changes in this call?","answers":[0]},
+      {"prompt":"To process orders, you can add labeled examples to the prompt or fine-tune the model on examples. What changes specifically during fine-tuning?","answers":[1]}
     ]
   },
   "financial-cost": {
@@ -805,7 +805,7 @@
     "options": ["+10 percentage points","+15 percentage points","−5 percentage points","+20 percentage points","0 percentage points"],
     "questions": [
       {"prompt":"On the same 100 records the new version fixes 15 errors and introduces five. What is the change in accuracy?","answers":[0]},
-      {"prompt":"What would the net change be if it fixed five errors and introduced five instead?","answers":[4]}
+      {"prompt":"Two prompts are tested on the same 100 records. The new one fixes five errors but gets five previously correct records wrong. How does overall accuracy change?","answers":[4]}
     ]
   },
   "tool-trace": {
@@ -901,6 +901,18 @@
     "options": ["A method for quantizing trained weights using an approximation of the error","A container for weights and metadata that can also hold F16 tensors","A name specifying a single fixed bit width for all tensors","A runtime setting for the length of the context window","A cache format that stores keys and values during generation"],
     "questions": [
       {"prompt":"A model card lists GPTQ alongside a bit width. What does the name GPTQ identify?","answers":[0]}
+    ]
+  },
+  "system-role": {
+    "options": ["In the application’s system message","In the text of one user question","In the document search tool’s response","On the last line of a retrieved tax return","In a previous assistant reply that may be missing in a new conversation"],
+    "questions": [
+      {"prompt":"You are configuring a help desk assistant. On every request it should answer tax questions and politely decline other topics. Where should the application put this standing instruction when assembling the messages?","answers":[0]}
+    ]
+  },
+  "self-critique": {
+    "options": ["Give the model its estimate and the order, then ask it to find omissions and revise the calculation","Generate a fresh estimate without showing the first one or the list of ordered services","Raise the output limit and keep the original estimate as written","Ask the model to rate the estimate without checking it against the order","Choose the longest of several independently generated estimates"],
+    "questions": [
+      {"prompt":"A model drafted a cost estimate and left out delivery. How would you run a self-critique pass on its answer?","answers":[0]}
     ]
   }
 }

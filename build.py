@@ -57,12 +57,13 @@ def load_quizzes(edition):
     questions = {}
     for path in sorted((edition / "quizzes").glob("*.json")):
         for topic, group in json.loads(path.read_text(encoding="utf-8")).items():
-            options = group["options"]
-            if (not all(isinstance(s, str) and s.strip() for s in options)
-                    or len(set(options)) != len(options) or len(options) < 4):
-                raise ValueError(f"{path}: invalid answer options for {topic}")
             for number, item in enumerate(group["questions"], 1):
                 ref = f"{topic}.{number}"
+                options = item.get("options", group["options"])
+                if (not isinstance(options, list) or len(options) < 4
+                        or not all(isinstance(s, str) and s.strip() for s in options)
+                        or len(set(options)) != len(options)):
+                    raise ValueError(f"{path}: invalid answer options for {ref}")
                 answers = item["answers"]
                 if (ref in questions or not item["prompt"].strip()
                         or not 0 < len(answers) < len(options)

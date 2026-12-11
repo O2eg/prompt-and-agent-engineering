@@ -39,21 +39,21 @@
     "options": ["2","4","8","16","1"],
     "questions": [
       {"prompt":"A logit is 4 and T is 0.5. What number enters softmax for that candidate after temperature scaling?","answers":[2]},
-      {"prompt":"With the same logit of 4 and T raised to 2, what is the scaled logit?","answers":[0]}
+      {"prompt":"A token has a logit of 4 and the temperature is 2. What logit goes into softmax after applying temperature?","answers":[0]}
     ]
   },
   "topk": {
     "options": ["Only the highest-ranked candidate","The two highest-ranked candidates","Candidates covering 90% of the mass","Candidates above a fraction of the leader","All candidates at the current stage"],
     "questions": [
       {"prompt":"Scores are distinct and four tokens survive earlier filters. What remains just after top_k = 2?","answers":[1]},
-      {"prompt":"What is available to sample if top_k = 1 acts on these candidates?","answers":[0]}
+      {"prompt":"Four tokens have different scores. Which candidates remain after applying top_k = 1?","answers":[0]}
     ]
   },
   "nucleus": {
     "options": ["A only","A and B","A, B and C","All four","B and C only"],
     "questions": [
       {"prompt":"Probabilities are A=.50, B=.30, C=.15, D=.05. Which smallest leading set reaches top_p=.75?","answers":[1]},
-      {"prompt":"For the same probabilities, which set first reaches top_p=.90?","answers":[2]}
+      {"prompt":"Four tokens have probabilities A = 0.50, B = 0.30, C = 0.15 and D = 0.05. Starting with the most likely token, what is the shortest list that reaches the top-p threshold of 0.90?","answers":[2]}
     ]
   },
   "minp": {
@@ -115,7 +115,7 @@
   "stop": {
     "options": ["An output-token limit","A matched stop string","An end-of-generation token","An increase in input token count","A change of seed during decoding"],
     "questions": [
-      {"prompt":"Which events can end a generation in the server described here?","answers":[0,1,2]},
+      {"prompt":"Generation in llama-server has ended. Which of these events could have stopped token output?","answers":[0,1,2]},
       {"prompt":"What condition can span token boundaries and leave its matched text out of the returned output?","answers":[1]}
     ]
   },
@@ -137,7 +137,7 @@
     "options": ["Estimate k from the distribution shape","Filter by an adaptive surprise threshold","Use a separate temperature–Mirostat branch","Apply every ordinary top-K/top-P stage as well","Disable grammar validity checks"],
     "questions": [
       {"prompt":"Which operation identifies Mirostat v1 in the implementation discussed?","answers":[0]},
-      {"prompt":"Which choices describe v2 in the referenced common sampler?","answers":[1,2]}
+      {"prompt":"In the llama.cpp common sampler covered here, Mirostat v2 is enabled. How does it filter tokens, and which sampler path does it use?","answers":[1,2]}
     ]
   },
   "dry": {
@@ -165,7 +165,7 @@
   "json-api": {
     "options": ["Send json_schema with the request","Read the generated text from content and parse it","Read business fields directly from HTTP status","Interpret schema validation as a correct label","Skip checking for truncated output"],
     "questions": [
-      {"prompt":"Which field supplies a JSON Schema to the book's native /completion example?","answers":[0]},
+      {"prompt":"You are calling llama-server’s native /completion endpoint. Which request field supplies the JSON Schema the output must follow?","answers":[0]},
       {"prompt":"A successful native completion contains a JSON object as generated text. How does the consumer obtain its fields?","answers":[1]}
     ]
   },
@@ -186,15 +186,15 @@
   "baseline": {
     "options": ["Start from a recorded baseline","Vary one setting at a time","Change model and all filters together","Tune on a single favorable output","Skip recording the runtime version"],
     "questions": [
-      {"prompt":"What gives a failing configuration a useful point of comparison?","answers":[0]},
+      {"prompt":"After a change to generation settings the model outputs incorrect labels more often. How would you establish a baseline run for comparison?","answers":[0]},
       {"prompt":"Which choices help attribute an observed change to a sampler setting?","answers":[0,1]}
     ]
   },
   "dynamic": {
     "options": ["Entropy of the current distribution","dynatemp_range","dynatemp_exponent","Number of words typed by the user","Previous request's latency"],
     "questions": [
-      {"prompt":"Which signal drives dynamic temperature in this sampler?","answers":[0]},
-      {"prompt":"Which controls set the range and shape of the adaptation?","answers":[1,2]}
+      {"prompt":"Which property of the token distribution does llama.cpp use to adjust dynamic temperature?","answers":[0]},
+      {"prompt":"Which llama.cpp dynamic temperature settings control the width of the range and how temperature varies within it?","answers":[1,2]}
     ]
   },
   "sigma": {
@@ -235,7 +235,7 @@
   "compare-decoding": {
     "options": ["Compare label errors on the same records","Track how often each complete label appears","Treat a rare token as impossible whenever its probability falls","Infer factual correctness from a lower temperature","Change the grammar in just one comparison arm"],
     "questions": [
-      {"prompt":"What measures whether lower temperature improves this classifier?","answers":[0]},
+      {"prompt":"A classifier labels support tickets by topic. How would you check whether lowering the temperature increased the fraction of correct labels?","answers":[0]},
       {"prompt":"The same input is sampled with several seeds. Which observation estimates variation on that input?","answers":[1]}
     ]
   },
@@ -250,14 +250,14 @@
     "options": ["0","0.5","1","1.5","3"],
     "questions": [
       {"prompt":"Only a presence penalty of 0.5 is active. How much is subtracted for a token seen three times in the window?","answers":[1]},
-      {"prompt":"Only a frequency penalty of 0.5 is active. How much is subtracted for the same three occurrences?","answers":[3]}
+      {"prompt":"A token appeared three times in the history window. With frequency_penalty = 0.5 and other penalties off, how much is subtracted from its logit?","answers":[3]}
     ]
   },
   "generation-end": {
     "options": ["Reached n_predict","Matched the literal stop string","Produced an EOS/EOG token","Selected a different top-K","Exceeded the number of whitespace-separated words"],
     "questions": [
-      {"prompt":"The native completion reports stop type “limit.” What most directly explains a 32-token cut-off in the example?","answers":[0]},
-      {"prompt":"The configured stop string appears across two generated tokens. Which event ends the response?","answers":[1]}
+      {"prompt":"A llama-server request sets n_predict=32. The server returns 32 tokens, unfinished JSON and the stop reason “limit”. Why did the answer end?","answers":[0]},
+      {"prompt":"A llama-server stop string appears across two generated tokens. What causes the server to end the response?","answers":[1]}
     ]
   },
   "troubleshoot": {
@@ -278,11 +278,11 @@
     "options": ["A only","B only","A or B","Any token in the original vocabulary","No tokens"],
     "questions": [
       {"prompt":"A filter retained only A and B, both with positive probabilities. With ordinary sampling, which can be drawn?","answers":[2]},
-      {"prompt":"A scores strictly higher than B. With the same shortlist and greedy selection, what can be chosen?","answers":[0]}
+      {"prompt":"Only A and B survive the filter. A has the higher score. Which token will greedy decoding select?","answers":[0]}
     ]
   },
   "config-fit": {
-    "options": ["A reproducible greedy baseline","A schema or grammar matching the required structure","Allow probabilistic variation and compare samples","Use a seed to enforce valid syntax","Raise penalties until facts become accurate"],
+    "options": ["Record the settings and measure accuracy with greedy decoding","A schema or grammar matching the required structure","Allow probabilistic variation and compare samples","Use a seed to enforce valid syntax","Raise penalties until facts become accurate"],
     "questions": [
       {"prompt":"Which starting point makes sense for measuring a small fixed-label classifier before tuning?","answers":[0]},
       {"prompt":"The consuming application requires specific JSON keys and types. Which addition most directly helps enforce the format?","answers":[1]}
@@ -299,7 +299,7 @@
     "options": ["Within a 64-token lookback","Outside a 64-token lookback","Always penalized because it occurred somewhere in the prompt","Counted only if it was a complete word","Always counted twice"],
     "questions": [
       {"prompt":"A candidate last occurred 80 tokens back with repeat_last_n=64. Where is that occurrence?","answers":[1]},
-      {"prompt":"A different candidate occurred 12 tokens back in the same configuration. Where is it?","answers":[0]}
+      {"prompt":"The repeat penalty looks at the last 64 tokens (repeat_last_n=64). A candidate occurred 12 tokens ago. Is that occurrence inside the penalty window?","answers":[0]}
     ]
   },
   "history-score": {
@@ -312,8 +312,8 @@
   "mirostat-branch": {
     "options": ["Temperature and Mirostat","The full ordinary top-K/top-P chain","Grammar validity checks when a grammar is active","A fixed-size beam","A learned preference model"],
     "questions": [
-      {"prompt":"Which sampler branch is constructed in the referenced runtime when mirostat=2?","answers":[0]},
-      {"prompt":"Which constraint can still restrict that branch to a single permitted continuation?","answers":[2]}
+      {"prompt":"In the llama.cpp common sampler covered in this section, mirostat=2 is enabled. Which sequence of operations selects the next token?","answers":[0]},
+      {"prompt":"Mirostat is enabled in llama.cpp. What can leave it with only one legal next token, for example immediately after a JSON object is opened?","answers":[2]}
     ]
   },
   "grammar-boundary": {
@@ -327,14 +327,14 @@
     "options": ["A JSON Boolean","A JSON string","An incomplete object","A schema-valid but potentially incorrect decision","A validated reference record"],
     "questions": [
       {"prompt":"The schema requires a Boolean but the output contains \"false\" in quotation marks. What type was actually returned?","answers":[1]},
-      {"prompt":"The output now contains an unquoted false and passes the schema. What conclusion follows before consulting the rule and input?","answers":[3]}
+      {"prompt":"The model returns {\"can_be_used\":false}, and the object passes JSON Schema validation. Before checking the input data and classification rule, what do you know about that false value?","answers":[3]}
     ]
   },
   "contexts-example": {
     "options": ["200 tokens","400 tokens","600 tokens","800 tokens","1,000 tokens"],
     "questions": [
       {"prompt":"A 1,000-token window already holds a fully formatted 600-token prompt. How much capacity is left for generation, ignoring other limits?","answers":[1]},
-      {"prompt":"A tool response adds 200 more tokens to that input. How much of the same window remains?","answers":[0]}
+      {"prompt":"The model has a 1,000-token context window. The formatted prompt uses 600 tokens and a tool result adds another 200. How many tokens remain for the answer?","answers":[0]}
     ]
   },
   "topk-after": {
@@ -355,7 +355,7 @@
     "options": ["A, B, C and D","B, C and D","B only","C and D","A and B"],
     "questions": [
       {"prompt":"A, B, C and D have probabilities 0.60, 0.25, 0.10 and 0.05. XTC fires at threshold 0.20 and keeps one qualifying candidate. Which tokens remain available?","answers":[1]},
-      {"prompt":"With the same probabilities of 0.60, 0.25, 0.10 and 0.05, the XTC threshold rises to 0.50. Which candidates remain after XTC alone?","answers":[0]}
+      {"prompt":"Tokens A, B, C and D have probabilities 0.60, 0.25, 0.10 and 0.05. Only A meets the XTC threshold of 0.50. Which tokens remain after this filter?","answers":[0]}
     ]
   }
 }

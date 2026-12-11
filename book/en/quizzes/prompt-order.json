@@ -22,29 +22,29 @@
   "order-test": {
     "options": ["Swap only the complete rule and input blocks","Keep roles, separators and input values constant","Remove the explanation only from the second prompt","Change both model and prompt order","Compare different records in the two runs"],
     "questions": [
-      {"prompt":"Which choices isolate the effect of block order?","answers":[0,1]},
-      {"prompt":"The report attributes a difference to order. Which additional edit creates the specific confound in the original A/B example?","answers":[2]}
+      {"prompt":"You want to find out whether putting a publication rule before or after a photo description changes the decision. How should you prepare the two prompts for this comparison?","answers":[0,1]},
+      {"prompt":"One prompt puts the data before the rule and the other puts the data after it. Which additional change would make it hard to tell whether block order affected the answer?","answers":[2]}
     ]
   },
   "rule-code": {
     "options": ["Use a deterministic branch on the trusted field","Extract a field from a free-text description","Ask a model to interpret a verified Boolean on every request","Treat an absent field as false","Let a high rating override a mandatory constraint"],
     "questions": [
       {"prompt":"An upstream system already supplied a reliable Boolean and the decision rule is fixed. How should the application apply it?","answers":[0]},
-      {"prompt":"The same feature now arrives only in prose. Which earlier step might benefit from a model?","answers":[1]}
+      {"prompt":"A service has a rule against publishing photos of famous people. There is no “famous person” field yet, only a description of the photo. What can a model do before the code applies the rule?","answers":[1]}
     ]
   },
   "factorial": {
     "options": ["Compare A with D","Compare A with C","Compare D with B","Compare C with B","Compare A with B"],
     "questions": [
-      {"prompt":"In the four-way experiment A and D have the extra phrase, B and C omit it. Which comparisons change only block order?","answers":[0,3]},
-      {"prompt":"In the same experiment A and C put data first, B and D put rules first. Which comparisons isolate the extra phrase?","answers":[1,2]}
+      {"prompt":"Four prompts differ in two ways. A puts data first, with a note. B puts the rule first, without a note. C puts data first, without a note. D puts the rule first, with a note. Which pairs change only the order?","answers":[0,3]},
+      {"prompt":"Data comes first in A (with a note) and C (without one). The rule comes first in D (with a note) and B (without one). Which pairs test the effect of the note while keeping block order fixed?","answers":[1,2]}
     ]
   },
   "reproduce": {
     "options": ["Keep the exact formatted input","Record model revision, template and sampler settings","Describe the prompt from memory","Treat two records as an error-rate estimate for all users","Replace the NO explanation with the YES explanation"],
     "questions": [
       {"prompt":"What must travel with the label table to make the experiment repeatable?","answers":[0,1]},
-      {"prompt":"Which artifact would reveal that a blank separator or the wording of the NO case changed?","answers":[0]}
+      {"prompt":"Two engineers get different labels on a record with Famous person: NO. What should they compare to spot a missing blank line or a difference in the instructions sent to the model?","answers":[0]}
     ]
   },
   "seen": {
@@ -65,35 +65,35 @@
     "options": ["Use exactly the same generated prefix through the colon","Identify the first differing continuation token","Compare logits after different output prefixes","Ignore spaces when determining token IDs","Infer raw logits from the final Boolean alone"],
     "questions": [
       {"prompt":"Which steps make a token-level comparison of true and false interpretable?","answers":[0,1]},
-      {"prompt":"After fixing the response prefix, where would you inspect the alternative token scores first?","answers":[1]}
+      {"prompt":"The model has produced the same JSON prefix in two runs. You are comparing the continuations true and false. At which position should you compare scores to see the first choice between them?","answers":[1]}
     ]
   },
   "unknown-rule": {
     "options": ["Reject on a verified blocking feature","Send a case with only missing evidence for review","Approve because most features look favorable","Treat UNKNOWN as a verified negative","Resolve conflicts by whichever field comes first"],
     "questions": [
-      {"prompt":"One verified blocker suffices under the stated decision rule. What if other fields look good?","answers":[0]},
+      {"prompt":"Publication is prohibited if a photo includes a famous person. A well-known actor is pictured and every other check passes. What should the classifier do?","answers":[0]},
       {"prompt":"No blocker was observed but a required field is UNKNOWN. What preserves the intended three-way decision?","answers":[1]}
     ]
   },
   "sentiment": {
     "options": ["Positive sentiment","Negative sentiment","Send for review","Publish immediately","Neutral sentiment"],
     "questions": [
-      {"prompt":"A happy café customer uses a word on the review list. What should the example classifier conclude?","answers":[0,2]},
-      {"prompt":"Replace the flagged word with an ordinary intensifier, leaving the praise intact. Which results should now hold?","answers":[0,3]}
+      {"prompt":"The editor reviews posts containing “damn” and publishes the rest immediately. A diner writes, “Damn delicious! I’ll be back tomorrow.” How should the system label the diner’s sentiment and handle publication?","answers":[0,2]},
+      {"prompt":"The café sends only reviews containing “damn” to a moderator. A new review reads, “Very tasty! I’ll be back tomorrow.” What are its sentiment and publication decision?","answers":[0,3]}
     ]
   },
   "product": {
     "options": ["Hide the uncertified product","Enforce the stock condition separately","Publish because the rating is high","Infer certification from “premium”","Attribute all changes to prompt order"],
     "questions": [
-      {"prompt":"The tea is in stock and highly rated but certification is NONE. Which decision matches the rule?","answers":[0]},
-      {"prompt":"The second prompt adds a new reason to hide an item. Which requirement must now be tested as well?","answers":[1]}
+      {"prompt":"A shop lists tea only if it has a certificate. A tea is in stock and rated 4.8 out of 5, but it has no certificate. Should the shop display it?","answers":[0]},
+      {"prompt":"The first prompt says “Hide products without a certificate.” The second says “Show only certified products that are in stock.” Which additional condition must you check when comparing their outputs?","answers":[1]}
     ]
   },
   "parcel": {
     "options": ["INSPECT","ACCEPT","HOLD","Accept if the rating exceeds 4.5","Infer the seal condition from the product name"],
     "questions": [
-      {"prompt":"The seal is UNKNOWN and the seller has a 4.9 rating. Which outcome is expected?","answers":[0]},
-      {"prompt":"The same parcel's seal has now been checked and is broken. What should the counter do?","answers":[2]}
+      {"prompt":"The pickup counter accepts boxes with intact seals, holds those with broken seals and inspects those whose seals have not been checked. The seller is rated 4.9 out of 5 and the seal has not been checked. Which label applies?","answers":[0]},
+      {"prompt":"The counter accepts parcels with intact seals, inspects those with unchecked seals, and holds those with damaged seals. An inspection finds the seal is torn. Which label applies?","answers":[2]}
     ]
   },
   "hard-rule": {
@@ -106,9 +106,9 @@
   "decision-table": {
     "options": ["false","null","true","Omit the field","Return the string \"unknown\""],
     "questions": [
-      {"prompt":"In the template, Famous person is YES and Violence is UNKNOWN. Which JSON value should can_be_used contain?","answers":[0]},
-      {"prompt":"Change Famous person to NO and leave Violence UNKNOWN, with all other required features passing. What value is expected now?","answers":[1]},
-      {"prompt":"The final unknown feature is verified as safe and all required features pass. What value is expected now?","answers":[2]}
+      {"prompt":"An image cannot be used if it shows a famous person. The record says Famous person=YES and Violence=UNKNOWN. Which value belongs in can_be_used?","answers":[0]},
+      {"prompt":"All required conditions must be checked before an image can be used. Famous person=NO, Violence has not been checked, and all other conditions pass. Which can_be_used value records a pending decision?","answers":[1]},
+      {"prompt":"All mandatory image checks are complete and none prohibits use. Which JSON value for can_be_used records approval?","answers":[2]}
     ]
   },
   "classification-error": {
@@ -138,6 +138,18 @@
     "questions": [
       {"prompt":"The old model did best with the rule first. How do you find out whether that carries over to another model?","answers":[0]},
       {"prompt":"Which details may change the actual token sequence even if the request's visible text is unchanged?","answers":[1]}
+    ]
+  },
+  "conflicting-rules": {
+    "options": ["In stock, no certificate","In stock, with a certificate","Out of stock, no certificate","Out of stock, with a certificate","Highly rated and certified, stock unknown"],
+    "questions": [
+      {"prompt":"The instructions say both “Show all in-stock products” and “Hide products without a certificate.” Which product should you discuss with the catalog owner to establish which rule takes priority?","answers":[0]}
+    ]
+  },
+  "rule-priority": {
+    "options": ["Leave both original rules in place and swap their order","State that the prohibition takes priority and test an in-stock uncertified product with “hide” as the expected outcome","Test only an in-stock certified product","Compare the average score across the catalog without a check for this combination","Lower the temperature and keep both conflicting instructions"],
+    "questions": [
+      {"prompt":"The catalog owner confirms that an uncertified product must be hidden even when it is in stock. How would you record the decision in the prompt and the test?","answers":[1]}
     ]
   }
 }

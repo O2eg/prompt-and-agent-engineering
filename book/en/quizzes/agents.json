@@ -22,7 +22,7 @@
     "options": ["Compare the candidate version's hash against a value from a trusted source","Test the update with synthetic orders and no production credentials","Record the revision and both stores' responses in a Markdown journal under md_protocols/","Trust the hash solely because it arrived with the unverified copy","Save time by testing on a single real order with full permissions"],
     "questions": [
       {"prompt":"A checksum arrived with the new skill copy. How can you verify that it matches the intended version?","answers":[0]},
-      {"prompt":"You have read the update's code. Which two steps test its behavior and leave a reproducible record?","answers":[1,2]}
+      {"prompt":"You have read the script in the new version of an order-check skill. How should you exercise it and preserve the result for the next engineer?","answers":[1,2]}
     ]
   },
   "recovery-boundaries": {
@@ -66,15 +66,15 @@
   "stores": {
     "options": ["“Ready for pickup” at Depot","“Shipped” at Passage","The first status found across all stores","A single globally unique A-17","The same status in both stores"],
     "questions": [
-      {"prompt":"An operator at Passage enters A-17. What does the reference data say should be displayed?","answers":[1]},
-      {"prompt":"Which two observations together exercise the store part of this lookup key?","answers":[0,1]}
+      {"prompt":"The records for A-17 say “Passage — shipped” and “Depot — ready for pickup”. Which result should the operator see after selecting Passage and entering A-17?","answers":[1]},
+      {"prompt":"Two stores each have an order A-17. The records say Depot’s is ready for pickup and Passage’s has shipped. Which two results should you see if you keep A-17 and switch stores?","answers":[0,1]}
     ]
   },
   "loop": {
-    "options": ["Reproduce the reported result","Change one condition that distinguishes the hypotheses","Record the observed output","Treat the agent's intended command as completed","Edit both suspected causes before measuring anything"],
+    "options": ["Reproduce the reported result","For one request, compare the store sent by the form, the service status and the status on screen","Record the observed values at each step","Treat the agent's intended command as completed","Edit both suspected causes before measuring anything"],
     "questions": [
-      {"prompt":"What establishes a baseline before asking the agent to edit the lookup?","answers":[0]},
-      {"prompt":"Two explanations still fit the symptom after several edits. How can the engineer decide between them?","answers":[1,2]}
+      {"prompt":"Before changing code, how would you check whether the lookup really shows the operator the wrong order status?","answers":[0]},
+      {"prompt":"The command-line lookup returns the correct status, but the web form shows another store’s. The form might have sent the wrong store or displayed an old response. How would you locate the error?","answers":[1,2]}
     ]
   },
   "method": {
@@ -138,8 +138,8 @@
   "workflow-eval": {
     "options": ["Repeat the same tasks under each rule in fresh sessions on copies of the same revision, keeping the model, tools, permissions and limits fixed","Count accepted results, interventions and cost","Change the model as well as the instructions and attribute everything to the instructions","Keep only the best attempt","Use the length of the skill as a quality score"],
     "questions": [
-      {"prompt":"How would you isolate the effect of changing one project rule?","answers":[0]},
-      {"prompt":"Which observations tell you whether the change actually helped the engineer?","answers":[1]}
+      {"prompt":"You added an instruction to AGENTS.md to run the lookup test after an edit. How would you test whether this instruction changed the agent’s behavior?","answers":[0]},
+      {"prompt":"An engineer used to remind the agent to run the lookup test. That step is now in the instructions. Which outcomes should the engineer compare to see whether the change helped?","answers":[1]}
     ]
   },
   "suite": {
@@ -160,7 +160,7 @@
     "options": ["Passage with the padded number “ a-17 ”","Passage with the exact number “A-17”","Depot with the padded number “ a-17 ”","Expect “Shipped” and exit 0","Expect a miss and exit 1"],
     "questions": [
       {"prompt":"The mutant skips trimming input only at Passage. Which input distinguishes it from the working version?","answers":[0]},
-      {"prompt":"Which input and expected outcome form the fifth permanent regression test?","answers":[0,3]}
+      {"prompt":"Order A-17 at Passage has shipped. The exact number works there, but lookup fails when the operator pastes a number with surrounding spaces. Which input and expected outcome belong in a regression test?","answers":[0,3]}
     ]
   },
   "agent-budget": {
@@ -195,7 +195,7 @@
     "options": ["Normalize the number for lookup only","Preserve the original number for the printed label","Print the normalized key everywhere","Change the missing-order contract while simplifying","Ignore the warehouse caller"],
     "questions": [
       {"prompt":"Which use of normalization enables case-insensitive lookup?","answers":[0]},
-      {"prompt":"Which two behaviors must survive sharing the comparison rule with the warehouse?","answers":[0,1]}
+      {"prompt":"Support and warehouse staff look up orders without regard to case. The warehouse prints the number on the label exactly as stored. Which two behaviors must survive a refactor that shares the lookup code?","answers":[0,1]}
     ]
   },
   "dead": {
@@ -220,16 +220,16 @@
     ]
   },
   "delegate": {
-    "options": ["Assign one bounded question about actual callers","Ask for a file and concrete compatibility test","Delegate the whole release decision by default","Give the researcher shared write ownership","Treat an unverified list of callers as complete"],
+    "options": ["Find which scripts read the command’s text output and what format they expect","Ask for a file and concrete compatibility test","Delegate the whole release decision by default","Give the researcher shared write ownership","Treat an unverified list of callers as complete"],
     "questions": [
-      {"prompt":"Support requests JSON instead of text. Which research assignment is suitable for a subagent?","answers":[0]},
+      {"prompt":"The order lookup command prints the status as plain text. Support wants JSON instead. Which single question should a subagent investigate before you change the output format?","answers":[0]},
       {"prompt":"The subagent says changing stdout will break a script. What evidence should the main agent request?","answers":[1]}
     ]
   },
   "skill": {
     "options": ["Describe the trigger and procedure in SKILL.md","Check discovery in the actual client","Assume every client scans the same directory","Turn a one-off command into a required global workflow","Treat a skill as an executable permission grant"],
     "questions": [
-      {"prompt":"A check recurs across feature changes. What makes it reusable as a skill?","answers":[0]},
+      {"prompt":"Whenever the lookup changes, you explain again which order tests the agent should run. How can you record the procedure once as a project skill?","answers":[0]},
       {"prompt":"A skill worked in Claude Code but is absent from a different agent. What should you verify?","answers":[1]}
     ]
   },
@@ -237,7 +237,7 @@
     "options": ["Review the source and pinned revision","Inspect any newly executed scripts","Approve solely because the skill name is unchanged","Run the initial test with production credentials","Infer safety from the number of installations"],
     "questions": [
       {"prompt":"A skill update moves instructions into a shell script. What changes the basis for trusting it?","answers":[0,1]},
-      {"prompt":"The name and description are unchanged. Where would you look for newly introduced side effects?","answers":[1]}
+      {"prompt":"A skill keeps its name and description after an update, but now runs a script to check an order. Where should you look for operations that might change files or send data?","answers":[1]}
     ]
   },
   "tool-eval": {
@@ -272,7 +272,7 @@
     "options": ["The pair (store, normalized number)","The number alone across all stores","A miss for B-04 at Passage","The first record with a similar status","A fallback search across all stores"],
     "questions": [
       {"prompt":"What identifies an order in the exercise data when A-17 appears twice?","answers":[0]},
-      {"prompt":"Only Depot has B-04. What should the operator at Passage observe?","answers":[2]}
+      {"prompt":"Order B-04 exists only at Depot. The operator selects Passage and enters B-04. What should the lookup return?","answers":[2]}
     ]
   },
   "harness-diagnosis": {
@@ -285,8 +285,8 @@
   "diff-review": {
     "options": ["Trace the store argument from caller to comparison","Check how a padded stored number is normalized","Count code lines and approve the shorter version","Infer success from the Depot-only example","Treat “not found” in one example as proof of proper isolation"],
     "questions": [
-      {"prompt":"Both stores return Depot's status for A-17. What would an interface reviewer trace?","answers":[0]},
-      {"prompt":"Depot's B-04 disappears even after passing the correct store. Which separate defect should you investigate?","answers":[1]}
+      {"prompt":"Looking up A-17 at Passage returns the status from Depot. Both stores have an order with that number. What should you trace in the code from the operator’s request to the record lookup?","answers":[0]},
+      {"prompt":"Depot stores B-04 with spaces around the number. The operator selects Depot and enters B-04 without spaces, but the lookup finds nothing. What should you inspect in the code?","answers":[1]}
     ]
   },
   "skill-detail": {
@@ -327,8 +327,8 @@
   "mutation": {
     "options": ["Make a small known-bad edit in an isolated copy","Check that a targeted test fails only on the altered version","Change the expected output to match the mutant","Ship the mutant if the original suite passes","Replace all user-facing checks with internal call counts"],
     "questions": [
-      {"prompt":"How does the acceptance chapter deliberately test for a blind spot in the suite?","answers":[0]},
-      {"prompt":"What evidence shows the additional case genuinely distinguishes the two implementations?","answers":[1]}
+      {"prompt":"All lookup tests pass. You suspect they would miss a bug in handling spaces. How should you prepare a control version of the program for testing the test suite itself?","answers":[0]},
+      {"prompt":"You have a working lookup and a copy with a known bug. What outcome when you run a new regression test on both shows that it detects this bug?","answers":[1]}
     ]
   },
   "independent": {
@@ -374,6 +374,12 @@
     "options": ["Add AGENT.md to project_doc_fallback_filenames and start a new project session","Place AGENT.md beside a nonempty AGENTS.md and expect Codex to read both","List AGENT.md in .gitignore so Codex discovers it at startup","Link to AGENT.md from the README and expect automatic instruction import","Start a new session with default settings, relying on the similar filenames"],
     "questions": [
       {"prompt":"In another project the only instruction file is named AGENT.md. How can you configure Codex to read it automatically while keeping that filename?","answers":[0]}
+    ]
+  },
+  "project-instruction-content": {
+    "options": ["The test command, its working directory and the required lookup behavior","Just a link to yesterday’s conversation between the engineer and the agent","One order’s status on the date of the last change","A request to “check carefully” without instructions for running the check","One session’s complete command history in place of current rules"],
+    "questions": [
+      {"prompt":"You are writing the root AGENTS.md for an order lookup project. What should it contain so an agent in a fresh session can verify the next change?","answers":[0]}
     ]
   }
 }
