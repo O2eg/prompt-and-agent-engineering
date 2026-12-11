@@ -36,12 +36,13 @@ The header shows the build date. For byte-for-byte reproducible builds, set `SOU
 
 ## Publish to GitHub Pages
 
-GitHub Pages serves the site from the root of the `gh-pages` branch. After building and testing both editions, commit the updated `dist/` directory on `main` and run both commands from the repository root.
+Select **GitHub Actions** under **Settings → Pages → Build and deployment → Source**. After building and testing both editions, commit the updated `dist/` directory on `main` and push it.
 
 ```bash
 git push origin main
-git subtree push --prefix=dist origin gh-pages
 ```
+
+The [publication workflow](.github/workflows/pages.yml) deploys the contents of `dist/` to the site root when the files or the workflow change on `main`. To publish the current build again, open **Actions → Publish textbook to GitHub Pages → Run workflow** and select `main`.
 
 ## Source files
 
