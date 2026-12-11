@@ -38,11 +38,11 @@
       {"prompt":"The team inspected a failed ticket and adjusted the prompt for it. How should that ticket be used now?","answers":[2]}
     ]
   },
-  "read": {
-    "options": ["Give both prompts the same messages, some with a number and some without. Check each reply against whether a follow-up was needed.","Give the first prompt messages with numbers and the second messages without them. Compare the number of follow-ups.","Choose the prompt that asks for a number more often, regardless of the message.","Try both prompts on one message without a number and choose the more polite reply.","Ask the model to read both instructions and choose the one it finds clearer."],
+  "reading-guide": {
+    "options": ["Find your task in the left column and follow the links across that row.","Open the first link in every row, then come back for the second links.","Start by completing all the deeper sections listed below the table.","Start with the first row and finish every earlier row before moving on to your task.","Study every term on the concept map before choosing a row."],
     "questions": [
-      {"prompt":"You wrote two prompts for a shop assistant. One says “If the order number is missing, ask for it.” The other says “Ask for the order number if the customer leaves it out.” How would you find out which prompt follows this rule more reliably?","answers":[0]},
-      {"prompt":"An operator looked up order A-17 at Passage, but the software showed the status of an order at Depot. A coding agent says it fixed the lookup. How would you check whether the reported bug is fixed?","answers":[2],"options":["Look up A-17 only at Depot and compare the status with Depot’s record.","Enter a number that exists only at Passage and check that an order is found.","Look up A-17 at Passage again and compare the displayed status with Passage’s record.","Look up A-17 at Passage and check that the status field is filled in.","Read the agent’s report and check that it mentions both stores."]}
+      {"prompt":"You already know what you want to learn. How do you use the table in the introduction to choose a reading path?","answers":[0]},
+      {"prompt":"You come across an unfamiliar term while reading. Where can you look up the term by name and follow a link to the section that explains it?","answers":[2],"options":["The reading paths table.","The prompt checklist.","The concept map.","The agentic development checklist.","The decoding parameter reference."]}
     ]
   },
   "transformer": {

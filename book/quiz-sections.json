@@ -1,5 +1,5 @@
 {
-  "-": ["read.1","read.2"],
+  "-": ["reading-guide.1","reading-guide.2"],
   "i": ["transformer.1","stage-model.2","prefill.2"],
   "1-transformer": ["transformer.1","transformer.2","stage-model.2"],
   "2-token-subword": ["cardinality.1","cardinality.2","tokens.1","subword-boundaries.1","token-slot-count.1"],
