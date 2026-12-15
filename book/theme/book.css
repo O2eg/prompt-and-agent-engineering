@@ -259,6 +259,7 @@ html:has(.book-dialog[open]) {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+:lang(ko):is(#pageTitle, .markdown-body, .knowledge-questions) { word-break: keep-all; overflow-wrap: anywhere; }
 .header-controls { display: grid; grid-template-columns: auto auto; align-items: center; justify-items: end; gap: 8px 12px; margin-inline-start: auto; }
 .header-resources { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .resource-trigger { padding: 5px 10px; font-size: 13px; font-weight: 700; }
@@ -319,7 +320,17 @@ html:has(.book-dialog[open]) {
   border-radius: 4px;
   font: inherit;
 }
-/* The diagrams count each Chinese character as two Latin columns. */
+/* The diagrams count each CJK character as two Latin columns. */
+@font-face {
+  /* Noto Mono uses 920 units per Hangul syllable and 500 per Latin letter. */
+  font-family: "Diagram Hangul";
+  src: local("Noto Sans Mono CJK KR");
+  unicode-range: U+AC00-D7A3;
+  size-adjust: 108.69565%;
+}
+html:lang(ko) .markdown-body pre.ascii-diagram code {
+  font-family: "D2Coding", "Sarasa Mono K", "Diagram Hangul", "Noto Sans Mono CJK KR", monospace;
+}
 html:lang(zh) .markdown-body pre code {
   font-family: "Noto Sans Mono CJK SC", "Sarasa Mono SC", monospace;
 }
@@ -342,6 +353,9 @@ html:lang(zh) .markdown-body pre code {
 .chapter-core { grid-column: 1 / -1; text-align: right; }
 .search-active .chapter-nav { display: none; }
 @media print { .chapter-nav { display: none; } }
+@media (max-width: 420px) {
+  .header-controls { grid-template-columns: 1fr; }
+}
 @media (max-width: 560px) {
   .chapter-nav { grid-template-columns: 1fr; }
   .chapter-nav a { grid-column: 1; text-align: left; }

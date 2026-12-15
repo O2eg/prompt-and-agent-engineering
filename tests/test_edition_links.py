@@ -7,7 +7,7 @@ import unittest
 from xml.etree import ElementTree
 
 
-LANGUAGES = ("ru", "en", "es", "zh")
+LANGUAGES = ("ru", "en", "es", "ko", "zh")
 DIST = Path(__file__).resolve().parents[1] / "dist"
 SITE = "https://o2eg.github.io/prompt-and-agent-engineering/"
 SHARED_SECTIONS = json.loads((DIST.parent / "book/quiz-sections.json").read_text(encoding="utf-8"))

@@ -328,7 +328,7 @@ def build_site():
     write_file(DIST / "index.html", template.substitute(
         metadata=metadata("en", languages, home=True), languages=json.dumps(list(languages)), links=links,
     ))
-    # Only the four books have indexable content. The language redirect is x-default.
+    # Only the books have indexable content. The language redirect is x-default.
     entries = "".join(f"  <url><loc>{SITE}{code}/book.html</loc></url>\n" for code in languages)
     write_file(DIST / "sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries + '</urlset>\n')

@@ -1,4 +1,4 @@
-"""Repeat selected offline examples from both textbook editions."""
+"""Repeat selected offline examples from all textbook editions."""
 
 import ast
 import itertools
@@ -518,6 +518,16 @@ class SpanishTextbookExamples(RussianTextbookExamples):
     operation_missing = "La operación no figura en el registro"
     unconfirmed = "La creación aún no se ha confirmado"
     confirmed = "El servicio confirmó la incidencia T17"
+
+
+class KoreanTextbookExamples(RussianTextbookExamples):
+    language = "ko"
+    shipped = "발송 완료"
+    packing = "포장 중"
+    order_missing = "주문을 찾을 수 없음"
+    operation_missing = "기록에 해당 작업이 없습니다"
+    unconfirmed = "아직 생성 여부를 확인하지 못했습니다"
+    confirmed = "서비스에서 티켓 T17 생성을 확인했습니다"
 
 
 class SimplifiedChineseTextbookExamples(RussianTextbookExamples):

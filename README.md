@@ -1,6 +1,6 @@
 # Prompt Engineering and Agentic Software Development
 
-[English](https://o2eg.github.io/prompt-and-agent-engineering/en/book.html) · [Русский](https://o2eg.github.io/prompt-and-agent-engineering/ru/book.html) · [Español](https://o2eg.github.io/prompt-and-agent-engineering/es/book.html) · [简体中文](https://o2eg.github.io/prompt-and-agent-engineering/zh/book.html) · [Offline editions](dist/)
+[English](https://o2eg.github.io/prompt-and-agent-engineering/en/book.html) · [Русский](https://o2eg.github.io/prompt-and-agent-engineering/ru/book.html) · [Español](https://o2eg.github.io/prompt-and-agent-engineering/es/book.html) · [简体中文](https://o2eg.github.io/prompt-and-agent-engineering/zh/book.html) · [한국어](https://o2eg.github.io/prompt-and-agent-engineering/ko/book.html) · [Offline editions](dist/)
 
 <details>
 <summary><strong>Русский · Промпт-инженерия и агентная разработка</strong></summary>
@@ -29,7 +29,7 @@
 - **Поиск регрессий.** [Контрольный эксперимент](book/ru/chapters/prompt-order/case-study.md) позволяет выделить влияние порядка инструкций. В другом [учебном примере](book/ru/chapters/fundamentals/production.md) промпт исправляет 15 ошибок на 100 обращениях и добавляет пять новых. По среднему баллу не видно, какие случаи перестали работать.
 - **Диагностика неверных ответов.** В [примере поиска по документам](book/ru/chapters/fundamentals/quality-and-safety.md) модель точно процитировала источник и всё же ошиблась. Причину удалось найти на этапе отбора фрагментов. [Справочник по декодированию](book/ru/chapters/decoding/parameter-reference.md) помогает разобраться с нестабильными ответами, повторами и преждевременной остановкой генерации.
 
-Во всех четырёх версиях есть полнотекстовый поиск, карты тем, упражнения на Python и проверки знаний с объяснениями ответов. Вводный маршрут рассчитан на инженера без опыта в машинном обучении.
+Во всех пяти версиях есть полнотекстовый поиск, карты тем, упражнения на Python и проверки знаний с объяснениями ответов. Вводный маршрут рассчитан на инженера без опыта в машинном обучении.
 
 ![Разбор двух вопросов тренажёра о повторном использовании проверок интерфейса](docs/screenshots/quiz-ru.png)
 
@@ -62,7 +62,7 @@ Este [libro práctico y de consulta](https://o2eg.github.io/prompt-and-agent-eng
 - **Detección de regresiones.** Un [experimento controlado](book/es/chapters/prompt-order/case-study.md) permite aislar el efecto del orden de las instrucciones. En [otra comparación](book/es/chapters/fundamentals/production.md), un cambio de prompt corrige 15 errores en 100 casos e introduce cinco nuevos. La media oculta qué casos han empezado a fallar.
 - **Diagnóstico de respuestas incorrectas.** Un [ejemplo de recuperación de documentos](book/es/chapters/fundamentals/quality-and-safety.md) explica cómo la selección de fragmentos puede dar lugar a una respuesta incorrecta con una cita exacta. La [guía de decodificación](book/es/chapters/decoding/parameter-reference.md) ayuda a investigar respuestas inestables, repeticiones e interrupciones prematuras.
 
-Las cuatro ediciones incluyen búsqueda de texto completo, mapas de conceptos, ejercicios ejecutables en Python y pruebas con explicaciones. La ruta inicial no requiere experiencia previa en aprendizaje automático.
+Las cinco ediciones incluyen búsqueda de texto completo, mapas de conceptos, ejercicios ejecutables en Python y pruebas con explicaciones. La ruta inicial no requiere experiencia previa en aprendizaje automático.
 
 ![Revisión de dos preguntas con sus respuestas explicadas sobre cómo reutilizar las pruebas de interfaz](docs/screenshots/quiz-es.png)
 
@@ -95,9 +95,42 @@ Las cuatro ediciones incluyen búsqueda de texto completo, mapas de conceptos, e
 - **发现回归。** [对照实验](book/zh/chapters/prompt-order/case-study.md)单独考察指令顺序对结果的影响。在[另一组对比](book/zh/chapters/fundamentals/production.md)中，修改提示词纠正了 100 个案例中的 15 个错误，同时引入了 5 个新错误。只看平均分，很难发现哪些原本正确的案例出了问题。
 - **排查错误答案。** [文档检索实例](book/zh/chapters/fundamentals/quality-and-safety.md)从一个引文准确、结论却错误的回答入手，追查段落选择环节出了什么问题。[解码参数速查表](book/zh/chapters/decoding/parameter-reference.md)帮助定位输出不稳定、内容重复和生成提前停止的原因。
 
-四个语言版本均提供全文搜索、概念图、可运行的 Python 练习和带答案解析的测验。入门路线无需机器学习基础。
+五个语言版本均提供全文搜索、概念图、可运行的 Python 练习和带答案解析的测验。入门路线无需机器学习基础。
 
 ![测验回顾，展示如何复用界面操作、查找测试场景以及两道题的答案解析](docs/screenshots/quiz-zh.png)
+
+</details>
+
+<details>
+<summary><strong>한국어 · 프롬프트 엔지니어링과 에이전트를 활용한 소프트웨어 개발</strong></summary>
+
+**코딩 에이전트로 아낀 시간을 재작업에 쓰지 않으려면 어떻게 해야 할까요?**
+
+이 [실습 교재 겸 참고서](https://o2eg.github.io/prompt-and-agent-engineering/ko/book.html)에서는 하나의 기능을 처음 요청받는 시점부터 구현, 독립적인 리뷰, 인수 검사까지 따라갑니다. 책에 나온 프로젝트 규칙과 에이전트 스킬, 테스트 시나리오, 리뷰용 프롬프트를 각자 맡은 프로젝트에 맞춰 활용할 수 있습니다.
+
+![한국어판의 목차, 학습 진도, 처음 해 볼 다섯 가지 실습](docs/screenshots/reader-ko.png)
+
+## 코딩 에이전트와 함께 일하는 방법
+
+| 개발하다 마주치는 질문 | 방법과 예시 |
+| --- | --- |
+| 프로젝트 규칙, 스킬, 하네스에는 각각 무엇을 담을까요? | [`AGENTS.md`](book/ko/chapters/agent-development/06-project-harness.md)에는 프로젝트의 규칙과 모듈 경계를 기록합니다. [스킬](book/ko/chapters/agent-development/05-skills.md)은 언제 무엇을 검사하고 어떤 근거를 보고할지 알려 줍니다. [하네스 실습](book/ko/chapters/agent-development/growing-the-harness.md)에서는 한 번 쓰고 말던 스크립트를 여러 작업에 쓸 수 있는 API와 UI 검사로 바꿉니다. |
+| 한 번에 얼마나 맡기는 게 좋을까요? | [한 쪽짜리 명세서](book/ko/chapters/agent-development/03-spec-driven.md)에서 요구 사항마다 관찰 가능한 결과를 연결합니다. [기능을 작은 단위로 나누는 예시](book/ko/chapters/agent-development/multi-session-changes.md)에서는 변경할 때마다 사용자가 무엇을 확인할 수 있는지 살펴봅니다. |
+| 언제 기능 개발을 멈추고 리뷰해야 할까요? | 화면에서 서비스 계층을 우회하거나 같은 업무 규칙을 두 곳에 구현했다면 [잠시 멈출 때](book/ko/chapters/agent-development/10-code-entropy.md)입니다. [여러 검토자가 독립적으로](book/ko/chapters/agent-development/11-cross-agent-review.md) 같은 버전의 코드를 살펴보며 아키텍처 문제, 회귀 오류, 테스트에서 빠진 부분을 찾습니다. |
+| 에이전트가 작성한 테스트를 믿어도 될까요? | [파이썬 실습](book/ko/chapters/agent-development/09-acceptance.md)에서는 알려진 버그가 있어도 테스트 네 개가 모두 통과합니다. 다섯 번째 테스트는 주문 조회 오류를 재현하고 별도의 기록과 대조해 수정 결과를 검증합니다. |
+| 중단된 작업을 다른 에이전트가 어떻게 이어 갈까요? | [세션 기록](book/ko/chapters/agent-development/08-execution-patterns.md)에 코드 버전, 실행한 명령어, 실제 결과, 미해결 질문을 남깁니다. 다음 에이전트는 이전 대화를 보지 않고도 마지막 검사를 재현할 수 있습니다. |
+
+**새 스킬이나 하네스가 실제로 도움이 됐을까요?** 같은 작업을 새 세션에서 반복해 비교하는 방법을 알아봅니다. 인수 검사를 통과한 비율과 개발자가 개입한 횟수, 실패한 시도까지 포함한 총비용을 측정합니다.
+
+## 프롬프트 설계와 대규모 언어 모델 응용 프로그램 평가
+
+- **프롬프트 설계.** [퓨샷과 ReAct 예시](book/ko/chapters/fundamentals/prompting.md)로 예시 답변과 도구 실행 결과가 모델의 응답에 어떤 영향을 주는지 살펴봅니다. [분류 템플릿](book/ko/chapters/prompt-order/prompt-template.md)에서는 정보가 부족한 경우의 처리 방법과 코드로 판단할 수 있는 조건을 다룹니다.
+- **회귀 테스트.** [대조 실험](book/ko/chapters/prompt-order/case-study.md)으로 지시문 순서의 영향만 따로 살펴봅니다. [또 다른 비교 사례](book/ko/chapters/fundamentals/production.md)에서는 프롬프트를 고쳐 100건 중 오류 15건을 바로잡았지만 새 오류가 5건 생겼습니다. 평균 점수만 보면 어느 사례에서 새로 문제가 생겼는지 알기 어렵습니다.
+- **오답 원인 찾기.** [문서 검색 예시](book/ko/chapters/fundamentals/quality-and-safety.md)에서는 인용이 정확한데도 답이 틀린 이유를 문단 선택 단계까지 거슬러 올라가 찾습니다. [디코딩 참고 자료](book/ko/chapters/decoding/parameter-reference.md)로 답변이 일관되지 않거나 내용이 반복되거나 생성이 일찍 끝나는 원인을 살펴봅니다.
+
+다섯 언어판 모두 전체 본문 검색, 개념 지도, 직접 실행할 수 있는 파이썬 실습, 해설이 있는 확인 문제를 제공합니다. 머신러닝 경험이 없어도 입문 과정부터 시작할 수 있습니다.
+
+![UI 검사 재사용에 관한 두 문제의 정답과 해설](docs/screenshots/quiz-ko.png)
 
 </details>
 
@@ -127,6 +160,6 @@ This practical textbook and reference follows a feature from the first request t
 - **Regression testing.** A [controlled experiment](book/en/chapters/prompt-order/case-study.md) isolates the effect of instruction order. In a separate [worked comparison](book/en/chapters/fundamentals/production.md), a prompt fixes 15 errors in 100 cases and introduces five new ones. The average score hides which cases broke.
 - **Diagnosing wrong answers.** A [document retrieval example](book/en/chapters/fundamentals/quality-and-safety.md) traces a correct quote and a wrong answer back to the passage selection step. The [decoding reference](book/en/chapters/decoding/parameter-reference.md) helps investigate inconsistent output, repetition and early stopping.
 
-All four editions include full-text search, topic maps, runnable Python exercises and knowledge checks with explanations. The introductory path assumes no prior ML experience.
+All five editions include full-text search, topic maps, runnable Python exercises and knowledge checks with explanations. The introductory path assumes no prior ML experience.
 
 ![Two knowledge checks about reusable UI tests with the correct answers and explanations](docs/screenshots/quiz-en.png)
