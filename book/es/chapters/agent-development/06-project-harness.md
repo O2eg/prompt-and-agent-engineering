@@ -100,7 +100,8 @@ Aquí se muestra una posible disposición del repositorio. En esta parte del lib
 
 ```text
 project/
-  AGENTS.md
+  AGENTS.md                  reglas permanentes del proyecto
+  S.md                       instrucciones para iniciar una sesión
   src/                       código fuente
   tests/                     pruebas automatizadas
   tools/
@@ -147,29 +148,38 @@ Código y datos ---> Registro de pruebas -----+
 !!! result-check "Cómo comprobar el resultado"
     Abre la última tarea que fue aceptada. Encuentra los requisitos, la versión del código, el resultado real y la solución a los comentarios del revisor. Si necesitas buscar en los chats antiguos para encontrar esta información, agrega el enlace que falta.
 
-## Un prompt reutilizable para explorar un proyecto desconocido {#agent-session-warmup}
+## Cómo poner al agente en contexto al iniciar una sesión con S.md {#agent-session-warmup}
 
 !!! principle "Principio de ingeniería"
     Pedir a un agente que «lea todo el proyecto» a menudo resulta en una larga descripción del árbol de directorios. **Dale al agente una pregunta específica que deba investigar y limita el alcance de la operación a una sola tarea.** Un informe útil indicará esa operación desde el punto de entrada hasta el resultado final, y nombrará los archivos que vale la pena abrir a continuación.
 
-Puedes guardar en `S.MD` las instrucciones de una tarea que repites a menudo. En este ejemplo, el equipo eligió ese nombre para el archivo que contiene el prompt inicial. Cuando encargues la tarea al agente, indícale la ruta del archivo. El nombre por sí solo no hace que el cliente lo lea automáticamente.
+**`S.md` es la forma abreviada de `START.md`.** La `S` viene de *Start* («inicio»). En este ejemplo, el equipo ha elegido ese nombre para el archivo que contiene el prompt inicial. Indica al agente la ruta del archivo en cada conversación nueva. El nombre por sí solo no garantiza que el cliente lo lea automáticamente.
+
+**Cómo ahorrar tiempo al empezar una sesión.** Guarda `S.md` en la raíz del repositorio y describe en qué orden conviene explorar el código. Así podrás empezar cada sesión con la ruta del archivo y una pregunta sobre la tarea. El agente localizará antes el código pertinente y tú te ahorrarás repetir dónde encontrar las reglas, la implementación y las pruebas.
+
+Este es un ejemplo de `S.md` para explorar el proyecto en modo de solo lectura.
 
 ```markdown
 # Primer contacto con el proyecto
 
-Trabaja en modo de solo lectura. Localiza las instrucciones del proyecto
-e identifica la revisión del código. Sigue el recorrido de la funcionalidad
-desde la entrada hasta el resultado. Busca implementaciones existentes,
-la prueba más cercana y el comando para ejecutarla.
-Contrasta la documentación de arquitectura con las llamadas reales.
-Distingue los hechos verificados de las hipótesis. Devuelve en el chat un breve
-resumen en Markdown con enlaces a los archivos y las preguntas pendientes.
-Espera a que te pidan modificar los archivos antes de hacer cambios.
+Trabaja en modo de solo lectura. Revisa `AGENTS.md` y la revisión del código.
+Busca en `md_specs/` los requisitos de la operación que indico en mi mensaje.
+Sigue en `src/` el recorrido desde el punto de entrada hasta el resultado.
+Si hay varias implementaciones, indica cuál se ejecuta.
+Contrasta las llamadas con la arquitectura descrita en `docs/architecture/`.
+Busca en `tests/` una prueba de esa operación e indica cómo ejecutarla.
+Escribe en el chat un breve resumen en Markdown con enlaces a los archivos.
+Distingue los hechos de las hipótesis y enumera las preguntas pendientes.
+Espera a que te pida cambios antes de modificar los archivos.
 ```
 
-Para solucionar el problema de importación, es suficiente rastrear el proceso de selección de archivos, la llamada al analizador y el mensaje de error. Si el agente determina que la documentación se refiere a un módulo eliminado, pide un punto de entrada funcional. Para continuar con el trabajo en curso, utiliza [última sesión de protocolo](#agent-work-journal).
+Supongamos que abres una conversación para investigar un fallo al importar diagramas. Podrías empezar con este mensaje.
 
-Si vas a añadir una ventana, concreta qué debe buscar el agente al explorar el proyecto. Pídele que localice [una pantalla donde el usuario realice las mismas acciones](#agent-ui-brief), la plantilla común y un ejemplo de error de entrada. Una lista de componentes por sí sola no indica dónde coloca el equipo los botones ni a qué campo vuelve el foco si se rechazan los datos. Pídele que averigüe también esos detalles.
+> Lee `S.md` en la raíz del proyecto. Sigue el proceso de importación de un diagrama dañado. ¿En qué parte del código se decide si el documento actual queda abierto cuando falla la lectura del archivo?
+
+Guarda las reglas permanentes del proyecto en `AGENTS.md` y los pasos para explorar el código en `S.md`. Si retomas una tarea, indica también la ruta al [registro de la última sesión](#agent-work-journal). Así el agente sabrá qué se comprobó y en qué revisión del código.
+
+Si vas a añadir una ventana, pide al agente que localice [una pantalla donde el usuario realice las mismas acciones](#agent-ui-brief), la plantilla común y un ejemplo de error de validación. Una lista de componentes por sí sola no indica dónde coloca el equipo los botones ni a qué campo vuelve el foco si falla la validación.
 
 !!! result-check "Cómo comprobar el resultado"
     Elige una afirmación del informe del agente y abre el archivo especificado. ¿Se puede ver en la llamada que la aplicación realmente está utilizando el módulo encontrado? En el repositorio, tanto las implementaciones antiguas como las nuevas pueden existir al mismo tiempo.

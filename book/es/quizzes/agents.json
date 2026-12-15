@@ -114,7 +114,7 @@
     ]
   },
   "rules": {
-    "options": ["AGENTS.md","AGENT.md","S.MD","README.md"],
+    "options": ["AGENTS.md","AGENT.md","S.md","README.md"],
     "questions": [
       {"prompt":"¿Qué archivo del proyecto de ejemplo lee el agente para conocer las reglas que se aplican a todo el repositorio?","answers":[0],"explanation":"El archivo raíz AGENTS.md almacena las reglas y listas de verificación permanentes para el proyecto.","revision":2},
       {"prompt":"¿Qué archivo elige Codex en lugar de AGENTS.md si ambos contienen instrucciones y están en el mismo directorio del proyecto?","answers":[2],"explanation":"En cada directorio del proyecto, Codex busca primero AGENTS.override.md. Si el archivo existe y no está vacío, Codex lo lee y omite el archivo AGENTS.md de ese directorio.","options":["AGENT.md","AGENTS.local.md","AGENTS.override.md","AGENTS.default.md"],"revision":2}
@@ -131,8 +131,8 @@
   "orientation": {
     "options": ["El orden en que se leen las reglas y el código","El texto para editar para una nueva función","Una lista de todos los comentarios cerrados","El comando para liberar la versión actual"],
     "questions": [
-      {"prompt":"¿Qué conviene incluir en el prompt inicial reutilizable de S.MD?","answers":[0],"explanation":"Indicar en qué orden consultar las reglas y leer el código delimita el trabajo que hará el agente cada vez que retome el proyecto.","revision":3},
-      {"prompt":"El desarrollador solo pidió al agente que se familiarizara con el proyecto siguiendo el primer paso de S.MD. ¿Cómo debería entregar el resultado?","answers":[1],"explanation":"Es una tarea de lectura. Basta con resumir en el chat los hechos comprobados, las referencias al código y las preguntas pendientes. Modificar archivos queda fuera del encargo.","options":["Se deben complementar las reglas en el archivo raíz AGENTS.md","Se debe devolver el resumen en formato Markdown al chat","Se debe guardar el informe de revisión en la carpeta md_reviews/","Se debe agregar una comprobación para las funciones encontradas en las pruebas"],"draftRevision":3,"revision":2}
+      {"prompt":"¿Qué conviene incluir en el prompt inicial reutilizable de S.md?","answers":[0],"explanation":"S.md indica qué reglas leer primero, cómo seguir una operación en el código y cuándo terminar la exploración. Al iniciar otra sesión basta con indicar la tarea y la ruta del archivo.","revision":3},
+      {"prompt":"El desarrollador pidió al agente que siguiera las instrucciones de S.md para explorar el código en modo de solo lectura. ¿Cómo debería entregar el resultado?","answers":[1],"explanation":"Es una tarea de lectura. Basta con resumir en el chat los hechos comprobados, las referencias al código y las preguntas pendientes. Modificar archivos queda fuera del encargo.","options":["Se deben complementar las reglas en el archivo raíz AGENTS.md","Se debe devolver el resumen en formato Markdown al chat","Se debe guardar el informe de revisión en la carpeta md_reviews/","Se debe agregar una comprobación para las funciones encontradas en las pruebas"],"draftRevision":3,"revision":2}
     ]
   },
   "workflow-eval": {

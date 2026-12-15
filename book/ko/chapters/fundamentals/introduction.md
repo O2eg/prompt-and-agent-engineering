@@ -46,7 +46,7 @@
 | AI와 일하면서 독립적으로 판단하는 능력 유지하기 | [직접 내려야 할 결정](#agent-skill-priorities)을 파악하고 [도움이 필요한 단계](#agent-independence)를 찾아 [연습 과제를 선택하세요](#agent-skill-practice). |
 | 에이전트와 함께 새 기술 익히기 | [에이전트의 역할을 정하고](#agent-learning-roles) [직접 만든 해결책의 리뷰를 요청한 뒤](#agent-reverse-review) [다른 과제로 실력을 확인하세요](#agent-learning-lab). |
 | 주니어 개발자 지도하기 | [과제를 고르고 얼마나 도울지 정하세요](#agent-mentoring-steps). 개발자에게 [메서드의 계약을 스스로 읽어 보도록](#agent-reading-docs) 하고 [나중에 같은 기술을 다시 확인하세요](#agent-mentoring-assessment). |
-| 에이전트와 개발할 프로젝트 준비하기 | [프로젝트 디렉터리 구조](#agent-project-records)를 살펴보세요. [`AGENTS.md`에 넣을 규칙](#agent-repo-instructions)과 [코드 조사를 시작할 위치](#agent-session-warmup)를 기록하세요. |
+| 에이전트와 개발할 프로젝트 준비하기 | [프로젝트 디렉터리 구조](#agent-project-records)를 살펴보세요. [`AGENTS.md`에 넣을 규칙](#agent-repo-instructions)과 [`S.md`에 적을 코드 탐색 순서](#agent-session-warmup)를 정리하세요. |
 | 효과가 입증된 해결책을 재사용 가능한 규칙으로 만들기 | 에이전트에게 [여러 예시를 비교하고](#agent-rule-examples) [현재의 관례와 과거의 예외를 구분한 뒤](#agent-rule-exceptions) [새 세션에서 규칙을 시험](#agent-rule-adoption)해 달라고 요청하세요. |
 | 애플리케이션의 그래픽 사용자 인터페이스(UI)에 대화 상자 추가하기 | [두 화면 배치를 비교하고](#agent-ui-composition) [어떤 UI 키트 구성 요소를 사용할지 알려 준 뒤](#agent-ui-brief) [결과를 눈으로 확인하세요](#agent-ui-review). 그다음 [기준 스크린샷을 저장하세요](#agent-ui-golden). |
 | 프로젝트에서 디자인 시스템과 일치하지 않는 부분 찾기 | [에이전트에게 화면 점검을 요청하고](#agent-ui-audit) 공통 구성 요소에서 빠진 상태를 찾으세요. 수정한 뒤 [대화 상자의 동작을 확인하세요](#agent-ui-review). |

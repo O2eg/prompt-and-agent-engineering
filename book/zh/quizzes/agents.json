@@ -114,7 +114,7 @@
     ]
   },
   "rules": {
-    "options": ["AGENTS.md","AGENT.md","S.MD","README.md"],
+    "options": ["AGENTS.md","AGENT.md","S.md","README.md"],
     "questions": [
       {"prompt":"在示例项目中，智能体从哪个文件读取整个仓库通用的规则？","answers":[0],"explanation":"根目录下的 AGENTS.md 文件存储了项目的永久规则和检查清单。","revision":2},
       {"prompt":"如果两个文件都不为空，且位于项目的同一目录下，Codex 会优先读取哪个文件，从而跳过 AGENTS.md？","answers":[2],"explanation":"Codex 在项目的每个目录中都会先查找 AGENTS.override.md。如果该文件存在且不为空，Codex 就会读取它，跳过同一目录中的 AGENTS.md。","options":["AGENT.md","AGENTS.local.md","AGENTS.override.md","AGENTS.default.md"],"revision":2}
@@ -131,8 +131,8 @@
   "orientation": {
     "options": ["规则和代码读取的顺序","用于编辑新功能的文本","所有已关闭评论的列表","发布当前版本的命令"],
     "questions": [
-      {"prompt":"用 S.MD 保存可重复使用的初始提示词时，应该写入哪些内容？","answers":[0],"explanation":"明确查看项目规则和阅读代码的顺序，智能体每次重新熟悉项目时就知道要读哪些内容、读到哪里为止。","revision":3},
-      {"prompt":"开发者只要求智能体按 S.MD 的第一步熟悉项目。智能体应该怎样交付结果？","answers":[1],"explanation":"这一步只需阅读项目资料和代码，在对话中列出已核实的事实、相关代码位置和待确认的问题即可。修改项目文件超出了这次任务的范围。","options":["在根文件 AGENTS.md 中补充相关规则。","将 Markdown 摘要返回给聊天窗口。","将评审报告保存在 md_reviews/目录下。","在测试中增加对已发现功能的检查。"],"draftRevision":3,"revision":2}
+      {"prompt":"在 S.md 中保存供新会话复用的启动提示词时，应该写入哪些内容？","answers":[0],"explanation":"S.md 说明先读哪些规则、如何跟踪一项操作的执行过程以及何时结束调查。新开会话时，只需给出任务和文件路径。","revision":3},
+      {"prompt":"开发者只要求智能体按照 S.md 的指引，以只读方式熟悉代码。智能体应该怎样交付结果？","answers":[1],"explanation":"这一步只需阅读项目资料和代码，在对话中列出已核实的事实、相关代码位置和待确认的问题即可。修改项目文件超出了这次任务的范围。","options":["在根文件 AGENTS.md 中补充相关规则。","将 Markdown 摘要返回给聊天窗口。","将评审报告保存在 md_reviews/目录下。","在测试中增加对已发现功能的检查。"],"draftRevision":3,"revision":2}
     ]
   },
   "workflow-eval": {

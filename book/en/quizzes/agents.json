@@ -114,7 +114,7 @@
     ]
   },
   "rules": {
-    "options": ["AGENTS.md","AGENT.md","S.MD","README.md"],
+    "options": ["AGENTS.md","AGENT.md","S.md","README.md"],
     "questions": [
       {"prompt":"What is the name of the standard file that contains the rules for the entire learning project, and which is read by the agent?","answers":[0],"explanation":"The root AGENTS.md file stores the permanent rules and checklists for the project.","revision":2},
       {"prompt":"Which file will Codex read instead of AGENTS.md if both files are nonempty and in the same project directory?","answers":[2],"explanation":"Codex checks for AGENTS.override.md first in each project directory. If the file exists and is nonempty, Codex reads it and skips AGENTS.md in that directory.","options":["AGENT.md","AGENTS.local.md","AGENTS.override.md","AGENTS.default.md"],"revision":2}
@@ -131,8 +131,8 @@
   "orientation": {
     "options": ["The order in which the rules and code are read","The text for editing for a new function","A list of all closed comments","The command to release the current version"],
     "questions": [
-      {"prompt":"What belongs in the reusable S.MD master prompt?","answers":[0],"explanation":"S.MD determines the order in which things are read, so that revisiting the project has a clear boundary.","revision":3},
-      {"prompt":"The developer assigned the agent only the first step in understanding the project, as described in Chapter S.MD. How should the agent communicate the results?","answers":[1],"explanation":"The task involves limited reading. In the chat, the agent lists the verified facts, references to the code, and any open questions. Any entry in the project goes beyond this assignment.","options":["Supplement the rules in the root file AGENTS.md","Return the Markdown summary to the chat","Save the review report in md_reviews/","Add a check for the found functions in the tests"],"draftRevision":3,"revision":2}
+      {"prompt":"What should the reusable startup prompt in S.md include?","answers":[0],"explanation":"S.md tells the agent which rules to read first, how to trace one operation and when to stop. In a new session the developer can supply just the task and the file path.","revision":3},
+      {"prompt":"The developer asks the agent to follow S.md for a read-only walkthrough of the code. How should the agent report its findings?","answers":[1],"explanation":"The task involves limited reading. In the chat, the agent lists the verified facts, references to the code, and any open questions. Any entry in the project goes beyond this assignment.","options":["Supplement the rules in the root file AGENTS.md","Return the Markdown summary to the chat","Save the review report in md_reviews/","Add a check for the found functions in the tests"],"draftRevision":3,"revision":2}
     ]
   },
   "workflow-eval": {

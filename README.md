@@ -1,6 +1,6 @@
 # Prompt Engineering and Agentic Software Development
 
-[English](https://o2eg.github.io/prompt-and-agent-engineering/en/book.html) · [Русский](https://o2eg.github.io/prompt-and-agent-engineering/ru/book.html) · [Español](https://o2eg.github.io/prompt-and-agent-engineering/es/book.html) · [简体中文](https://o2eg.github.io/prompt-and-agent-engineering/zh/book.html) · [한국어](https://o2eg.github.io/prompt-and-agent-engineering/ko/book.html) · [Offline editions](dist/)
+[English](https://o2eg.github.io/prompt-and-agent-engineering/en/book.html) · [Русский](https://o2eg.github.io/prompt-and-agent-engineering/ru/book.html) · [Español](https://o2eg.github.io/prompt-and-agent-engineering/es/book.html) · [简体中文](https://o2eg.github.io/prompt-and-agent-engineering/zh/book.html) · [한국어](https://o2eg.github.io/prompt-and-agent-engineering/ko/book.html) · [Offline editions](dist/) · [Agent skills](skills/README.md)
 
 <details>
 <summary><strong>Русский · Промпт-инженерия и агентная разработка</strong></summary>
@@ -10,6 +10,22 @@
 В этом [учебнике и справочнике](https://o2eg.github.io/prompt-and-agent-engineering/ru/book.html) разобран путь от первой заявки до реализации, независимого ревью и приёмки. Разработчик может адаптировать для своего проекта правила работы агентов, навыки, сценарии проверок и промпты для ревьюеров.
 
 ![Карта тем агентной разработки с разделами о планировании задач, инженерных навыках, покрытии кода тестами и ревью](docs/screenshots/reader-ru.png)
+
+## 16 навыков для агентов-разработчиков
+
+В [библиотеке навыков](skills/README.md) собраны приёмы из учебника в виде инструкций для агента. Например, [`project-onboarding`](skills/project-onboarding/SKILL.md) помогает разобраться в незнакомом коде, [`test-audit`](skills/test-audit/SKILL.md) проверяет, какие ошибки пропускают тесты, а [`stabilization-review`](skills/stabilization-review/SKILL.md) помогает решить, можно ли браться за следующую функцию.
+
+Чтобы попробовать один навык, скопируйте папку [`skills/test-audit/`](skills/test-audit/) целиком в каталог из таблицы. Путь указан от корня вашего Git-проекта. Откройте новый сеанс и напишите задачу после команды.
+
+| Клиент | Каталог в проекте | Начало запроса |
+| --- | --- | --- |
+| [Codex CLI](https://learn.chatgpt.com/docs/build-skills) | `.agents/skills/` | `$test-audit` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `/test-audit` |
+| [Kimi Code CLI](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html) | `.agents/skills/` | `/skill:test-audit` |
+
+> `$test-audit` К сообщению можно прикрепить до 10 файлов включительно. Какой тест упадёт, если приложение начнёт отклонять ровно 10 вложений? Покажи проверку или объясни, какой проверки не хватает. Файлы не меняй.
+
+[Как подключить навыки для всех проектов и проверить, что клиент их видит](skills/README.md#install-and-verify-skills)
 
 ## Эффективная работа с агентами
 
@@ -27,7 +43,7 @@
 
 - **Построение промпта.** На примерах [few-shot и ReAct](book/ru/chapters/fundamentals/prompting.md) видно, как образцы ответов и результаты вызова инструментов направляют модель. В [шаблоне классификации](book/ru/chapters/prompt-order/prompt-template.md) разобраны неполные данные и решения, которые можно перенести в код.
 - **Поиск регрессий.** [Контрольный эксперимент](book/ru/chapters/prompt-order/case-study.md) позволяет выделить влияние порядка инструкций. В другом [учебном примере](book/ru/chapters/fundamentals/production.md) промпт исправляет 15 ошибок на 100 обращениях и добавляет пять новых. По среднему баллу не видно, какие случаи перестали работать.
-- **Диагностика неверных ответов.** В [примере поиска по документам](book/ru/chapters/fundamentals/quality-and-safety.md) модель точно процитировала источник и всё же ошиблась. Причину удалось найти на этапе отбора фрагментов. [Справочник по декодированию](book/ru/chapters/decoding/parameter-reference.md) помогает разобраться с нестабильными ответами, повторами и преждевременной остановкой генерации.
+- **Диагностика неверных ответов.** В [примере с поиском по документам](book/ru/chapters/fundamentals/quality-and-safety.md) нужное правило есть в результатах поиска, но приложение не включает его в промпт. Модель точно цитирует другое правило и даёт неверный ответ. [Справочник по декодированию](book/ru/chapters/decoding/parameter-reference.md) помогает разобраться с нестабильными ответами, повторами и преждевременной остановкой генерации.
 
 Во всех пяти версиях есть полнотекстовый поиск, карты тем, упражнения на Python и проверки знаний с объяснениями ответов. Вводный маршрут рассчитан на инженера без опыта в машинном обучении.
 
@@ -43,6 +59,22 @@
 Este [libro práctico y de consulta](https://o2eg.github.io/prompt-and-agent-engineering/es/book.html) sigue una funcionalidad desde la petición inicial hasta la implementación, la revisión independiente y las pruebas de aceptación. Puedes adaptar a tu proyecto las reglas de trabajo, las habilidades de los agentes, los escenarios de prueba y los prompts de revisión.
 
 ![Mapa de temas del desarrollo con agentes, con secciones sobre planificación, competencias de ingeniería, cobertura de pruebas y revisión de código](docs/screenshots/reader-es.png)
+
+## 16 habilidades para agentes de programación
+
+La [biblioteca de habilidades](skills/README.md) convierte las técnicas del libro en instrucciones para el agente. Usa [`project-onboarding`](skills/project-onboarding/SKILL.md) para seguir una operación en código que aún no conoces, [`test-audit`](skills/test-audit/SKILL.md) para detectar fallos que se les escapan a las pruebas o [`stabilization-review`](skills/stabilization-review/SKILL.md) para decidir si conviene empezar la siguiente funcionalidad.
+
+Para probar una habilidad, copia la carpeta [`skills/test-audit/`](skills/test-audit/) completa en el directorio indicado, relativo a la raíz de tu proyecto Git. Abre una sesión nueva y escribe tu petición después del comando.
+
+| Cliente | Directorio del proyecto | Inicio de la petición |
+| --- | --- | --- |
+| [Codex CLI](https://learn.chatgpt.com/docs/build-skills) | `.agents/skills/` | `$test-audit` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `/test-audit` |
+| [Kimi Code CLI](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html) | `.agents/skills/` | `/skill:test-audit` |
+
+> `$test-audit` Un mensaje admite hasta 10 archivos adjuntos. ¿Qué prueba fallaría si la aplicación rechazara los mensajes con exactamente 10 adjuntos? Muéstrame la aserción o explica qué comprobación falta. No modifiques los archivos.
+
+[Cómo instalar habilidades para todos tus proyectos y comprobar que el cliente las detecta](skills/README.md#install-and-verify-skills)
 
 ## Cómo trabajar con agentes de programación
 
@@ -60,7 +92,7 @@ Este [libro práctico y de consulta](https://o2eg.github.io/prompt-and-agent-eng
 
 - **Diseño de prompts.** Los [ejemplos de few-shot y ReAct](book/es/chapters/fundamentals/prompting.md) muestran cómo orientar al modelo mediante ejemplos y resultados de herramientas. Una [plantilla de clasificación](book/es/chapters/prompt-order/prompt-template.md) aborda los datos incompletos y las decisiones que conviene resolver en el código.
 - **Detección de regresiones.** Un [experimento controlado](book/es/chapters/prompt-order/case-study.md) permite aislar el efecto del orden de las instrucciones. En [otra comparación](book/es/chapters/fundamentals/production.md), un cambio de prompt corrige 15 errores en 100 casos e introduce cinco nuevos. La media oculta qué casos han empezado a fallar.
-- **Diagnóstico de respuestas incorrectas.** Un [ejemplo de recuperación de documentos](book/es/chapters/fundamentals/quality-and-safety.md) explica cómo la selección de fragmentos puede dar lugar a una respuesta incorrecta con una cita exacta. La [guía de decodificación](book/es/chapters/decoding/parameter-reference.md) ayuda a investigar respuestas inestables, repeticiones e interrupciones prematuras.
+- **Diagnóstico de respuestas incorrectas.** En este [ejemplo de búsqueda en documentos](book/es/chapters/fundamentals/quality-and-safety.md), el buscador encuentra la regla adecuada, pero la aplicación la omite al preparar el prompt. El modelo cita otra regla con exactitud y da una respuesta incorrecta. La [guía de decodificación](book/es/chapters/decoding/parameter-reference.md) ayuda a investigar respuestas inestables, repeticiones e interrupciones prematuras.
 
 Las cinco ediciones incluyen búsqueda de texto completo, mapas de conceptos, ejercicios ejecutables en Python y pruebas con explicaciones. La ruta inicial no requiere experiencia previa en aprendizaje automático.
 
@@ -76,6 +108,22 @@ Las cinco ediciones incluyen búsqueda de texto completo, mapas de conceptos, ej
 [这本实用教材](https://o2eg.github.io/prompt-and-agent-engineering/zh/book.html)以一项功能的开发为例，从最初的需求讲到代码实现、独立审查和验收，也可供日常开发时查阅。你可以根据自己的项目调整书中的项目规则、智能体技能、测试场景和代码审查提示词。
 
 ![智能体辅助软件开发主题图，展示任务规划、工程技能、测试覆盖率和代码评审等内容](docs/screenshots/reader-zh.png)
+
+## 16 项编程智能体技能
+
+[技能库](skills/README.md)把书中的工程方法整理成了智能体可以直接使用的指令。用 [`project-onboarding`](skills/project-onboarding/SKILL.md) 在陌生代码中追踪一项功能的执行路径，用 [`test-audit`](skills/test-audit/SKILL.md) 找出测试会漏掉的缺陷，用 [`stabilization-review`](skills/stabilization-review/SKILL.md) 判断能否开始开发下一个功能。
+
+想先试用一项技能，可以把整个 [`skills/test-audit/`](skills/test-audit/) 文件夹复制到下表对应的目录中。路径均相对于 Git 项目根目录。新建会话，在命令后写下具体要求。
+
+| 客户端 | 项目目录 | 请求开头的命令 |
+| --- | --- | --- |
+| [Codex CLI](https://learn.chatgpt.com/docs/build-skills) | `.agents/skills/` | `$test-audit` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `/test-audit` |
+| [Kimi Code CLI](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html) | `.agents/skills/` | `/skill:test-audit` |
+
+> `$test-audit` 每条消息最多允许添加 10 个附件。如果应用开始拒绝恰好带有 10 个附件的消息，哪项测试会失败？请指出对应的断言，或者说明还缺少什么检查。不要修改文件。
+
+[如何为所有项目安装技能并确认客户端能找到它们](skills/README.md#install-and-verify-skills)
 
 ## 如何与编程智能体高效协作
 
@@ -93,7 +141,7 @@ Las cinco ediciones incluyen búsqueda de texto completo, mapas de conceptos, ej
 
 - **设计提示词。** [少样本提示和 ReAct 实例](book/zh/chapters/fundamentals/prompting.md)展示了示例和工具返回结果如何引导模型。[分类模板](book/zh/chapters/prompt-order/prompt-template.md)介绍了怎样处理信息缺失，以及哪些判断适合交给代码完成。
 - **发现回归。** [对照实验](book/zh/chapters/prompt-order/case-study.md)单独考察指令顺序对结果的影响。在[另一组对比](book/zh/chapters/fundamentals/production.md)中，修改提示词纠正了 100 个案例中的 15 个错误，同时引入了 5 个新错误。只看平均分，很难发现哪些原本正确的案例出了问题。
-- **排查错误答案。** [文档检索实例](book/zh/chapters/fundamentals/quality-and-safety.md)从一个引文准确、结论却错误的回答入手，追查段落选择环节出了什么问题。[解码参数速查表](book/zh/chapters/decoding/parameter-reference.md)帮助定位输出不稳定、内容重复和生成提前停止的原因。
+- **排查错误答案。** 在这个[文档检索示例](book/zh/chapters/fundamentals/quality-and-safety.md)中，检索系统找到了适用的规定，但应用在构建提示词时漏掉了它。模型准确地引用了另一条规定，却答错了问题。[解码参数速查表](book/zh/chapters/decoding/parameter-reference.md)帮助定位输出不稳定、内容重复和生成提前停止的原因。
 
 五个语言版本均提供全文搜索、概念图、可运行的 Python 练习和带答案解析的测验。入门路线无需机器学习基础。
 
@@ -109,6 +157,22 @@ Las cinco ediciones incluyen búsqueda de texto completo, mapas de conceptos, ej
 이 [실습 교재 겸 참고서](https://o2eg.github.io/prompt-and-agent-engineering/ko/book.html)에서는 하나의 기능을 처음 요청받는 시점부터 구현, 독립적인 리뷰, 인수 검사까지 따라갑니다. 책에 나온 프로젝트 규칙과 에이전트 스킬, 테스트 시나리오, 리뷰용 프롬프트를 각자 맡은 프로젝트에 맞춰 활용할 수 있습니다.
 
 ![작업 계획, 엔지니어링 역량, 테스트 커버리지, 코드 리뷰를 한눈에 볼 수 있는 에이전트 활용 소프트웨어 개발 주제 지도](docs/screenshots/reader-ko.png)
+
+## 코딩 에이전트를 위한 16가지 스킬
+
+[스킬 라이브러리](skills/README.md)는 교재의 기법을 에이전트가 따를 수 있는 지침으로 정리한 것입니다. [`project-onboarding`](skills/project-onboarding/SKILL.md)으로 낯선 코드에서 기능의 실행 경로를 추적하고, [`test-audit`](skills/test-audit/SKILL.md)으로 테스트가 놓치는 결함을 찾고, [`stabilization-review`](skills/stabilization-review/SKILL.md)로 다음 기능 개발을 시작해도 될지 판단할 수 있습니다.
+
+스킬 하나를 사용해 보려면 [`skills/test-audit/`](skills/test-audit/) 폴더 전체를 아래 표에 나온 디렉터리로 복사하세요. 경로는 Git 프로젝트 루트를 기준으로 합니다. 새 세션을 열고 명령어 뒤에 요청을 적으세요.
+
+| 클라이언트 | 프로젝트 디렉터리 | 요청 앞에 붙일 명령어 |
+| --- | --- | --- |
+| [Codex CLI](https://learn.chatgpt.com/docs/build-skills) | `.agents/skills/` | `$test-audit` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `/test-audit` |
+| [Kimi Code CLI](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html) | `.agents/skills/` | `/skill:test-audit` |
+
+> `$test-audit` 메시지 하나에 파일을 최대 10개까지 첨부할 수 있습니다. 앱이 첨부 파일이 정확히 10개인 메시지를 거부한다면 어떤 테스트가 실패할까요? 해당 검증 코드를 보여 주거나 어떤 검사가 빠졌는지 설명해 주세요. 파일은 수정하지 마세요.
+
+[모든 프로젝트에 스킬을 설치하고 클라이언트가 인식하는지 확인하는 방법](skills/README.md#install-and-verify-skills)
 
 ## 코딩 에이전트와 함께 일하는 방법
 
@@ -126,7 +190,7 @@ Las cinco ediciones incluyen búsqueda de texto completo, mapas de conceptos, ej
 
 - **프롬프트 설계.** [퓨샷과 ReAct 예시](book/ko/chapters/fundamentals/prompting.md)로 예시 답변과 도구 실행 결과가 모델의 응답에 어떤 영향을 주는지 살펴봅니다. [분류 템플릿](book/ko/chapters/prompt-order/prompt-template.md)에서는 정보가 부족한 경우의 처리 방법과 코드로 판단할 수 있는 조건을 다룹니다.
 - **회귀 테스트.** [대조 실험](book/ko/chapters/prompt-order/case-study.md)으로 지시문 순서의 영향만 따로 살펴봅니다. [또 다른 비교 사례](book/ko/chapters/fundamentals/production.md)에서는 프롬프트를 고쳐 100건 중 오류 15건을 바로잡았지만 새 오류가 5건 생겼습니다. 평균 점수만 보면 어느 사례에서 새로 문제가 생겼는지 알기 어렵습니다.
-- **오답 원인 찾기.** [문서 검색 예시](book/ko/chapters/fundamentals/quality-and-safety.md)에서는 인용이 정확한데도 답이 틀린 이유를 문단 선택 단계까지 거슬러 올라가 찾습니다. [디코딩 참고 자료](book/ko/chapters/decoding/parameter-reference.md)로 답변이 일관되지 않거나 내용이 반복되거나 생성이 일찍 끝나는 원인을 살펴봅니다.
+- **오답 원인 찾기.** [문서 검색 예시](book/ko/chapters/fundamentals/quality-and-safety.md)에서는 검색 시스템이 질문에 맞는 규정을 찾았지만 애플리케이션이 프롬프트에서 그 규정을 빠뜨렸습니다. 모델은 다른 규정을 정확히 인용했지만 답은 틀렸습니다. [디코딩 참고 자료](book/ko/chapters/decoding/parameter-reference.md)로 답변이 일관되지 않거나 내용이 반복되거나 생성이 일찍 끝나는 원인을 살펴봅니다.
 
 다섯 언어판 모두 전체 본문 검색, 개념 지도, 직접 실행할 수 있는 파이썬 실습, 해설이 있는 확인 문제를 제공합니다. 머신러닝 경험이 없어도 입문 과정부터 시작할 수 있습니다.
 
@@ -141,6 +205,22 @@ Las cinco ediciones incluyen búsqueda de texto completo, mapas de conceptos, ej
 This practical textbook and reference follows a feature from the first request through implementation, independent review and acceptance. Developers can adapt the book’s project rules, agent skills, test scenarios and review prompts to their own codebase.
 
 ![Agentic software development topics grouped by task planning, engineering skills, test coverage and code review](docs/screenshots/reader-en.png)
+
+## 16 skills for coding agents
+
+The [skill library](skills/README.md) turns techniques from the textbook into instructions an agent can follow. Use [`project-onboarding`](skills/project-onboarding/SKILL.md) to trace a feature through unfamiliar code, [`test-audit`](skills/test-audit/SKILL.md) to find defects your tests would miss, or [`stabilization-review`](skills/stabilization-review/SKILL.md) to decide whether to start the next feature.
+
+To try one skill, copy the entire [`skills/test-audit/`](skills/test-audit/) folder into the directory shown below, relative to your Git project root. Start a new session and put your request after the command.
+
+| Client | Project directory | Start your request with |
+| --- | --- | --- |
+| [Codex CLI](https://learn.chatgpt.com/docs/build-skills) | `.agents/skills/` | `$test-audit` |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `.claude/skills/` | `/test-audit` |
+| [Kimi Code CLI](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/skills.html) | `.agents/skills/` | `/skill:test-audit` |
+
+> `$test-audit` A message can have up to 10 attachments. Which test would fail if the app started rejecting exactly 10? Show me the assertion or explain which check is missing. Leave my files unchanged.
+
+[How to install skills across projects and check that your client finds them](skills/README.md#install-and-verify-skills)
 
 ## Working effectively with coding agents
 
@@ -158,7 +238,7 @@ This practical textbook and reference follows a feature from the first request t
 
 - **Prompt design.** [Few-shot examples and ReAct](book/en/chapters/fundamentals/prompting.md) show how examples and tool results guide a model. A [classification template](book/en/chapters/prompt-order/prompt-template.md) covers missing information and decisions that belong in code.
 - **Regression testing.** A [controlled experiment](book/en/chapters/prompt-order/case-study.md) isolates the effect of instruction order. In a separate [worked comparison](book/en/chapters/fundamentals/production.md), a prompt fixes 15 errors in 100 cases and introduces five new ones. The average score hides which cases broke.
-- **Diagnosing wrong answers.** A [document retrieval example](book/en/chapters/fundamentals/quality-and-safety.md) traces a correct quote and a wrong answer back to the passage selection step. The [decoding reference](book/en/chapters/decoding/parameter-reference.md) helps investigate inconsistent output, repetition and early stopping.
+- **Diagnosing wrong answers.** In this [example](book/en/chapters/fundamentals/quality-and-safety.md), the search results include the right rule, but the application leaves it out of the prompt. The model accurately quotes a different rule and gives the wrong answer. The [decoding reference](book/en/chapters/decoding/parameter-reference.md) helps investigate inconsistent output, repetition and early stopping.
 
 All five editions include full-text search, topic maps, runnable Python exercises and knowledge checks with explanations. The introductory path assumes no prior ML experience.
 

@@ -101,7 +101,8 @@ Here is one possible repository layout. This part of the book uses the names `md
 
 ```text
 project/
-  AGENTS.md
+  AGENTS.md                  standing project rules
+  S.md                       instructions for starting a new session
   src/                       source code
   tests/                     automated checks
   tools/
@@ -148,28 +149,38 @@ Code and data ----> Test log ----------------+
 !!! result-check "How to verify the result"
     Open the last task that was accepted. Find the requirement, the code version, the actual result, and the solution to the reviewer’s comments. If you need to search through old chats to find this information, add the missing link.
 
-## A reusable prompt for exploring an unfamiliar project {#agent-session-warmup}
+## How to bring an agent up to speed in a new session with S.md {#agent-session-warmup}
 
 !!! principle "Engineering principle"
     Asking an agent to “read the entire project” often produces a long tour of the directory tree. **Give the agent a specific question to investigate and limit the scope to one operation.** A useful first report traces that operation from entry point to outcome and names the files worth opening next.
 
-In the project, you can save repeated tasks in `S.MD`. This is the file name chosen by the command to store the request text. To execute the task, specify the path to the file for the agent. Automatic reading of such a file name is not expected.
+**`S.md` is short for `START.md`.** The `S` stands for *Start*. In this example, the team keeps a reusable startup prompt in this file. The filename is a team convention. Give the agent the path explicitly, since the name alone does not guarantee that the client will load it.
+
+**How this saves time in a new session.** Put `S.md` at the repository root and use it to describe how to explore the code. Then you can start each session with the file path and a question about the current task. The agent can locate the relevant code quickly, and you can skip repeating where to find the rules, implementation and tests.
+
+Here is a sample `S.md` for a read-only walkthrough.
 
 ```markdown
 # Getting to know the project
 
-Work in read-only mode. Find the project instructions and source revision.
-Trace the requested feature from input to result.
-Identify existing implementations, the closest test, and how to run it.
-Compare the architecture documentation with actual calls.
-Separate verified facts from assumptions. Return a short Markdown
-summary in the chat with links to files and open questions.
+Work in read-only mode. Check `AGENTS.md` and the source revision.
+Find the requirements in `md_specs/` for the operation in my message.
+Trace that operation from entry point to outcome in `src/`.
+If several implementations exist, show which one actually runs.
+Compare the call path with the design in `docs/architecture/`.
+Find a test for this operation in `tests/` and tell me how to run it.
+Post a short Markdown summary in the chat with links to the files.
+Separate verified facts from assumptions and list open questions.
 Leave the files unchanged. Wait for a request to edit them.
 ```
 
-To troubleshoot the import issue, it’s sufficient to trace the file selection process, the call to the parser, and the error message. If the agent determines that the documentation refers to a removed module, ask for a working point of entry. To continue with the ongoing work, use the [last protocol session](#agent-work-journal).
+Suppose you start a new chat to investigate a diagram import failure. Your first message could be as short as this.
 
-For the new window, specify the tasks related to getting familiar with the project. Ask them to find the [example with the same user actions](#agent-ui-brief), the general template, and an example of an input error. The agent won’t be able to recognize one list of components at a time. Also, ask them where the buttons are located and where the focus should be moved after the command is executed.
+> Read `S.md` at the project root. Trace what happens when someone imports a damaged diagram. Where does the code decide whether to keep the current document open if it cannot read the file?
+
+Keep standing project rules in `AGENTS.md` and the steps for exploring the code in `S.md`. If you are resuming work, also give the agent the path to the [latest session log](#agent-work-journal) so it can see what was checked and on which revision.
+
+If you plan to add a dialog, ask the agent to find [an existing dialog with the same user actions](#agent-ui-brief), the shared template and an example of a validation error. A component list alone cannot tell the agent how the team arranges buttons or where keyboard focus goes after validation fails.
 
 !!! result-check "How to verify the result"
     Choose one statement from the agent’s report and open the specified file. Can it be seen from the call that the application is indeed using the found module? In the repository, both the old and new implementations can exist at the same time.

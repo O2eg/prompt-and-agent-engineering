@@ -8,7 +8,7 @@
 | 我可以结合自己的任务检查什么？ | 相关阅读 | 自我评价 |
 | --- | --- | --- |
 | **选择开发方法。**{data-practice="agent-method-fit"} 我把需求与自己提出的实现方案分开了。对于已知缺陷，我有能复现问题的例子。对于有争议的设计，我能指出哪项检查支持或推翻了我的假设。如果新功能需要确认，我和相关人员商定预期行为，在 `md_specs/` 的 Markdown 规格说明中记录下来，并附上验证示例。 | [选择方法](#agent-method-fit) · [示例规范](#agent-spec-example) · [验证你的设计决策](#agent-design-decision) | |
-| **开始与智能体协作。**{data-practice="agent-repo-instructions"} 新接手的智能体在 `AGENTS.md` 中找到了项目规则，并根据入门说明（例如 `S.MD`）确定了先读哪些文件。我无须复述之前的对话就能分配任务。 | [项目规则](#agent-repo-instructions) · [启动说明](#agent-session-warmup) | |
+| **开始与智能体协作。**{data-practice="agent-repo-instructions"} 新接手的智能体在 `AGENTS.md` 中找到了项目规则，并根据入门说明（例如 `S.md`）确定了先读哪些文件。我无须复述之前的对话就能分配任务。 | [项目规则](#agent-repo-instructions) · [启动说明](#agent-session-warmup) | |
 | **环境与权限。**{data-practice="agent-harness-design"} 我知道智能体可以运行哪条命令来验证改动，也知道它能读取哪些数据。例如，排查 CI 故障时，我允许它查看特定项目的日志。是否重新构建需要另行决定。 | [项目环境](#agent-harness-design) · [允许的操作](#agent-action-permissions) | |
 | **上下文的使用。**{data-practice="agent-context-window"} 我能指出修复问题需要查看哪些文件和日志行。在后续请求中，我给智能体提供相关片段和完整日志的路径。压缩上下文后，我会对照任务约束和之前的检查结果核对智能体的计划。 | [选择纳入上下文的词元](#agent-context-window) · [总词元使用量](#agent-context-cost) · [何时压缩对话内容](#agent-compact) | |
 | **验收。**{data-practice="agent-order-criteria"} 我按用户实际操作的方式验证了结果。如果任务是修复缺陷，我有一项在修复前失败、修复后通过的测试。 | [从用户的视角测试](#agent-order-criteria) · [测试两个版本](#agent-independent-verification) · [审查智能体的测试](#agent-test-audit) | |

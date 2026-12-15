@@ -3,6 +3,7 @@
 from html.parser import HTMLParser
 import json
 from pathlib import Path
+import re
 import unittest
 from xml.etree import ElementTree
 
@@ -86,6 +87,30 @@ class BookPage(HTMLParser):
 
 
 class EditionLinks(unittest.TestCase):
+    def test_skill_catalog_and_localized_textbook_links(self):
+        root = DIST.parent / "skills"
+        catalog = root / "README.md"
+        skills = sorted(root.glob("*/SKILL.md"))
+        self.assertTrue(skills)
+        entries = re.findall(r"\]\(([^)]+/SKILL\.md)\)", catalog.read_text(encoding="utf-8"))
+        self.assertCountEqual(entries, [path.relative_to(root).as_posix() for path in skills])
+
+        # Skills localize each English reference by changing only the language path.
+        headings = {lang: BookPage(DIST / lang / "book.html").headings for lang in LANGUAGES}
+        prefix = f"{SITE}en/book.html#"
+        for path in [catalog, *skills]:
+            with self.subTest(path=path):
+                content = path.read_text(encoding="utf-8")
+                links = {url for url in re.findall(r"\]\(([^)]+)\)", content)
+                         if url.startswith(SITE) or "book.html" in url}
+                self.assertTrue(links)
+                for link in links:
+                    self.assertTrue(link.startswith(prefix), link)
+                anchors = {link.removeprefix(prefix) for link in links}
+                for lang, available in headings.items():
+                    with self.subTest(language=lang):
+                        self.assertFalse(anchors - available)
+
     def test_static_search_and_sharing_metadata(self):
         editions = {code: f"{SITE}{code}/book.html" for code in LANGUAGES}
         alternates = {**editions, "x-default": SITE}

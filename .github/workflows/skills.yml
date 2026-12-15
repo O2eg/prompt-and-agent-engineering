@@ -1,0 +1,37 @@
+name: Check agent skills
+
+on:
+  pull_request:
+    paths:
+      - 'skills/**'
+      - 'tests/skills/**'
+      - 'tests/test_skill_trials.py'
+      - 'tests/test_edition_links.py'
+      - 'dist/*/book.html'
+      - '.github/workflows/skills.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'skills/**'
+      - 'tests/skills/**'
+      - 'tests/test_skill_trials.py'
+      - 'tests/test_edition_links.py'
+      - 'dist/*/book.html'
+      - '.github/workflows/skills.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check trial examples and score positive and negative controls
+        run: python3 -m unittest discover -s tests -p test_skill_trials.py -v
+      - name: Check the catalog and localized textbook links
+        run: python3 -m unittest discover -s tests -p test_edition_links.py -v

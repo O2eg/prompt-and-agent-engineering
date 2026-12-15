@@ -8,7 +8,7 @@
 | 내 작업에서 무엇을 확인할 수 있나요? | 관련 내용 | 나의 평가 |
 | --- | --- | --- |
 | **접근 방식 선택**{data-practice="agent-method-fit"} 요구 사항과 내가 제안한 구현 방식을 구분했습니다. 알려진 결함은 실패하는 예시로 재현했습니다. 설계에 이견이 있다면 어느 검사에서 내 가설이 맞거나 틀렸음이 드러났는지 보여 줄 수 있습니다. 새 기능에 승인이 필요할 때는 이해관계자와 동작을 합의하고 `md_specs/`의 Markdown 명세서에 검증 예시와 함께 기록했습니다. | [접근 방법 선택](#agent-method-fit) · [명세서 예시](#agent-spec-example) · [설계 결정 검증](#agent-design-decision) | |
-| **에이전트와 작업 시작하기.**{data-practice="agent-repo-instructions"} 새 에이전트가 `AGENTS.md`에서 프로젝트 규칙을 찾고 시작 지침(예를 들어 `S.MD`)을 따라 먼저 읽을 파일을 파악했습니다. 지난 대화를 다시 설명하지 않고도 작업을 맡길 수 있었습니다. | [프로젝트 규칙](#agent-repo-instructions) · [세션 시작 지침](#agent-session-warmup) | |
+| **에이전트와 작업 시작하기.**{data-practice="agent-repo-instructions"} 새 에이전트가 `AGENTS.md`에서 프로젝트 규칙을 찾고 시작 지침(예를 들어 `S.md`)을 따라 먼저 읽을 파일을 파악했습니다. 지난 대화를 다시 설명하지 않고도 작업을 맡길 수 있었습니다. | [프로젝트 규칙](#agent-repo-instructions) · [세션 시작 지침](#agent-session-warmup) | |
 | **환경과 권한**{data-practice="agent-harness-design"} 에이전트가 변경을 검증할 때 실행할 수 있는 명령과 접근할 수 있는 데이터를 알고 있습니다. 예를 들어 CI 실패를 조사할 때는 특정 프로젝트의 로그 읽기만 허용했습니다. 빌드를 다시 실행할지는 별도로 판단합니다. | [프로젝트 환경](#agent-harness-design) · [허용할 작업](#agent-action-permissions) | |
 | **문맥 예산**{data-practice="agent-context-window"} 수정에 필요한 파일과 로그의 해당 줄을 짚어 낼 수 있습니다. 후속 요청에서는 관련 부분만 발췌해 전체 로그 경로와 함께 에이전트에게 줍니다. 대화 압축 후에는 에이전트의 계획을 작업 제약과 이전 검증 결과에 비춰 확인합니다. | [문맥에 넣을 정보 선택](#agent-context-window) · [전체 토큰 사용량](#agent-context-cost) · [대화를 압축할 시점](#agent-compact) | |
 | **인수 검사**{data-practice="agent-order-criteria"} 사용자가 실제로 작업하는 방식으로 결과를 확인했습니다. 결함을 수정한 경우에는 수정 전에 실패하고 수정 후에 통과하는 테스트가 있습니다. | [사용자 관점에서 검증](#agent-order-criteria) · [두 버전 비교](#agent-independent-verification) · [에이전트가 작성한 테스트 검토](#agent-test-audit) | |

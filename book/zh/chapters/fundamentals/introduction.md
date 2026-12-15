@@ -46,7 +46,7 @@
 | 使用 AI 时保持独立解决问题的能力 | 明确[哪些决定需要自己参与](#agent-skill-priorities)，找出[哪一步需要提示](#agent-independence)，再[选一项练习](#agent-skill-practice)。 |
 | 把智能体当作导师 | [为智能体选择角色](#agent-learning-roles)，[请它评审你的方案](#agent-reverse-review)，再[换一道题检验自己的能力](#agent-learning-lab)。 |
 | 培养能独立工作的工程师 | [选择任务并决定提供多少帮助](#agent-mentoring-steps)。请开发者[自己阅读方法的接口约定](#agent-reading-docs)，过一段时间再[检查能否独立运用所学技能](#agent-mentoring-assessment)。 |
-| 整理项目结构，方便智能体参与开发 | 查看[项目目录结构](#agent-project-records)。写清[`AGENTS.md` 中的规则](#agent-repo-instructions)，说明[应该从哪里开始阅读代码](#agent-session-warmup)。 |
+| 整理项目结构，方便智能体参与开发 | 查看[项目目录结构](#agent-project-records)。写清[`AGENTS.md` 中的规则](#agent-repo-instructions)，在 [`S.md` 中说明阅读代码的顺序](#agent-session-warmup)。 |
 | 把已有的优秀实现提炼成可复用的规则 | 让智能体[比较多个示例](#agent-rule-examples)，[区分现行约定与历史遗留的特例](#agent-rule-exceptions)，再[在新会话中验证规则](#agent-rule-adoption)。 |
 | 给应用的图形用户界面（UI）添加对话框 | [比较两种布局](#agent-ui-composition)，[指定要使用的 UI 组件](#agent-ui-brief)，再[查看实际效果](#agent-ui-review)。最后[保存基准截图](#agent-ui-golden)。 |
 | 找出项目中与设计系统不一致的界面 | [请智能体检查各个界面](#agent-ui-audit)，找出共用组件尚未涵盖的状态，修复后[验证对话框的行为](#agent-ui-review)。 |
