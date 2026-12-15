@@ -15,10 +15,10 @@ En el ejercicio [orders.py](#agent-order-example), el operador necesita consulta
 
 | Regla | Ejemplo de aceptación |
 | --- | --- |
-| Busca un pedido según la tienda y el número del pedido. | Para el A-17, el programa muestra «Listo para recoger» en el Depot y «Enviado» en el Passage. Ambas consultas devuelven el código de salida 0. |
-| Ignora el caso y los espacios al inicio o al final del número de pedido. | La entrada `" a-17 "` corresponde a A-17. La entrada `b-04` corresponde al número almacenado `" B-04 "`. |
-| Limita la búsqueda únicamente a la tienda seleccionada. | Solo Depot tiene el pedido B-04. En Passage, esperamos que aparezca el mensaje «Pedido no encontrado» y el código de salida es 1. |
-| La consulta debe dejar intactos los pedidos. | Compara el contenido de la lista antes y después de cada llamada, tanto si encuentra el pedido como si devuelve un error. |
+| Buscar por tienda y número de pedido | Para A-17, el programa muestra «Listo para recoger» en Depot y «Enviado» en Passage. En ambos casos, el código de salida es 0. |
+| Ignorar las diferencias entre mayúsculas y minúsculas y los espacios al principio y al final del número | La entrada `" a-17 "` coincide con A-17. La entrada `b-04` coincide con el número guardado `" B-04 "`. |
+| Limitar la búsqueda a la tienda seleccionada | Solo Depot tiene el pedido B-04. Al buscarlo en Passage, el programa debe mostrar «Pedido no encontrado» y terminar con el código 1. |
+| Dejar intactos los registros de pedidos | Tanto si se encuentra el pedido como si no, el contenido de la lista debe coincidir con la copia anterior a la consulta. |
 
 **Lo que debe quedar a la discreción del autor.** La condición «considerando la tienda y el número» seguirá aplicándose cuando se cambie de una búsqueda basada en listas a una búsqueda basada en índices. Si no hay restricciones sobre cómo se almacenan los datos en las especificaciones, entonces la prueba de aceptación debería funcionar con ambas implementaciones.
 
@@ -35,11 +35,11 @@ Si se importan dos números a una sola «tienda», y estos dos números coincide
 !!! principle "Principio de ingeniería"
     Si todos los requisitos solo se verifican después de que la desarrollo esté completado, existe el riesgo de una comprensión incorrecta de los requisitos. Esto puede afectar el comportamiento del formulario de entrada, el código del servicio y los procesos de prueba. **Divide el trabajo en resultados, cada uno de los cuales puede ser evaluado por separado.** Para cada resultado, determina de antemano qué entradas son necesarias y cómo se pueden comprender las consecuencias de esas acciones.
 
-Un resultado tan pequeño y completo se denomina **incremento funcional**. Por ejemplo, en el caso de la importación de archivos CSV, el primer incremento podría ser una revisión preliminar. El usuario selecciona un archivo y observa las columnas y filas reconocidas. En esta etapa, la estructura base permanece inalterada. En este punto, se puede verificar si la codificación y los separadores han sido procesados correctamente.
+Una pequeña unidad de funcionalidad que se puede comprobar por separado se llama **incremento funcional**. En un importador de CSV, el primer incremento podría ser una vista previa. El usuario elige un archivo y ve las columnas que ha reconocido el importador y algunas filas de datos. Antes de guardar nada en la base de datos, ya puede comprobar si el importador ha interpretado bien la codificación y los separadores.
 
 El segundo incremento añade una acción de guardado a la vista de importación. Prueba tanto un archivo válido como uno con un error en la última línea. En cada caso, especifica el estado esperado de la base de datos y el mensaje que el usuario debe ver. Una vez que la función esté implementada, vincula las pruebas y los resultados de la revisión actual del código.
 
-La breve especificación para el procesamiento de los pedidos también establece dos condiciones independientes para la aceptación. El mismo número A-17 se aplica a los diferentes pedidos realizados en diferentes tiendas. Después de solicitar la información, es necesario comparar el estado con los registros de la tienda específicamente seleccionada, y verificar el contenido de todos los registros antes y después de la búsqueda. Solo el número de pedidos por sí solo no puede indicar si la búsqueda ha cambiado el estado.
+Veamos dos de las cuatro reglas de la [especificación de búsqueda de pedidos](#agent-spec-example). Ambas tiendas tienen un pedido con el número A-17. Primero, compara la respuesta del programa con el estado del pedido en la tienda seleccionada. Después, compara el contenido de todos los registros antes y después de la consulta. El programa podría devolver el estado correcto y aun así modificar un registro. Contar los registros no revelaría ese cambio.
 
 **Si los requisitos cambian.** Supongamos que el equipo decide mantener las filas válidas, incluso cuando otras filas no pasen la validación. Utiliza el mismo archivo de entrada para ilustrar tanto el comportamiento antiguo como el nuevo. Acuerden cuándo cambiar y actualizar las especificaciones, las pruebas, las instrucciones del formulario de carga y la documentación de importación. Expliquen cómo reenviar las filas corregidas, sin crear duplicados. Hasta que el equipo decida, pidan al agente que registre las preguntas pendientes y trabajen únicamente en las tareas que no dependen de la respuesta.
 

@@ -9,7 +9,7 @@ During training, the entire example is available in advance. How can we keep the
 In an autoregressive Transformer, a **causal mask** prevents each position from attending to later tokens. Each position can attend to itself and every position to its left. Even when the server processes several positions in parallel, the second position receives no information from the third. Other architectures, such as Mamba, use state space models. [Transformer](https://arxiv.org/abs/1706.03762) and [Mamba](https://arxiv.org/abs/2312.00752)
 
 !!! analogy "Everyday analogy"
-    Imagine two readers trying to piece together the events of a detective novel. One has a short summary of the story so far. The other can reopen an earlier chapter to compare a clue with a witness’s later account. Attention in a Transformer resembles the second approach. When processing a position, the model can refer back to earlier positions in the available context.
+    Imagine reading a mystery novel. In chapter five, a witness tells you when their train left. You can turn back to the timetable in chapter two to check the story, but you can’t peek at chapter six. In a Transformer, attention lets the model draw on earlier positions, while the causal mask blocks access to future tokens.
 
 What happens inside one block of a decoder that generates text? At the input, each token is represented by a vector, a list of numbers. This initial representation is called an [embedding](#6-embedding).
 

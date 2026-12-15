@@ -117,7 +117,7 @@
     "options": ["AGENTS.md","AGENT.md","S.MD","README.md"],
     "questions": [
       {"prompt":"튜토리얼 프로젝트의 루트 디렉터리에 있는 표준 프로젝트 지시문 파일은 무엇인가요?","answers":[0],"explanation":"루트 AGENTS.md는 현재 프로젝트 규칙과 검증 명령을 담고 있습니다.","revision":2},
-      {"prompt":"같은 디렉터리에서 어떤 인식된 파일이 일반 AGENTS.md보다 우선순위를 갖나요?","answers":[2],"explanation":"하나의 디렉터리 내에서 비어 있지 않은 AGENTS.override.md는 AGENTS.md보다 우선순위를 가집니다.","options":["AGENT.md","AGENTS.local.md","AGENTS.override.md","AGENTS.default.md"],"revision":2}
+      {"prompt":"프로젝트의 같은 디렉터리에 AGENTS.md와 다른 지침 파일이 있고 두 파일 모두 비어 있지 않습니다. Codex가 AGENTS.md 대신 읽는 파일은 무엇인가요?","answers":[2],"explanation":"Codex는 프로젝트의 각 디렉터리에서 AGENTS.override.md를 먼저 찾습니다. 이 파일이 있고 내용이 비어 있지 않으면 해당 파일을 읽고 같은 디렉터리의 AGENTS.md는 건너뜁니다.","options":["AGENT.md","AGENTS.local.md","AGENTS.override.md","AGENTS.default.md"],"revision":2}
     ]
   },
   "records": {
@@ -272,7 +272,7 @@
     "options": ["매장 및 정규화된 주문 번호","대소문자를 구분하지 않은 주문 번호만 사용","주문 상태와 주문 번호의 원래 표기","매장 및 주문 번호 길이"],
     "questions": [
       {"prompt":"A-17이 두 번 나타날 때 연습 데이터에서 주문을 식별하는 것은 무엇인가요?","answers":[0],"explanation":"두 매장 모두 해당 번호를 사용합니다. 매장 식별이 기록을 구분하며, 정규화가 대소문자와 주변 공백을 처리합니다.","revision":2},
-      {"prompt":"주문 B-04는 Depot에만 존재합니다. 담당자가 Passage를 선택하고 B-04를 입력하면 조회 결과는 무엇인가요?","answers":[2],"explanation":"조회 범위는 선택한 매장으로 한정됩니다. Depot에 B-04가 있어도 Passage에서 조회하면 일치하는 주문이 없어야 합니다.","options":["Depot의 B-04 상태","Passage의 A-17 상태","Passage에서의 불일치","전체 체인에서의 일치"],"revision":2}
+      {"prompt":"B-04 주문은 Depot 매장에만 있습니다. 담당자가 Passage 매장을 선택하고 B-04를 입력하면 어떤 결과가 나와야 할까요?","answers":[2],"explanation":"선택한 매장에서만 주문을 조회합니다. Depot에 같은 번호의 주문이 있어도 Passage에서 찾은 결과로 표시해서는 안 됩니다.","options":["Depot의 B-04 주문 상태","Passage의 A-17 주문 상태","Passage에서 ‘주문을 찾을 수 없음’ 표시","전체 매장의 일치 항목 목록"],"revision":2}
     ]
   },
   "harness-diagnosis": {
@@ -511,9 +511,9 @@
     ]
   },
   "harness-surfaces": {
-    "options": ["먼저 데이터베이스에 새로운 값이 어떻게 저장되는지 확인해 볼 수 있습니다.","UI가 요청을 만드는 과정","또한 서버의 캐시가 업데이트되는 데 걸리는 시간도 측정할 수 있습니다.","마지막으로 데이터를 저장한 후 다시 데이터를 읽는 행동을 분석할 수도 있습니다."],
+    "options": ["데이터베이스에 새 이름을 저장하는 과정","UI에서 요청을 구성하는 과정","서버 캐시를 갱신하는 데 걸리는 시간","저장 후 프로젝트를 다시 읽어 오는 과정"],
     "questions": [
-      {"prompt":"사용자가 새 프로젝트 이름으로 ‘Beta’를 입력했지만 브라우저는 API에 이전 이름인 ‘Alpha’를 전송했습니다. 어디에서 원인을 찾기 시작할까요?","answers":[1],"explanation":"브라우저를 닫았을 때 이미 차이가 나타납니다. 먼저 폼 필드에서 입력된 값이 어떻게 요청으로 전달되는지 살펴보겠습니다.","draftRevision":2},
+      {"prompt":"사용자가 프로젝트 이름을 ‘Alpha’에서 ‘Beta’로 바꿨는데 브라우저가 API에 보낸 요청에는 ‘Alpha’가 들어 있습니다. 어디부터 조사해야 할까요?","answers":[1],"explanation":"브라우저가 보낸 요청에 이미 이전 이름이 들어 있습니다. 화면에서 입력한 값이 요청에 담기기까지의 과정을 먼저 추적하세요.","draftRevision":2},
       {"prompt":"이벤트가 발생한 뒤 10초 이내에 지정한 수신자에게 이메일이 정확히 한 통 도착해야 합니다. 여러 테스트가 동시에 같은 테스트 메일함을 씁니다. 어떤 검사로 요구 사항을 확인할 수 있을까요?","answers":[2],"explanation":"이벤트 ID로 이번 실행의 메일만 골라내고 관찰 시간이 끝날 때까지 기다리세요. 2초째에 첫 메일이 도착한 뒤 5초째에 중복 메일이 올 수 있습니다. 마지막에 메일 수와 수신자를 확인하세요.","options":["첫 번째 이메일이 전송된 직후, 이벤트 ID와 수신자를 비교해야 합니다.","10초 이내에 수신자에게 전송된 모든 이메일을 계산해야 합니다.","10초 동안 해당 이벤트 ID로 도착한 메일을 모두 찾아 개수와 수신자를 확인합니다","애플리케이션 로그에서, ID와 수신자를 기준으로 전송된 이메일의 수를 비교해야 합니다."],"draftRevision":3}
     ]
   },

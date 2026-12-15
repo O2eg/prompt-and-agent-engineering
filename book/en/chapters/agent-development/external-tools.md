@@ -88,7 +88,7 @@ for shop, number in [("depot", "b-04"), ("passage", "B-04"), ("passage", " a-17 
     print(shop, repr(number), (status, calls), (direct, 1))
 ```
 
-Run `python3 compare_tools.py`. In the first line of output, the result is presented in the form of a list, along with the number of calls made. In the second line, the same values are presented for the brute-force search.
+Run `python3 compare_tools.py`. Each line shows one request. The first tuple gives the result and call count for the paginated search with `list_orders`. The second gives the same information for a direct lookup with `find_order`.
 
 | Request | Reference answer | Calls to `list_orders` | Calls to `find_order` |
 | --- | --- | ---: | ---: |
@@ -96,17 +96,17 @@ Run `python3 compare_tools.py`. In the first line of output, the result is prese
 | `passage / B-04` | Order not found (`None`) | 1 | 1 |
 | `passage / ' a-17 '` | Shipped | 1 | 1 |
 
-**What was measured?** Both viewing the list of orders and searching by number provided accurate answers to all three questions. In the first scenario, the list initially shows A-17, although the operator actually needs B-04. When searching for a missing number, you should wait until the last page is displayed.
+**What did we measure?** Both approaches returned the expected result for all three requests. For the first request, `list_orders` returns A-17 on the first page and B-04 on the second. To establish that an order is missing, the scan must reach the end of the list.
 
-**What will change when the page size is increased?** In the copy of the example, set `page_size=2` in the `list_orders` definition. The trimming boundary and the starting point of the next page are calculated from the same `end` value. Now, for `depot / b-04`, both tools only need to make one call each time. Did the agent obtain the same amount of data?
+**What changes if you increase the page size?** In your copy of the example, set `page_size=2` in the definition of `list_orders`. The same value, `end`, determines where the current slice ends and the next page begins. Both tools now need just one call for `depot / b-04`. Do they return the same amount of data?
 
-In the `scan` function, immediately after `page, offset = list_orders(store, offset)`, insert `print(page)` with the same indentation. Repeat the `python3 compare_tools.py` command and check the first page. There are both A-17 and B-04 on that page. The point call returned only the status of B-04. Remove the temporary print statements. Try increasing the number of orders and the size of the page separately. The number of calls and the amount of unnecessary data can vary in different directions.
+In `scan`, insert `print(page)` immediately after `page, offset = list_orders(store, offset)` at the same indentation level. Run `python3 compare_tools.py` again. The first page contains both A-17 and B-04, while the direct lookup returns only the status of B-04. Remove the temporary print statement. Try increasing the number of orders and the page size separately. Fewer calls can mean more irrelevant data.
 
-**What should be checked with the agent already?** The script `compare_tools.py` calculates the number of calls to search functions, without involving the model. To determine which tool the agent is better at handling, you need to conduct separate tests.
+**What still needs to be tested with an agent?** The `compare_tools.py` script counts calls to the lookup functions without using a model. Run a separate experiment to find out which tool the agent uses more effectively.
 
-1. For all executions, use the same model, identical instructions, operator permissions, time limits, and tokens. Write down the correct answers for each query in advance. In one group of executions, only the tool for viewing the list `list_orders` should be used; in another group, only the tool for searching by number `find_order` should be used.
-2. Provide the agent with the same tasks in both groups. Include the request B-04 in the passage (since there is no such order). Also include the request A-17, without specifying the store. If the operator has access to both stores and neither store is selected, the agent should ask for clarification regarding which store is being referred to.
-3. Write down the percentage of correct sources, the number of calls and repetitions, the actual number of input and output tokens from the model’s statistics, and the time taken to receive a response in the `md_protocols/20261211T130000Z-order-tools-eval.md` file.
+1. Keep the model, instructions, operator permissions, time limit and token budget the same across runs. Record the expected outcome for each request in advance. Give the agent access to only `list_orders` in one group of runs and only `find_order` in the other.
+2. Give the agent the same tasks in both groups. Include a request for B-04 at Passage, where that order does not exist. Also ask for A-17 without specifying a store. If the operator has access to both stores and neither is selected, the agent should ask which one to use.
+3. In `md_protocols/20261211T130000Z-order-tools-eval.md`, record the percentage of correct outcomes, the number of calls and retries, the actual input and output token counts from the model’s usage data and the time until an answer is accepted.
 
 If you have changed the description of the search tool, check how the agent uses it in new queries. Count both methods if the agent provides a correct answer and adheres to the operator’s access restrictions. [Examples of scoring tools](https://www.anthropic.com/research/writing-tools-for-agents)
 

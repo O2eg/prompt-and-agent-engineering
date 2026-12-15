@@ -35,20 +35,20 @@
     ],
     "questions": [
       {
-        "prompt": "At the beginning of the week, three changes are expected. Over the next four days, agents will report five new changes each day. The team will complete the review of four changes. How many changes remain at the end of the fourth day, assuming no changes are withdrawn?",
+        "prompt": "Three changes are awaiting review at the start of the week. On each of the next four days, agents submit five new changes and the team reviews four. If no changes are withdrawn, how many are still awaiting review at the end of day four?",
         "answers": [2],
-        "explanation": "In four days, 20 changes have been reported, and 16 have been accepted. Three of the original changes have been added, along with four more changes. Seven changes are expected to be reviewed."
+        "explanation": "The agents submit 20 changes and the team reviews 16. The queue grows by four, from three to seven."
       },
       {
-        "prompt": "One agent is responsible for canceling the reservation, while another agent is responsible for sending the confirmation message again in case of any failures. Their files do not overlap with each other. What needs to be agreed upon before implementing this parallel approach?",
+        "prompt": "One agent is adding a way to cancel a booking. Another is adding retries for booking confirmations that fail to send. They will edit different files. What should they agree on before starting work in parallel?",
         "options": [
-          "What should be done regarding the resending of confirmation messages after the reservation is canceled?",
-          "In what order should reports on local tests be published?",
-          "How should the files be divided between the two working copies?",
-          "Which agent should be the first to complete the preparation for their branch?"
+          "What should happen to a pending retry if the booking is canceled?",
+          "In what order should the agents publish their local test results?",
+          "How should they split the files between the two working copies?",
+          "Which agent should finish preparing their Git branch first?"
         ],
         "answers": [0],
-        "explanation": "Both of these tasks affect the fate of one confirmation message. Without a general rule, local tests may still be carried out, but the user will receive an email regarding the cancellation of the reservation."
+        "explanation": "Both changes affect the same confirmation. Each feature can pass its own tests, yet a retry could still send a booking confirmation after the customer cancels."
       }
     ]
   },

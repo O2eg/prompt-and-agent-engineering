@@ -67,14 +67,14 @@ The four executions of `orders.py` verified the results of the search command. T
 
 Suppose an operator at Passage copies the order number from a receipt. The search field now contains `' a-17 '` (the quotes mark the boundaries of the input). The order exists. The [lookup specification](#agent-spec-example) defines the same comparison procedure for both stores. Let’s see whether our acceptance checks catch a bug in this particular combination of conditions.
 
-Place the working [orders.py](#agent-order-example), [test_orders.py with four tests](#agent-script-parity), and [check_readonly.py](#agent-acceptance-evidence) in a separate folder. Start from the line `key = number_key(number)` **within `find_status`**. For this exercise, just replace it with its equivalent code.
+In a separate directory, place a working copy of [orders.py](#agent-order-example), [test_orders.py with four tests](#agent-script-parity) and [check_readonly.py](#agent-acceptance-evidence). To introduce a deliberate bug, change just the line `key = number_key(number)` **inside `find_status`** as shown below.
 
 ```diff
 -    key = number_key(number)
 +    key = number_key(number) if store == "depot" else number.casefold()
 ```
 
-Now, in Passage, when searching, the spaces entered by the operator are also preserved. Before executing each command, you can predict the result of that command.
+The lookup now keeps any leading and trailing spaces in the order number the operator enters at Passage. Predict the result of each command before running it.
 
 | Command | Working version | Version with the modified line |
 | --- | --- | --- |
@@ -82,9 +82,9 @@ Now, in Passage, when searching, the spaces entered by the operator are also pre
 | `python3 check_readonly.py` | Records unchanged | Records unchanged |
 | `python3 orders.py --store passage --number ' a-17 '` | “Shipped”, exit code 0 | “Order not found”, exit code 1 |
 
-The existing tests input the number with spaces only in the Depot. In Passage, the number is entered without spaces. The script `check_readonly.py` checks whether the records related to orders have changed after the search. Record both versions of `orders.py`, the command used to find the number with spaces, and the program’s responses in Markdown protocol format in `md_protocols/`.
+The existing tests try an order number with spaces only at Depot. At Passage they use a number without spaces. The `check_readonly.py` script checks whether the lookup changes any order records. In a Markdown file under `md_protocols/`, record both versions of `orders.py`, the command that looks up the number with spaces and the output from each version.
 
-**Where should we take the reference for the fifth test from?** Suppose the test calculates the expected code based on the output of the broken `find_status` function. This function will return `None`, and the test will assume that we need to wait for code 1. For `passage / " a-17 "`, compare the two ways of checking it.
+**How should you determine the expected result for the fifth test?** Suppose the test derives the expected exit code from the faulty `find_status` function itself. The function returns `None`, so the test expects exit code 1. Compare the two ways of checking the result for `passage / " a-17 "`.
 
 ```{.text .ascii-diagram role="img" aria-label="The bug produces exit code 1. An expected value computed by the same lookup also gives 1 and the test passes. The specification for A-17 requires 0 and Shipped, so an independent test fails."}
 passage / " a-17 "  -->  “Order not found”, exit code 1
@@ -100,14 +100,14 @@ The specification says to ignore leading and trailing spaces in the order number
 
 ### A fifth test for spaces around the order number {#agent-regression-suite}
 
-In the experimental copy of `orders.py`, the function `find_status` stores spaces at the ends of the order numbers when searching in the Passage store. Four previous tests have passed this flaw. Keep this flaw in the code until the first test is run again. Add the method below at the end of the `OrderLookupTests` class in the [test_orders.py file with the four tests](#agent-script-parity).
+In the experimental copy of `orders.py`, `find_status` fails to strip spaces from the order number at Passage. The four existing tests miss this bug. Leave it in place for the first run of the new test. Add the method below at the end of the `OrderLookupTests` class in [test_orders.py](#agent-script-parity).
 
 ```python
     def test_spaces_in_passage_input(self):
         self.check_lookup("passage", " a-17 ", "Shipped", 0)
 ```
 
-Run `python3 -m unittest -v test_orders`. Out of the five tests, only the new one fails. The search command returns code 1 instead of 0. Restore the line `key = number_key(number)` and run the test again. Now, all five tests have been executed. Move the updated `test_orders.py` file from the experimental copy to the working project, alongside the corrected `orders.py` file. Run the tests there again. With this set of tests, you can verify the following changes.
+Run `python3 -m unittest -v test_orders`. Only the new test should fail because the lookup command exits with code 1 instead of 0. Restore `key = number_key(number)` and rerun the suite. All five tests should now pass. Copy the updated `test_orders.py` into the working project alongside the correct `orders.py` and run the suite there too. Keep these tests for future changes.
 
 !!! result-check "How to verify the result"
     Open the `unittest` report for `test_spaces_in_passage_input`. The test should fail because the lookup at Passage mishandles leading or trailing spaces in the order number. If it fails while importing the module, it never gets as far as the lookup.
@@ -115,7 +115,7 @@ Run `python3 -m unittest -v test_orders`. Out of the five tests, only the new on
 ### Checking the acceptance tests themselves {#agent-verifier-audit}
 
 !!! principle "Engineering principle"
-    A too strict test may reject a correct solution. **You should verify the behavior described in the specification. For example, if it’s only important to have a status for the order, then it’s acceptable to have a brute-force search as well as an index-based search.** In this case, changing the algorithm internally doesn’t require rewriting the acceptance criteria.
+    An overly strict test can reject a correct solution. **Test the behavior the specification requires.** If the only requirement is to return the correct order status, both a sequential scan and an index lookup are valid. You can switch algorithms without changing the acceptance criteria.
 
 Give the agent responsible for acceptance the specification and the existing tests. The five tests already cover all four combinations of the two stores and order numbers A-17 and B-04. For an independent check, vary one more input condition allowed by the specification. In a separate session, ask another agent to derive the expected status from the original order records. Compare that answer with the lookup rules agreed with the operator.
 
@@ -136,8 +136,8 @@ If the agent suggested that the expected status of the order should be changed d
 
 | How the check can fail | How to detect it before release |
 | --- | --- |
-| Accepted a program with a known bug | Request for `" a-17 "` in both versions of the passage, as mentioned above. In the version with errors, we will get “Order not found”. In the corrected version, we will get “Shipped”. |
-| Rejected a correct program | Imagine that the search mechanism builds an index based on the store and the number. If the specification promises a correct status, then the test should consider both the index and the list of items being tested. The requirement to call a function a certain number of times needs to be justified separately. |
+| Accepted a program with a known bug | Look up `" a-17 "` at Passage in both versions. The defective version prints “Order not found”. The corrected version prints “Shipped”. |
+| Rejected a correct program | Suppose the program now looks up orders in an index keyed by store and order number. If the specification requires the correct status, both the index and a list scan should pass. A test that requires a particular number of function calls needs a separate justification. |
 
 The agreement with the user determines whether an extra test case is fair. If the specification says nothing about internal hyphens in order numbers, a hidden test that imposes a new rule about hyphens adds a requirement after the fact. A missed case also tells you nothing about the author’s intentions. The term *reward hacking* describes getting a high score by taking advantage of the evaluation method while leaving the actual task unsolved. A gap between public and held-out test results is a reason to investigate.
 

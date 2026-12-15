@@ -27,16 +27,16 @@
   },
   "autonomy-coverage": {
     "options": [
-      "Complete the task and postpone the testing of duplicates until the next target is reached",
-      "Raise the target to 95% and pick the longest uncovered functions",
-      "Repeat the measurement on the same tests and confirm the stability of the percentage",
-      "Add the testing of duplicates, and show the results with and without defects"
+      "Finish the task and defer the duplicate-page test until the next milestone",
+      "Raise the target to 95% and focus on the longest untested functions",
+      "Repeat the same tests to confirm that coverage stays at 92%",
+      "Add a duplicate-page test and run it on both correct and defective versions"
     ],
     "questions": [
       {
-        "prompt": "The agent has achieved 92% of the target, which is 90%. Upon request, it is also necessary to detect duplicate entries on the page. This case has not yet been tested. Time remains in the budget. How should we proceed?",
+        "prompt": "The agent raised line coverage to 92%, exceeding the 90% target. The assignment also requires a test that catches the importer saving a page twice. That test is still missing, and there is time left. What should the agent do?",
         "answers": [3],
-        "explanation": "The coverage target has been met, but a required scenario still needs a test. Checking for duplicates matters even if it covers no additional lines."
+        "explanation": "The numerical target has been met. Detecting duplicate pages is still a requirement, even if the new test exercises no additional lines."
       },
       {
         "prompt": "Coverage is at 89%. Exercising two more lines would meet the agreed target, but that requires a failure in an external library. The test environment cannot reproduce the failure yet. The agent may change neither the application nor the coverage settings. What should it submit for review?",

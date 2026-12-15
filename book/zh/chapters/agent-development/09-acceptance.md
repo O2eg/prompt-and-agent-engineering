@@ -67,14 +67,14 @@ print("Order records unchanged after a hit and a miss")
 
 假设 Passage 的操作员从收据中复制了订单号。此时，搜索字段中包含了 `' a-17 '`（引号标出了输入的范围）。该订单确实存在。[查找规范](#agent-spec-example)为两个门店定义了相同的比较流程。让我们看看我们的验收检查是否能发现这种特定条件组合中的错误。
 
-在单独的目录中放入能正常运行的 [orders.py](#agent-order-example)、[含四项测试的 test_orders.py](#agent-script-parity) 和 [check_readonly.py](#agent-acceptance-evidence)。找到 `key = number_key(number)` 这一行，确认它**位于 `find_status` 函数内部**。本练习只需要将这一行替换成等价代码。
+在单独的目录中放入能正常运行的 [orders.py](#agent-order-example)、[含四项测试的 test_orders.py](#agent-script-parity) 和 [check_readonly.py](#agent-acceptance-evidence)。在 **`find_status` 函数内部**找到 `key = number_key(number)`。为了故意引入一个缺陷，按下面的方式只修改这一行。
 
 ```diff
 -    key = number_key(number)
 +    key = number_key(number) if store == "depot" else number.casefold()
 ```
 
-现在，在 Passage 中搜索时，操作员输入的空格也会被保留下来。在执行每个命令之前，你可以预测该命令的结果。
+现在，查询 Passage 的订单时，函数会保留操作员输入的订单号首尾的空格。先预测每条命令的结果，再运行命令。
 
 | 命令 | 工作版本 | 修改了行内容的版本 |
 | --- | --- | --- |
@@ -82,9 +82,9 @@ print("Order records unchanged after a hit and a miss")
 | `python3 check_readonly.py` | 记录保持不变 | 记录保持不变 |
 | `python3 orders.py --store passage --number ' a-17 '` | “已发货”，退出码 0 | “未找到订单”，退出码 1 |
 
-现有的测试在 Depot 中输入的数是带有空格的。而在 Passage 中，输入的数是没有空格的。脚本 `check_readonly.py` 用于检查在搜索之后与订单相关的记录是否发生了变化。将 `orders.py` 的两个版本、用于查找带有空格的数的命令，以及程序的响应都以 Markdown 协议格式存储在 `md_protocols/` 目录下。
+现有测试只在 Depot 查询了首尾带空格的订单号，在 Passage 查询的订单号没有空格。`check_readonly.py` 负责检查查询是否改动了订单记录。请在 `md_protocols/` 目录中用 Markdown 记录两个版本的 `orders.py`、查询带空格订单号的命令以及两个版本各自的输出。
 
-**我们应该从哪里获取第五次测试的参考依据？** 假设测试根据损坏的 `find_status` 函数的输出来计算预期的代码。这个函数会返回 `None`，因此测试会假设我们需要等待代码 1 的处理。对于 `passage / " a-17 "`，比较一下两种检查方式。
+**如何确定第五项测试的预期结果？** 假设测试用有缺陷的 `find_status` 本身的返回值来推算预期退出码。函数返回 `None`，于是测试把 1 当作预期退出码。对于 `passage / " a-17 "`，比较下面两种验证方法。
 
 ```{.text .ascii-diagram role="img" aria-label="该错误产生退出代码 1。通过相同的查找方法计算出的预期值也是 1，因此测试通过。A-17 的规范要求为 0 且已发货，所以单独的测试失败了。"}
 passage / " a-17 "  -->  “未找到订单”，退出码 1
@@ -100,14 +100,14 @@ passage / " a-17 "  -->  “未找到订单”，退出码 1
 
 ### 第五项测试 检查订单号首尾的空格 {#agent-regression-suite}
 
-在 `orders.py` 的实验版本中，函数 `find_status` 在在 Passage 门店中搜索时，会在订单号的末尾存储空格。之前的四次测试已经发现了这个缺陷。请将这个缺陷保留在代码中，直到再次运行第一次测试为止。请在 [test_orders.py](#agent-script-parity) 文件中的 `OrderLookupTests` 类的末尾添加以下方法()。
+在实验用的 `orders.py` 中，`find_status` 查询 Passage 的订单时没有去掉输入的订单号首尾的空格。原有的四项测试都没能发现这个缺陷。先保留缺陷，等新测试运行一次后再修复。把下面的方法添加到 [test_orders.py](#agent-script-parity) 中 `OrderLookupTests` 类的末尾。
 
 ```python
     def test_spaces_in_passage_input(self):
         self.check_lookup("passage", " a-17 ", "已发货", 0)
 ```
 
-运行 `python3 -m unittest -v test_orders`。在五个测试中，只有新的测试失败了。搜索命令返回的是代码 1，而不是 0。恢复 `key = number_key(number)` 这一行，然后再次运行测试。现在，所有五个测试都已经执行完毕。将更新后的 `test_orders.py` 文件从实验版本移动到工作项目中，同时将修正后的 `orders.py` 文件也一并移入。再次在那里运行测试。通过这组测试，你可以验证以下更改。
+运行 `python3 -m unittest -v test_orders`。五项测试中应该只有新增的测试失败，因为查询命令的退出码应为 0，实际却是 1。把改动的那行代码恢复为 `key = number_key(number)`，再运行一次。现在五项测试应该全部通过。把更新后的 `test_orders.py` 复制到实际项目中，与正确的 `orders.py` 放在同一目录下，再运行一次测试。以后修改代码时可以复用这组测试。
 
 !!! result-check "如何验证结果"
     打开关于 `test_spaces_in_passage_input` 的 `unittest` 报告。该测试应该会失败，因为在对 Passage 进行查找时，对订单号中的前导或尾随空格的处理不当。如果在导入模块时测试就失败了，测试就不会继续进行到查找步骤。
@@ -115,7 +115,7 @@ passage / " a-17 "  -->  “未找到订单”，退出码 1
 ### 如何检验验收测试本身 {#agent-verifier-audit}
 
 !!! principle "工程原则"
-    过于严格的测试可能会拒绝一个正确的解决方案。**你应该验证规范中描述的行为。例如，如果仅仅需要订单的状态信息，使用暴力搜索以及基于索引的搜索都是可以接受的。**此时，内部修改算法不需要重新编写验收标准。
+    过于严格的测试可能会拒绝正确的实现。**验收测试应检查规范要求的行为。** 如果只要求返回正确的订单状态，逐条扫描记录和按索引查找都符合要求。这样，即使更换查找算法，也无需改写验收标准。
 
 请让负责验收的智能体了解相关规范和现有的测试。这五项测试已经涵盖了两个门店和订单号 A-17 以及 B-04 的所有四种组合情况。为了进行独立的检查，可以修改一个由规范允许的输入条件。在另一个会话中，请另一位智能体从原始的订单记录中推导出预期的状态。将那个结果与与操作员协商一致的查找规则比较。
 
@@ -136,8 +136,8 @@ echo $?
 
 | 检查可能会出错的情况 | 如何在产品发布之前进行检测 |
 | --- | --- |
-| 接受了一个存在已知漏洞的程序 | 用两个版本分别在 Passage 查询 `" a-17 "`。有缺陷的版本应显示“未找到订单”，修复后的版本应显示“已发货”。 |
-| 拒绝了一个正确的程序 | 想象一下，测试机制是根据存储方式和数量来构建索引的。如果规格说明承诺了正确的状态，测试就应该同时考虑索引以及被测试的项目列表。关于需要调用某个函数的次数这一要求，也需要单独进行说明和解释。 |
+| 让有已知缺陷的程序通过了验收 | 用两个版本分别在 Passage 查询 `" a-17 "`。有缺陷的版本应显示“未找到订单”，修复后的版本应显示“已发货”。 |
+| 拒绝了正确的实现 | 假设程序预先按门店和订单号建立索引。如果规范只要求返回正确的订单状态，按索引查找和逐条扫描记录这两种实现都应通过测试。若要限定某个内部函数的调用次数，还得单独说明理由。 |
 
 额外测试是否合理，要看事先与用户达成了什么约定。如果规格说明没有规定怎样处理订单号中间的连字符，隐藏测试就不应事后增加这条要求。漏测一个场景也不能说明作者有什么意图。所谓 *reward hacking*，是指利用评估方式的漏洞得到了高分，实际任务却仍未解决。公开测试和预留测试的结果差异明显时，值得进一步调查原因。
 

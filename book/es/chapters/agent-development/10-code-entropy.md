@@ -146,11 +146,11 @@ def warehouse_label(store, number):
     return None
 ```
 
-Llama al comando `python3 -c "from warehouse import warehouse_label; print(repr(warehouse_label('passage', ' a-17 ')))"`. El almacén devolverá `None`. Bajo las mismas condiciones, el soporte para los pedidos sigue estando disponible. El almacén tiene una segunda regla, ligeramente diferente, para realizar comparaciones.
+Ejecuta `python3 -c "from warehouse import warehouse_label; print(repr(warehouse_label('passage', ' a-17 ')))"`. La consulta del almacén devuelve `None`, aunque el equipo de soporte encuentra el pedido con los mismos datos. Ambas consultas eliminan los espacios de los extremos, pero solo la de soporte ignora las diferencias entre mayúsculas y minúsculas.
 
-Antes de arreglar el módulo de envío, ejecuta `python3 -m unittest -v test_orders`. Todas las cinco pruebas pasan, aunque acabamos de reproducir un error. ¿Qué función se utiliza para resolver este problema?
+Antes de corregir el módulo del almacén, ejecuta `python3 -m unittest -v test_orders`. Las cinco pruebas pasan, aunque acabas de reproducir el fallo. ¿Qué función ponen a prueba?
 
-**En primer lugar, corrija el comportamiento del sistema.** Guarda el archivo de parcheo como `case.patch`, y utiliza el comando `patch -p0 < case.patch` para aplicarlo. Ahora, ambas partes del proceso de comparación manejan los espacios y la sensibilidad al caso de la misma manera.
+**Corrige primero el comportamiento.** Guarda el parche como `case.patch` y ejecuta `patch -p0 < case.patch`. Ahora la consulta del almacén trata los espacios y las mayúsculas de la misma forma en ambos lados de la comparación.
 
 ```diff
 --- warehouse.py
@@ -164,17 +164,17 @@ Antes de arreglar el módulo de envío, ejecuta `python3 -m unittest -v test_ord
      return None
 ```
 
-**¿Qué probamos utilizando los cinco pruebas?** Repite el comando `python3 -m unittest -v test_orders`. El resultado es el mismo. Los cinco pruebas ejecutan el comando desde `orders.py`. Ninguno de ellos llama a `warehouse_label`. Por lo tanto, basándose en estos resultados, es imposible determinar si hemos solucionado el error en el código.
+**¿Qué comprueban las cinco pruebas?** Vuelve a ejecutar `python3 -m unittest -v test_orders`. Las cinco pruebas siguen pasando. Todas ejecutan el comando de `orders.py` y ninguna llama a `warehouse_label`. Por tanto, sus resultados no bastan para saber si se ha corregido el fallo del almacén.
 
-Antes del segundo parche, repite el comando con `repr`, reemplazando las llamadas de la tabla una tras otra. Anota los resultados reales. Los paréntesis en el resultado de `repr` ayudan a indicar los espacios al final de los números.
+Antes de aplicar el segundo parche, repite el comando anterior con cada llamada de la tabla dentro de `repr`. Anota los resultados. Las comillas permiten distinguir el espacio inicial de `' B-04 '`. En la etiqueta, el espacio final queda justo antes de los dos puntos.
 
 | Argumento para `repr` | Resultado esperado después de `case.patch` |
 | --- | --- |
 | `warehouse_label('passage', ' a-17 ')` | `'A-17: Enviado'` |
-| `warehouse_label('depot', 'b-04')` | `' B-04: En preparación'` |
+| `warehouse_label('depot', 'b-04')` | `' B-04 : En preparación'` |
 | `warehouse_label('passage', 'b-04')` | `None` |
 
-**Ahora, combine las reglas para comparar los números.** Guarda la segunda edición como `warehouse.patch`, y ejecuta `patch -p0 < warehouse.patch` sobre la primera edición. Para comparar los números, utiliza el `number_key` preparado. El número a imprimir debe seguir siendo el que se encuentra en el registro.
+**Unifica la regla de comparación.** Guarda el segundo parche como `warehouse.patch` y aplícalo sobre el primero con `patch -p0 < warehouse.patch`. Usa la función `number_key` para comparar los números e imprime el número tal como figura en el registro.
 
 ```diff
 --- warehouse.py

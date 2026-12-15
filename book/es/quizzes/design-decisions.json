@@ -27,16 +27,16 @@
   },
   "design-pressure": {
     "options": [
-      "Dos intentos, teniendo en cuenta el número de intentos realizados por el planificador",
-      "Tres intentos, teniendo en cuenta el límite de intentos en un solo intento",
-      "Cinco intentos, teniendo en cuenta los límites combinados de ambos componentes",
-      "Seis intentos, teniendo en cuenta tres intentos por intento"
+      "Dos, uno por cada ejecución de la tarea",
+      "Tres, el límite de una sola ejecución",
+      "Cinco, la suma de los dos límites",
+      "Seis, tres por cada una de las dos ejecuciones"
     ],
     "questions": [
       {
-        "prompt": "El planificador ejecuta el proceso de carga del archivo hasta dos veces, incluyendo el primer intento. Durante cada intento, el controlador puede realizar hasta tres intentos para acceder al almacenamiento, incluyendo el primer intento. El contador del controlador se restablece después de cada intento. Ambos componentes han agotado sus límites. ¿Cuántos intentos realizó el controlador en total durante ambos intentos?",
+        "prompt": "Supongamos que el planificador permite hasta dos ejecuciones de una tarea de subida de archivos, incluida la primera. Al iniciar cada ejecución, el controlador pone su contador a cero y dispone de hasta tres intentos de contactar con el servicio de almacenamiento, incluido el primero. Si se agotan ambos límites, ¿cuántos intentos hace el controlador en total?",
         "answers": [3],
-        "explanation": "Dos intentos con tres intentos cada uno resultan en 2 × 3 = 6 intentos. No es posible determinar cuántas solicitudes realmente llegaron al almacenamiento, basándose en estos contadores. Por ejemplo, la conexión podría interrumpirse antes de que se pudiera enviar la solicitud.",
+        "explanation": "Dos ejecuciones con tres intentos cada una suman 2 × 3 = 6 intentos. Los contadores no indican cuántas solicitudes llegaron al servicio de almacenamiento. Por ejemplo, la conexión pudo cortarse antes de enviar la solicitud.",
         "draftRevision": 2
       },
       {

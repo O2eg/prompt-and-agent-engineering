@@ -22,6 +22,11 @@ def listings(chapter, language):
     return re.findall(rf"^```{language}\n(.*?)^```$", source, re.MULTILINE | re.DOTALL)
 
 
+def quoted_values(text):
+    """Extract the values quoted in prose across the five editions."""
+    return re.findall(r"[«“‘]([^»”’]+)[»”’]", text)
+
+
 class RussianEngineeringExamples(unittest.TestCase):
     chapters = BOOK / "ru/chapters/agent-development"
     packing = "Собирается"
@@ -133,6 +138,27 @@ class RussianTextbookExamples(unittest.TestCase):
         source, = listings(self.agents / "01-agent-loop.md", "python")
         (self.work / "orders.py").write_text(source, encoding="utf-8")
         return source
+
+    def example_table(self, chapter, marker):
+        """Read a simple exercise table without stripping spaces inside literals."""
+        tables = [block for block in chapter.read_text(encoding="utf-8").split("\n\n")
+                  if block.startswith("|") and marker in block]
+        self.assertEqual(len(tables), 1, (chapter, marker))
+        header, _, *rows = tables[0].splitlines()
+        return header, [[cell.strip() for cell in row.strip("|").split("|")] for row in rows]
+
+    def test_order_table_matches_example_data(self):
+        self.write_orders()
+        _, rows = self.example_table(self.agents / "01-agent-loop.md", "`depot`")
+        result = self.run_example(sys.executable, "-c",
+                                  "import json, orders; print(json.dumps(orders.ORDERS))")
+        records = json.loads(result.stdout)
+        self.assertEqual(len(records), 3)
+        for (shop, number, status), (label, raw, message) in zip(records, rows, strict=True):
+            self.assertEqual(label.split()[0], f"`{shop}`")
+            stored = json.dumps(number) if number != number.strip() else number
+            self.assertEqual(raw, f"`{stored}`")
+            self.assertEqual(message, status)
 
     def test_skill_matches_command_output_and_exit_codes(self):
         chapter = self.agents / "05-skills.md"
@@ -321,23 +347,52 @@ class RussianTextbookExamples(unittest.TestCase):
             return self.run_example(sys.executable, "-c", code, store, number).stdout.rstrip("\n")
 
         self.assertEqual(label("passage", " a-17 "), "None")
-        for patch in (fix, refactor):
+        _, rows = self.example_table(chapter, "`warehouse_label(")
+        cases = [
+            ("passage", " a-17 ", f"A-17: {self.shipped}"),
+            ("depot", "b-04", f" B-04 : {self.packing}"),
+            ("passage", "b-04", None),
+        ]
+        for stage, patch in (("fix", fix), ("refactor", refactor)):
             self.run_example("patch", "-p0", input_text=patch)
-            self.assertEqual(label("passage", " a-17 "), repr(f"A-17: {self.shipped}"))
-            self.assertEqual(label("depot", "b-04"), repr(f" B-04 : {self.packing}"))
-            self.assertEqual(label("passage", "b-04"), "None")
+            for store, number, expected in cases:
+                with self.subTest(stage=stage, store=store, number=number):
+                    actual = label(store, number)
+                    self.assertEqual(actual, repr(expected))
+                    self.assertIn([f"`warehouse_label({store!r}, {number!r})`", f"`{actual}`"], rows)
+        self.assertEqual(len(rows), len(cases))
+
+    def test_order_spec_matches_program_output(self):
+        self.write_orders()
+        _, rules = self.example_table(self.agents / "03-spec-driven.md", '`" B-04 "`')
+        self.assertEqual(len(rules), 4)
+        for rule, number, stores, code in [
+            (0, "A-17", ["depot", "passage"], 0),
+            (2, "B-04", ["passage"], 1),
+        ]:
+            with self.subTest(number=number):
+                example = rules[rule][1]
+                self.assertIn(number, example)
+                self.assertEqual(re.findall(r"\d+", example.replace(number, "")), [str(code)])
+                outputs = []
+                for store in stores:
+                    result = self.run_example(sys.executable, "orders.py", "--store", store,
+                                              "--number", number, expected_code=code)
+                    outputs.append(result.stdout.rstrip("\n"))
+                # The Russian example also quotes the store names.
+                statuses = [value for value in quoted_values(example) if value in outputs]
+                self.assertEqual(statuses, outputs, example)
 
     def test_order_lookup_table_matches_program_output(self):
         self.write_orders()
-        chapter = (self.agents / "09-acceptance.md").read_text(encoding="utf-8")
-        rows = re.findall(
-            r"^\| `python3 orders\.py ([^`]+)` \| ([^|]+) \| (\d+) \|$", chapter, re.M
-        )
+        _, rows = self.example_table(self.agents / "09-acceptance.md", "`python3 orders.py --store depot")
         self.assertEqual(len(rows), 4)
-        for args, message, code in rows:
-            with self.subTest(command=args):
+        for command, message, code in rows:
+            with self.subTest(command=command):
+                match = re.fullmatch(r"`python3 orders\.py ([^`]+)`", command)
+                self.assertIsNotNone(match)
                 result = self.run_example(
-                    sys.executable, "orders.py", *shlex.split(args), expected_code=int(code)
+                    sys.executable, "orders.py", *shlex.split(match[1]), expected_code=int(code)
                 )
                 self.assertEqual(result.stdout, message + "\n")
 
@@ -353,23 +408,37 @@ class RussianTextbookExamples(unittest.TestCase):
         self.assertTrue(removed.startswith("-") and added.startswith("+"))
         self.assertEqual(source.count(removed[1:]), 1)
         mutant = source.replace(removed[1:], added[1:])
-        for program, status, code in [
-            (source, self.shipped, 0), (mutant, self.order_missing, 1),
-        ]:
+        _, rows = self.example_table(chapter, "`python3 check_readonly.py`")
+        suite_row, readonly_row, (lookup, working, modified) = rows
+        self.assertEqual(suite_row[0], "`python3 -m unittest -v test_orders`")
+        self.assertEqual(readonly_row[0], "`python3 check_readonly.py`")
+        self.assertEqual(lookup, "`python3 orders.py --store passage --number ' a-17 '`")
+        observed = []
+        for column, (program, status, code, cell) in enumerate([
+            (source, self.shipped, 0, working), (mutant, self.order_missing, 1, modified),
+        ], start=1):
             with self.subTest(status=status):
                 (self.work / "orders.py").write_text(program, encoding="utf-8")
                 test_file.write_text(tests, encoding="utf-8")
                 suite = self.run_example(*command)
                 self.assertIn("Ran 4 tests", suite.stderr)
+                self.assertEqual(re.findall(r"\d+", suite_row[column]), ["4"])
                 self.run_example(sys.executable, "-", input_text=readonly)
                 result = self.run_example(sys.executable, "orders.py", "--store", "passage",
                                           "--number", " a-17 ", expected_code=code)
                 self.assertEqual(result.stdout.rstrip("\n"), status)
+                observed.append(result.stdout.rstrip("\n"))
+                self.assertEqual(quoted_values(cell), [status])
+                self.assertEqual(re.findall(r"\d+", cell), [str(result.returncode)])
                 test_file.write_text(tests + "\n" + fifth_test, encoding="utf-8")
                 report = self.run_example(*command, expected_code=code).stderr
                 self.assertIn("Ran 5 tests", report)
                 failures = re.findall(r"^FAIL: (\w+)", report, re.MULTILINE)
                 self.assertEqual(failures, ["test_spaces_in_passage_input"] if code else [])
+
+        # The later table describes the faulty version first, then the repaired one.
+        _, checks = self.example_table(chapter, '`" a-17 "`')
+        self.assertEqual(quoted_values(checks[0][1])[-2:], observed[::-1])
 
     def test_review_uncovers_a_masked_store_error(self):
         source = self.write_orders()
@@ -382,20 +451,38 @@ class RussianTextbookExamples(unittest.TestCase):
             test_file.write_text(tests + "\n" + method, encoding="utf-8")
             self.assertIn(f"Ran {count} tests", self.run_example(*suite).stderr)
 
-        lookup, = listings(self.agents / "11-cross-agent-review.md", "python")
+        chapter = self.agents / "11-cross-agent-review.md"
+        lookup, = listings(chapter, "python")
         broken, count = re.subn(r"(?ms)^def find_status\(.*?^    return None\n", lookup, source)
         self.assertEqual(count, 1)
         fixed_number = broken.replace("order_number.casefold()", "number_key(order_number)")
-        for program, depot, passage in [
+        _, review = self.example_table(chapter, "`python3 orders.py --store passage --number A-17`")
+        observed = []
+        for program in (broken, source):
+            (self.work / "orders.py").write_text(program, encoding="utf-8")
+            lookup = self.run_example(sys.executable, "orders.py", "--store", "passage", "--number", "A-17")
+            observed.append(lookup.stdout.rstrip("\n"))
+        self.assertNotEqual(*observed)
+        self.assertEqual(quoted_values(review[0][1]), observed)
+        self.assertEqual(quoted_values(review[2][1]), [self.order_missing])
+
+        header, rows = self.example_table(chapter, "`passage / B-04`")
+        self.assertEqual(re.findall(r"`([^`]+)`", header), ["depot / b-04", "passage / B-04"])
+        variants = [
             (broken, None, None),
             (fixed_number, self.packing, self.packing),
             (source, self.packing, None),
-        ]:
+        ]
+        for (program, depot, passage), (_, left, right) in zip(variants, rows, strict=True):
             (self.work / "orders.py").write_text(program, encoding="utf-8")
-            for store, expected in [("depot", depot), ("passage", passage)]:
+            for store, number, expected, cell in [
+                ("depot", "b-04", depot, left), ("passage", "B-04", passage, right),
+            ]:
                 output = self.run_example(sys.executable, "orders.py", "--store", store,
-                                          "--number", "b-04", expected_code=int(expected is None))
-                self.assertEqual(output.stdout.rstrip("\n"), expected or self.order_missing)
+                                          "--number", number, expected_code=int(expected is None))
+                status = output.stdout.rstrip("\n")
+                self.assertEqual(status, expected or self.order_missing)
+                self.assertRegex(cell, rf"^[«“]?{re.escape(status)}(?:[»”（(]| - | \()")
             self.run_example(*suite, expected_code=int(program != source))
 
     def test_prompt_order_requests(self):
@@ -440,13 +527,19 @@ class RussianTextbookExamples(unittest.TestCase):
 
     def test_tool_comparison(self):
         self.write_orders()
-        comparison, = listings(self.agents / "external-tools.md", "python")
+        chapter = self.agents / "external-tools.md"
+        comparison, = listings(chapter, "python")
         output = self.run_example(sys.executable, "-", input_text=comparison)
         self.assertEqual(output.stdout.splitlines(), [
             f"depot 'b-04' ({self.packing!r}, 2) ({self.packing!r}, 1)",
             "passage 'B-04' (None, 1) (None, 1)",
             f"passage ' a-17 ' ({self.shipped!r}, 1) ({self.shipped!r}, 1)",
         ])
+        _, rows = self.example_table(chapter, "`depot / b-04`")
+        for (request, answer, pages, direct), line in zip(rows, output.stdout.splitlines(), strict=True):
+            store, number = shlex.split(request.strip("`").replace(" / ", " "))
+            status = None if "`None`" in answer else answer
+            self.assertEqual(line, f"{store} {number!r} ({status!r}, {pages}) ({status!r}, {direct})")
         larger_pages = comparison.replace("page_size=1", "page_size=2")
         output = self.run_example(sys.executable, "-", input_text=larger_pages)
         self.assertEqual(output.stdout.splitlines()[0],

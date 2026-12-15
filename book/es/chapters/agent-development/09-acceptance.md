@@ -65,26 +65,26 @@ Las cuatro ejecuciones de `orders.py` comprueban los resultados del comando de b
 !!! principle "Principio de ingeniería"
     Si la prueba calcula el estado esperado del pedido utilizando la misma función de búsqueda que se utiliza para verificarlo, podría devolver una respuesta incorrecta como correcta. **Se debe obtener el resultado esperado a partir de los datos de entrada y de los requisitos, independientemente del código que esté siendo probado.** En este caso, cualquier error en la implementación no afectará el resultado del benchmark.
 
-Supongamos que un operador en Passage copia el número del pedido desde un recibo. El campo de búsqueda ahora contiene `' a-17 '`. El pedido existe. La [especificación de búsqueda](#agent-spec-example) define el mismo procedimiento de comparación para ambas tiendas. Veamos si nuestras verificaciones de aceptación detectan algún error en esta combinación de condiciones.
+Supongamos que un operador de Passage copia el número de pedido de un recibo. En el campo de búsqueda aparece `' a-17 '` (las comillas delimitan lo que ha introducido). El pedido existe. La [especificación de búsqueda](#agent-spec-example) exige que ambas tiendas comparen los números de la misma manera. Veamos si las pruebas de aceptación detectan un fallo en esta combinación de condiciones.
 
-Copia en una carpeta aparte la versión que funciona de [orders.py](#agent-order-example), [test_orders.py con sus cuatro pruebas](#agent-script-parity) y [check_readonly.py](#agent-acceptance-evidence). Localiza la línea `key = number_key(number)` **dentro de `find_status`**. Para este ejercicio, sustituye únicamente esa línea por código equivalente.
+Copia en una carpeta aparte la versión correcta de [orders.py](#agent-order-example), [test_orders.py con sus cuatro pruebas](#agent-script-parity) y [check_readonly.py](#agent-acceptance-evidence). Localiza la línea `key = number_key(number)` **dentro de `find_status`**. Para introducir un fallo deliberado, cambia solo esa línea como se muestra a continuación.
 
 ```diff
 -    key = number_key(number)
 +    key = number_key(number) if store == "depot" else number.casefold()
 ```
 
-Ahora, en Passage, al realizar búsquedas, los espacios ingresados por el operador también se conservan. Antes de ejecutar cada comando, es posible predecir el resultado de ese comando.
+Ahora, al buscar en Passage, la función conserva los espacios que el operador introduce al principio y al final del número de pedido. Antes de ejecutar cada comando, intenta predecir el resultado.
 
 | Comando | Versión en funcionamiento | Versión con la línea modificada |
 | --- | --- | --- |
-| `python3 -m unittest -v test_orders` | Todos los 4 pruebas pasan. | Las mismas cuatro pruebas pasan. |
+| `python3 -m unittest -v test_orders` | Pasan las 4 pruebas | Pasan las mismas 4 pruebas |
 | `python3 check_readonly.py` | Los registros no han cambiado. | Los registros no han cambiado. |
 | `python3 orders.py --store passage --number ' a-17 '` | «Enviado», código de salida 0 | «Pedido no encontrado», código de salida 1 |
 
-Las pruebas existentes ingresan el número con espacios únicamente en el Depot. En el Passage, el número se ingresa sin espacios. El script `check_readonly.py` verifica si los registros relacionados con los pedidos han cambiado después de la búsqueda. Se registran tanto las versiones de `orders.py`, como el comando utilizado para encontrar el número con espacios, así como las respuestas del programa, en formato Markdown en el directorio `md_protocols/`.
+Las pruebas existentes solo buscan un número con espacios en Depot. En Passage usan un número sin espacios. El script `check_readonly.py` comprueba si la búsqueda modifica los registros de pedidos. En un archivo Markdown de `md_protocols/`, anota las dos versiones de `orders.py`, el comando de búsqueda del número con espacios y la salida de cada versión.
 
-**¿De dónde deberíamos tomar la referencia para la quinta prueba?** Supongamos que la prueba calcula el código esperado basándose en el resultado de la función `find_status`. Esta función devolverá `None`, y la prueba asumirá que debemos esperar a que se ejecute el código 1. Para `passage / " a-17 "`, comparemos las dos formas de verificarlo.
+**¿Cómo se determina el resultado esperado de la quinta prueba?** Supongamos que la prueba calcula el código de salida esperado a partir del resultado de la propia función defectuosa `find_status`. Como la función devuelve `None`, la prueba espera el código 1. Compara las dos formas de comprobar el resultado para `passage / " a-17 "`.
 
 ```{.text .ascii-diagram role="img" aria-label="El error genera el código de salida 1. El valor esperado, calculado mediante el mismo procedimiento, también es 1, y por lo tanto el test pasa. La especificación para A-17 requiere un valor de 0 y “Enviado”. Por lo tanto, un test independiente falla."}
 passage / " a-17 "  -->  “Pedido no encontrado”, código 1
@@ -100,14 +100,14 @@ La especificación exige ignorar los espacios al principio y al final del númer
 
 ### Una quinta prueba para los espacios al principio y al final del número de pedido {#agent-regression-suite}
 
-En la versión experimental de `orders.py`, la función `find_status` almacena espacios al final de los números de los pedidos cuando se realiza la búsqueda en la tienda Passage. Cuatro pruebas anteriores han superado este problema. Se debe mantener este problema en el código hasta que se realice nuevamente la primera prueba. Añade el método que se indica a continuación al final de la clase `OrderLookupTests`, en el archivo [test_orders.py](#agent-script-parity) con las cuatro pruebas.
+En la copia experimental de `orders.py`, `find_status` conserva por error los espacios al principio y al final del número de pedido al buscar en Passage. Las cuatro pruebas existentes no detectan el fallo. Déjalo en el código hasta que ejecutes la nueva prueba por primera vez. Añade el siguiente método al final de la clase `OrderLookupTests` en [test_orders.py](#agent-script-parity).
 
 ```python
     def test_spaces_in_passage_input(self):
         self.check_lookup("passage", " a-17 ", "Enviado", 0)
 ```
 
-Ejecuta `python3 -m unittest -v test_orders`. De los cinco pruebas, solo el nuevo falla. El orden de búsqueda devuelve el código 1 en lugar de 0. Restaura la línea `key = number_key(number)` y ejecuta la prueba nuevamente. Ahora, todos los cinco pruebas han sido ejecutados. Mueve el archivo `test_orders.py` actualizado desde la copia experimental al proyecto de trabajo, junto con el archivo `orders.py` corregido. Ejecuta las pruebas allí nuevamente. Con este conjunto de pruebas, puede verificar los siguientes cambios.
+Ejecuta `python3 -m unittest -v test_orders`. Solo debe fallar la prueba nueva porque el comando de búsqueda devuelve el código 1 en lugar de 0. Restaura la línea `key = number_key(number)` y repite la ejecución. Ahora deben pasar las cinco pruebas. Copia el archivo `test_orders.py` actualizado al proyecto de trabajo, junto a la versión correcta de `orders.py`, y vuelve a ejecutar las pruebas allí. Conserva estas pruebas para verificar los próximos cambios.
 
 !!! result-check "Cómo comprobar el resultado"
     Abre el informe `unittest` para `test_spaces_in_passage_input`. La prueba debe fallar porque la búsqueda en Passage maneja mal los espacios iniciales o posteriores en el número de pedido. Si falla al importar el módulo, nunca llega tan lejos como la búsqueda.
@@ -115,7 +115,7 @@ Ejecuta `python3 -m unittest -v test_orders`. De los cinco pruebas, solo el nuev
 ### Cómo evaluar las propias pruebas de aceptación {#agent-verifier-audit}
 
 !!! principle "Principio de ingeniería"
-    Una prueba demasiado estricta puede rechazar una solución correcta. **Se debe verificar el comportamiento descrito en las especificaciones. Por ejemplo, si solo es importante tener un estado para el pedido, entonces está aceptable utilizar tanto una búsqueda por fuerza bruta como una búsqueda basada en índices.** En este caso, cambiar el algoritmo internamente no requiere reescribir los criterios de aceptación.
+    Una prueba demasiado estricta puede rechazar una solución correcta. **Comprueba el comportamiento que exige la especificación.** Si solo importa que se devuelva el estado correcto del pedido, son válidos tanto el recorrido secuencial de los registros como la búsqueda por índice. Así podrás cambiar el algoritmo sin modificar los criterios de aceptación.
 
 Dale al agente responsable de la aceptación las especificaciones y las pruebas existentes. Las cinco pruebas ya cubren todas las combinaciones posibles de los dos números de tienda y los números de pedido A-17 y B-04. Para una verificación independiente, variar una condición de entrada más además de las permitidas por las especificaciones. En una sesión separada, pídele a otro agente que determine el estado esperado a partir de los registros de pedido originales. Compara esa respuesta con las reglas de búsqueda acordadas con el operador.
 
@@ -137,7 +137,7 @@ Si el agente sugiere que el estado esperado del pedido debería cambiarse durant
 | ¿Cómo puede fallar la comprobación? | Cómo detectarlo antes de su lanzamiento |
 | --- | --- |
 | Se aceptó un programa que tenía un error conocido. | Busca `" a-17 "` en Passage con las dos versiones. La defectuosa mostrará «Pedido no encontrado» y la corregida mostrará «Enviado». |
-| Se rechazó un programa correcto. | Imagina que el mecanismo de búsqueda crea un índice basado en la tienda y en el número de veces que se debe llamar a una función determinada. Si la especificación promete un estado correcto, entonces la prueba debe tener en cuenta tanto el índice como la lista de elementos que se están probando. La necesidad de llamar a una función un cierto número de veces debe ser justificada por separado. |
+| Se rechazó un programa correcto. | Imagina que la búsqueda usa un índice por tienda y número de pedido. Si la especificación solo exige devolver el estado correcto, deben pasar la prueba tanto la búsqueda por índice como el recorrido secuencial de los registros. Exigir un número concreto de llamadas a una función interna requiere una justificación aparte. |
 
 El acuerdo con el usuario permite decidir si una prueba adicional es justa. Si la especificación no dice nada sobre los guiones dentro del número de pedido, una prueba oculta que imponga una regla sobre ellos introduce un requisito a posteriori. Que se haya omitido un caso tampoco revela las intenciones del autor. El término *reward hacking* describe cómo se puede aprovechar la forma de evaluar para conseguir una puntuación alta sin resolver la tarea real. Una diferencia entre los resultados de las pruebas públicas y los de las reservadas justifica investigar la causa.
 

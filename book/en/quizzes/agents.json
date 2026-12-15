@@ -117,7 +117,7 @@
     "options": ["AGENTS.md","AGENT.md","S.MD","README.md"],
     "questions": [
       {"prompt":"What is the name of the standard file that contains the rules for the entire learning project, and which is read by the agent?","answers":[0],"explanation":"The root AGENTS.md file stores the permanent rules and checklists for the project.","revision":2},
-      {"prompt":"Which recognizable file in the same directory has priority over the regular AGENTS.md file?","answers":[2],"explanation":"In one directory, the non-empty AGENTS.override.md file is selected before the regular AGENTS.md file.","options":["AGENT.md","AGENTS.local.md","AGENTS.override.md","AGENTS.default.md"],"revision":2}
+      {"prompt":"Which file will Codex read instead of AGENTS.md if both files are nonempty and in the same project directory?","answers":[2],"explanation":"Codex checks for AGENTS.override.md first in each project directory. If the file exists and is nonempty, Codex reads it and skips AGENTS.md in that directory.","options":["AGENT.md","AGENTS.local.md","AGENTS.override.md","AGENTS.default.md"],"revision":2}
     ]
   },
   "records": {
@@ -271,15 +271,15 @@
   "fixture": {
     "options": ["Store and normalized number","Only the number, ignoring letter case","Status and original spelling of the number","Store and length of the number"],
     "questions": [
-      {"prompt":"What does it identify as a record in the educational data? If A-17 appears twice, what happens?","answers":[0],"explanation":"Two stores have orders with the same number. The store distinguishes the records. Normalization removes differences in case and surrounding whitespace.","revision":2},
-      {"prompt":"The order B-04 is only available in the Depot. The operator selected Passage and entered B-04. What result should the search return?","answers":[2],"explanation":"The search is limited to the selected store. The presence of B-04 in the Depot does not result in any matches in Passage.","options":["Status of B-04 in the Depot:","Status of A-17 in Passage:","Error in Passage:","List of matches across the entire network:"],"revision":2}
+      {"prompt":"Two stores both have an order numbered A-17. Which fields identify an order in this dataset?","answers":[0],"explanation":"The store distinguishes the two records. Normalizing the number ignores letter case and spaces around the input.","revision":2},
+      {"prompt":"Only Depot has order B-04. An operator selects Passage and enters B-04. What should the lookup return?","answers":[2],"explanation":"The lookup is limited to the selected store. A match at Depot cannot supply the status of an order at Passage.","options":["The status of B-04 at Depot","The status of A-17 at Passage","“Order not found” at Passage","Matches from all stores"],"revision":2}
     ]
   },
   "harness-diagnosis": {
-    "options": ["Check the installation of the program and the working directory","View the loaded instructions","Compare the expected results of the import process","Compare the durations of the test runs"],
+    "options": ["Check the test runner installation and the working directory","Inspect the instructions loaded by the agent client","Check the expected results of the import tests","Compare the durations of previous test runs"],
     "questions": [
-      {"prompt":"The agent has selected the correct test team, but the program hasn’t been found. What should be checked first?","answers":[0],"explanation":"The team has been selected. First, determine whether the program is installed and whether it is accessible during runtime.","revision":2,"draftRevision":3},
-      {"prompt":"The client executes the commands, but over and over again, it misses the repository rules. What should be checked?","answers":[1],"explanation":"Check which files of the rules the client passes to the models when running from the current directory. Also, check if there are any more specific instructions that need to be followed.","revision":2,"draftRevision":3}
+      {"prompt":"The agent chose the correct test command, but the shell reports “command not found”. What should you check first?","answers":[0],"explanation":"Check that the test runner is installed and that the agent can find the executable from its working directory using the configured path.","revision":2,"draftRevision":3},
+      {"prompt":"The agent client runs commands successfully but repeatedly misses repository rules. What should you check?","answers":[1],"explanation":"Find out which instruction files the client loads from the current directory and whether a more specific rule applies.","revision":2,"draftRevision":3}
     ]
   },
   "diff-review": {
@@ -497,10 +497,10 @@
     ]
   },
   "grow-harness": {
-    "options": ["Prepare the participant by directly entering their information into the database","Replace the selection process in the form with a ready-made API response","Move the selection process to a common UI element","Only validate the list in the first scenario"],
+    "options": ["Add the member directly to the database","Replace the selection step with a canned API response","Extract a shared UI action for selecting a member","Exercise the list only in the first scenario"],
     "questions": [
-      {"prompt":"After the form has been modified, five scenarios no longer select a participant for the project. In each scenario, the code for working with the list has been copied over. How can we eliminate the duplication and continue to validate the form in each scenario?","answers":[2],"explanation":"The overall process still involves using the form. In the next round of modifications, it’s sufficient to change just one of the ways of selecting participants.","draftRevision":2},
-      {"prompt":"The agent needs to find a way to verify the access rights to the document before the application is launched. Where should we specify the purpose of the verification, the required roles, and the necessary data?","answers":[1],"explanation":"The catalog helps us choose the appropriate script and prepare the environment. The log of a separate execution describes the work that has already been completed.","options":["In the log of the last execution","In the catalog of scripts with launch conditions","In the interface screenshot after the access rights are revoked","In the history of changes made to the test server"],"draftRevision":3,"revision":2}
+      {"prompt":"After a form redesign, five test scenarios can no longer select a project member. Each has its own copy of the code that uses the list. How can you remove the duplication while still testing the form in every scenario?","answers":[2],"explanation":"Each scenario can call the same helper to select a member through the form. If the list changes again, only the helper needs to change.","draftRevision":2},
+      {"prompt":"An agent needs to find the test for revoking access to a document before starting the application. Where should the test’s purpose, required roles and test data be documented?","answers":[1],"explanation":"A scenario catalog tells the agent what to run and how to set it up. A run log describes a past execution.","options":["In the log of the most recent run","In the scenario catalog with prerequisites","In a screenshot taken after access was revoked","In the test server’s change history"],"draftRevision":3,"revision":2}
     ]
   },
   "script-reuse": {
@@ -511,10 +511,10 @@
     ]
   },
   "harness-surfaces": {
-    "options": ["We can start by checking the entry of the new value in the database","We can also check how the request is formed in the interface","We can also measure the time it takes for the server cache to be updated","We can also analyze the re-reading behavior after saving the data"],
+    "options": ["Check how the database saves the new name","Trace how the UI builds the request","Measure the server cache refresh time","Inspect how the project is read back after saving"],
     "questions": [
-      {"prompt":"The user entered a new project name, “Beta”. However, the browser sent the old name, “Alpha”, to the API. Where should we start to find the reason for this?","answers":[1],"explanation":"The discrepancy is already visible when the browser is closed. First, let’s see how the value from the form field gets into the request.","draftRevision":2},
-      {"prompt":"After the event occurs, exactly one email should be sent to the specified recipient within ten seconds. The mailbox is shared among parallel runs. What test will confirm that the requirement is met?","answers":[2],"explanation":"The event ID helps to distinguish the emails from this run from those of other runs. You need to have a complete record of all the events. If the first email arrives at the second second, a copy might still arrive at the fifth second. After filtering out the irrelevant emails, check the number of emails and the recipients.","options":["Compare the event ID with the recipient immediately after the first email is sent","Count all emails sent to the recipient within ten seconds","Take the emails sent over the 10 seconds, compare their IDs, and check the recipients","Compare the number of emails sent by ID and the recipient in the application log"],"draftRevision":3}
+      {"prompt":"A user renamed a project from “Alpha” to “Beta”, but the browser sent “Alpha” to the API. Where should you start investigating?","answers":[1],"explanation":"The outgoing request already contains the old name. Trace how the UI builds the request from the value in the form field.","draftRevision":2},
+      {"prompt":"An event must deliver exactly one email to the intended recipient within ten seconds. Parallel tests share an inbox. Which check verifies the requirement?","answers":[2],"explanation":"Wait the full ten seconds. A duplicate might arrive after the first email. Filter deliveries by event ID to exclude unrelated runs, then verify the count and recipient.","options":["Check the event ID and recipient as soon as the first email arrives","Count all emails to the recipient during the ten seconds","Filter deliveries over all ten seconds by event ID and check the count and recipient","Check the number of send attempts for the event and recipient in the application log"],"draftRevision":3}
     ]
   },
   "harness-savings": {

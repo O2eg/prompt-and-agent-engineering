@@ -61,9 +61,9 @@ One email delivery job
 Limit per job: 2 provider attempts. Actual count: 4.
 ```
 
-The handler test confirms that the handler called the service twice. The service test confirms that the service made two attempts per call. **Both tests can pass even though neither counts requests to the provider across the entire job.** If the provider accepted the email but its response was lost, the recipient might get several copies. The number of attempts alone cannot tell you how many emails arrived.
+The handler test confirms that the handler called the service twice. The service test confirms that the service made two attempts per call. **Both tests can pass even though neither counts all attempts to contact the provider across the entire job.** If the provider accepted the email but its response was lost, the recipient might get several copies. The number of attempts alone cannot tell you how many emails arrived.
 
-**Where should we count the attempts?** In the client’s log, you can see the attempts to send requests. In the provider’s log, you can see the requests that have been received. If the connection is interrupted before data is sent, the attempt is considered wasted, and the provider does not receive the request. To check the total number of attempts, count them on the sender’s side, based on the task identifier.
+**Where should you count attempts?** The client logs attempts to send a request. The provider logs requests it receives. If the connection drops before the client sends any data, the attempt still counts toward the limit even though the provider received nothing. To check the total against the limit, group attempts by job ID in the sender’s log.
 
 **How to get back to the engineering question.** Separate the two solutions. Is there a separate service needed for sending emails? Which component is responsible for managing the overall limit on attempts? If the handler already adheres to this limit, then the new service can make one attempt at calling the service. If repetitions are handled by the service, determine how it recognizes the already processed tasks when they are re-sent from the queue, and where it stores the number of attempts used.
 

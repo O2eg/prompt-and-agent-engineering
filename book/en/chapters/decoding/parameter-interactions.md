@@ -6,7 +6,7 @@
 
 | Combination | What happens in the standard llama.cpp chain |
 | --- | --- |
-| `temperature=0` and `top_k=1` | The Top-K method leaves the leader in its own stage. The zero temperature method selects the leader later on, after the intermediate filters have been applied. |
+| `temperature=0` and `top_k=1` | With `top_k=1`, only the highest-scoring token at the Top-K stage survives. With `temperature=0`, the decoder picks the highest-scoring token left after the intervening filters. |
 | Greedy decoding with [GBNF](#4-grammar-gbnf) | The highest-scoring valid continuation wins. |
 | `top_k` and `top_p` | The first one limits the number of candidates. The second one retains the prefix with the desired probability mass. |
 | `top_k=1` and `repeat_penalty` | Applying the penalty before top-K can change the winner. |

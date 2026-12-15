@@ -4,7 +4,7 @@
 
 In the standard llama.cpp sampler chain, set `temperature = 0` for greedy decoding. The decoder chooses the highest-scoring token **among the candidates that reach the temperature step**.
 
-There’s also an earlier point of selection. When `top_k = 1`, only one candidate remains at the top-K stage. With all other settings set to their default values, both methods yield the same result for the single leader. If we enable the selection based on typicality or XTC between top-K and temperature, these filters may eliminate the original leader, as long as there are several candidates. In §9.1, we will discuss such a scenario in detail.
+You can also narrow the choice to one token earlier in the chain. With `top_k = 1`, only the highest-scoring token survives Top-K. If there is a single leader and all other settings are at their defaults, this gives the same result as `temperature = 0`. But if Top-K leaves several candidates, typical sampling or XTC can remove the original leader before the temperature step. Section 9.1 shows an example.
 
 !!! analogy "Everyday analogy"
     The navigator at each intersection chooses the shortest next path. This sequence of decisions can lead to a long detour. Thus, the best token at the current step does not guarantee a successful outcome overall.

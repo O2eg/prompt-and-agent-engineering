@@ -7,34 +7,34 @@ El informe de *cobertura de código* muestra qué partes del programa se ejecuta
 ## Cómo interpretar los informes de cobertura de líneas y ramas {#agent-coverage-report}
 
 !!! principle "Principio de ingeniería"
-    **Primero, determinar qué está incluido en el numerador y el denominador de la expresión.** Luego, comparar estos valores con el comportamiento del programa. Dos informes con el mismo porcentaje pueden tener diferentes estructuras de archivos, pruebas realizadas, e incluso unidades de medida diferentes.
+    **Identifica qué cuenta la herramienta y entre qué total divide esa cifra.** Dos informes con el mismo porcentaje pueden abarcar archivos, pruebas o unidades de medida diferentes. Comprueba qué comportamiento verificaron las pruebas.
 
-| ¿Qué se midió? | Cómo interpretar el resultado | Lo que la métrica omite |
+| Métrica | Cómo interpretar el resultado | Qué no revela la métrica |
 | --- | --- | --- |
-| Cobertura de líneas | Las pruebas ejecutan 164 de las 200 líneas ejecutables del módulo. El nivel de cobertura de las líneas ejecutables es del 82 %. | Comprobé si el resultado de la prueba se había calculado en cada línea. |
-| Cobertura de ramas | De las dos posibles transiciones que se podían realizar después de que se superaran las pruebas de condiciones, solo una tuvo éxito. La tasa de éxito para estas transiciones fue del 50 %. | ¿Se verificó el límite exacto entre los dos casos? |
-| Cobertura de las líneas modificadas (*cobertura de las líneas modificadas*) | De las 20 líneas ejecutables que fueron agregadas o modificadas, 15 han sido ejecutadas con respecto a la versión seleccionada. La tasa de cobertura es del 75 %. | ¿Todavía hay espacios en el código antiguo que activan la nueva función? |
+| Cobertura de líneas | Las pruebas ejecutaron 164 de las 200 líneas ejecutables del módulo. La cobertura fue del 82 %. | ¿Comprobaron las pruebas el resultado de los cálculos de esas líneas? |
+| Cobertura de ramas | Las pruebas recorrieron una de las dos ramas posibles de una condición. Cubrieron el 50 % de las ramas de esa condición. | ¿Se probó el valor exacto en el que cambia el resultado de la condición? |
+| Cobertura de líneas modificadas (*diff coverage*) | Respecto a la versión de referencia, se añadieron o modificaron 20 líneas ejecutables. Las pruebas ejecutaron 15 de ellas, lo que supone una cobertura del 75 % del cambio. | ¿Qué líneas del código existente al que llama la nueva función siguen sin probarse? |
 
 **¿Cómo la cobertura general puede ocultar un riesgo local?** Supongamos que las pruebas ejecutan 9 500 de las 10 000 líneas ejecutables del proyecto. Un agente añade 20 líneas para recuperar un documento después de un corte. Sin embargo, ninguna de las pruebas se ejecuta. La cobertura general sigue siendo alta: 9 500 / 10 020 ≈ 94.8 %. Por lo tanto, el cambio pasa el umbral del 90 %. Pero la cobertura de la nueva lógica de recuperación es del 0 %.
 
-Pídele al agente que le muestre los nombres de los archivos que faltan, los números de línea y las condiciones no verificadas. Asegúrate de que la herramienta también tenga en cuenta los módulos que nunca fueron importados por las pruebas. Si el manejo de datos se realiza en un proceso separado, verifica si los datos provienen exactamente de ese proceso. Un espacio en blanco en el informe puede indicar tanto una falta en las pruebas como una falta en las mediciones.
+Pide al agente que identifique los archivos y las líneas sin ejecutar y las ramas que las pruebas no recorrieron. Comprueba que el informe incluya también los módulos que las pruebas nunca importaron. Si un proceso independiente consume mensajes de una cola, verifica que se hayan recogido sus datos de cobertura y que figuren en el informe. La ausencia de un archivo en el informe y una cobertura del 0 % requieren investigaciones distintas.
 
 !!! result-check "Cómo comprobar el resultado"
-    Supongamos que el informe de ayer indicaba que se ejecutaron 80 de las 100 líneas. Hoy, el mismo número de líneas ha sido ejecutado: 80 de las 90. Antes de afirmar que la cobertura mejoró del 80 % al 88.9 %, averigua si alguien eliminó código que no se utilizó o si simplemente excluyó diez líneas que no fueron probadas en las pruebas. En ambos casos, las pruebas no han ejercitado ninguna línea adicional.
+    Supongamos que ayer las pruebas ejecutaron 80 de 100 líneas y hoy ejecutan las mismas 80 de un total de 90. Antes de atribuir la subida del 80 % al 88,9 % a las pruebas, averigua si alguien eliminó código en desuso o excluyó de la medición diez líneas sin probar. En ambos casos, las pruebas siguen ejecutando las mismas líneas.
 
 ## Ejercicio. ¿Qué errores pueden pasar por alto unas pruebas con una cobertura del 100 %? {#agent-coverage-lab}
 
 !!! principle "Principio de ingeniería"
-    **Comprueba por separado si la prueba ha pasado por la rama correcta y si ha detectado algún resultado incorrecto.** Dos valores pueden conducir a diferentes ramas, y ambos se pueden ubicar lejos del límite donde el desarrollador cometió un error.
+    **Comprueba qué ramas recorren las pruebas y qué resultados incorrectos detectarían.** Dos valores pueden cubrir ambas ramas y dejar sin probar justo el límite donde se introdujo el error.
 
-**Para la práctica** necesita Python 3.12 con el módulo `venv`, un terminal y un directorio vacío. Estos comandos se aplican a Linux y macOS. La instalación requiere acceso al paquete coverage.py. En Windows, usa `.venv\Scripts\python.exe` en lugar de `.venv/bin/python`. Ejecuta todos los comandos desde el directorio que ha creado.
+**Para la práctica** necesitas Python 3.12 con el módulo `venv`, una terminal y un directorio vacío. Los comandos que siguen sirven para Linux y macOS. Necesitarás acceso al paquete coverage.py para instalarlo. En Windows, sustituye `.venv/bin/python` por `.venv\Scripts\python.exe`. Ejecuta todos los comandos desde el directorio que acabas de crear.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install coverage==7.6.1
 ```
 
-El editor debe elegir un tamaño de thumbnail grande para la imagen, con una anchura de **al menos 1920 píxeles**. Guarda esta implementación en el archivo `preview.py`.
+El editor debe elegir una miniatura grande si **la imagen original tiene una anchura de 1920 píxeles o más**. Guarda esta implementación en `preview.py`.
 
 ```python
 def preview_size(width):
@@ -44,7 +44,7 @@ def preview_size(width):
     return size
 ```
 
-En la misma carpeta, guarda tres pruebas en el archivo `test_preview.py`. Comencemos con una prueba, y luego vayamos agregando las demás gradualmente.
+Guarda las tres pruebas siguientes en `test_preview.py`, en el mismo directorio. Empieza por ejecutar solo la primera.
 
 ```python
 import unittest
@@ -62,27 +62,27 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(preview_size(1920), "large")
 ```
 
-**Paso 1. Medir una prueba.** Solo se ejecutará la prueba para imágenes de tamaño amplio.
+**Paso 1. Mide la cobertura de una sola prueba.** Ejecuta únicamente la prueba de la imagen ancha.
 
 ```sh
 .venv/bin/python -m coverage run --branch -m unittest test_preview.PreviewTests.test_wide
 .venv/bin/python -m coverage report -m preview.py
 ```
 
-En el informe de `preview.py`, `Stmts` enumera 5 sentencias ejecutables, mientras que `Miss` indica 0 errores. El conteo incluye la ejecución de la definición de la función en el momento del import. La cobertura de línea es del 100 %. La prueba aún no ha probado la secuencia de acción desde la condición hasta el `return`, omitiendo así la asignación del valor `"large"`.
+En el informe de `preview.py`, `Stmts` indica que hay 5 sentencias ejecutables y `Miss` indica que quedaron 0 sin ejecutar. La definición de la función también cuenta, porque se ejecuta al importar el módulo. La cobertura de líneas es del 100 %. Aún falta recorrer la rama que va de la condición directamente a `return` sin asignar el valor `"large"`.
 
-Con `--branch`, coverage.py cuenta tanto los estados de cuenta como los destinos de sucursal en el porcentaje final de `Cover`. Esta ejecución ejerció cinco declaraciones y uno de los dos destinos de la sucursal. Eso es `(5 + 1) / (5 + 2) ≈ 86%`. La columna `Missing` muestra `3->5`, la transición que falta de la línea 3 a la línea 5. [Cómo mide coverage.py cobertura de ramas](https://coverage.readthedocs.io/en/latest/branch.html)
+Con `--branch`, coverage.py incluye en el porcentaje `Cover` tanto las sentencias como los destinos de las ramas. Las pruebas ejecutaron las cinco sentencias y alcanzaron uno de los dos destinos posibles. El resultado es `(5 + 1) / (5 + 2) ≈ 86%`. La columna `Missing` muestra `3->5` porque no se recorrió el salto de la línea 3 a la 5. [Cómo mide coverage.py la cobertura de ramas](https://coverage.readthedocs.io/en/latest/branch.html)
 
-**Paso 2. Ejercitar ambos resultados de la condición.** Incluye una imagen estrecha en la carrera. En este ejemplo, cada `coverage run` registra los resultados para esa ejecución sola.
+**Paso 2. Recorre ambas ramas de la condición.** Añade la prueba de la imagen estrecha. En este ejemplo, cada ejecución de `coverage run` sustituye los datos de la anterior.
 
 ```sh
 .venv/bin/python -m coverage run --branch -m unittest test_preview.PreviewTests.test_wide test_preview.PreviewTests.test_narrow
 .venv/bin/python -m coverage report -m preview.py
 ```
 
-Ambas pruebas pasan y `Cover` es 100 %. Ahora reemplace `>= 1920` con `> 1920` en la copia de ejercicio de `preview.py` y repite los comandos del paso 2. Ambas pruebas aún pasan. Todavía ejercen ambas ramas y la cobertura permanece en 100 %. Sin embargo, el editor ahora selecciona una pequeña miniatura para imágenes de exactamente 1920 píxeles de ancho.
+Las dos pruebas pasan y `Cover` indica un 100 %. Ahora sustituye `>= 1920` por `> 1920` en la copia de `preview.py` que usas para practicar y repite los comandos del paso 2. Las dos pruebas siguen pasando y la cobertura sigue siendo del 100 %. Sin embargo, para una imagen de exactamente 1920 píxeles de ancho, el editor ahora elige una miniatura pequeña por error.
 
-**Paso 3. Prueba el requisito.** Ejecuta los tres pruebas contra la versión defectuosa.
+**Paso 3. Comprueba el requisito.** Ejecuta las tres pruebas con la versión defectuosa.
 
 ```sh
 .venv/bin/python -m coverage run --branch -m unittest -v test_preview
@@ -92,33 +92,33 @@ Ambas pruebas pasan y `Cover` es 100 %. Ahora reemplace `>= 1920` con `> 1920` e
 La prueba `test_boundary` detecta la diferencia entre `"small"` y `"large"`. El primer comando termina con un error, aunque el segundo sigue indicando una cobertura del 100 %. En CI, comprueba por separado el código de salida de las pruebas y el informe de cobertura. Que el informe se genere correctamente no debe ocultar que una prueba ha fallado.
 
 !!! result-check "Cómo comprobar el resultado"
-    Devuelva la condición `>= 1920` en `preview.py`, y repite el paso 3. Todos los tres pruebas deben pasar. Comparelos con los dos pruebas del paso 2. El porcentaje es la misma, pero ahora se detectan errores en los límites. Esta mejora debe ser registrada en el informe del agente.
+    Restaura la condición `>= 1920` en `preview.py` y repite el paso 3. Las tres pruebas deberían pasar. Las dos del paso 2 ya daban una cobertura del 100 %. La tercera detecta el error en el límite de 1920 píxeles. Esa es la mejora que el agente debe explicar en su informe.
 
 ## Cómo fijar un objetivo de cobertura y valorar las nuevas pruebas {#agent-coverage-target}
 
 !!! principle "Principio de ingeniería"
-    **Conecta el objetivo numérico con los riesgos para el usuario.** Determina de antemano el dominio de medición, los escenarios requeridos y los defectos que las pruebas deben detectar. No existe un porcentaje universal que se aplique a todos los proyectos.
+    **Relaciona el objetivo de cobertura con un riesgo para el usuario.** Acuerda de antemano qué se medirá, qué escenarios son obligatorios y qué defectos deben detectar las pruebas. No hay un porcentaje que sirva para todos los proyectos.
 
-Supongamos que un equipo está mejorando la importación de documentos. El módulo cuenta con 200 líneas ejecutables. En la prueba inicial, se ejercitaron 164 de estas líneas, lo que representa el 82 %. El equipo ha elegido como objetivo lograr un alcance de 90 % en las líneas ejecutables. Con los ajustes del código y las medidas de medición sin cambios, las pruebas deben ejercitar al menos 180 líneas, es decir, 16 líneas más. Este número por sí solo no indica cuántas pruebas deben realizarse.
+Supongamos que el equipo está mejorando la importación de documentos. Las pruebas iniciales ejecutan 164 de las 200 líneas ejecutables del módulo, el 82 %. Para este ejercicio, el equipo fija un objetivo del 90 % de cobertura de líneas. Si el código y la configuración de la medición siguen iguales, las pruebas tendrán que ejecutar al menos 180 líneas, es decir, 16 más. Esa cifra no indica cuántas pruebas habrá que escribir.
 
-1. **Corrige la medida original.** Guarda el código, las instrucciones, la configuración, los conjuntos de pruebas, las excepciones y los informes de cada archivo. Para el umbral de filas, utiliza el contador de filas. En el ejercicio práctico, el porcentaje total con `--branch` también incluye las transiciones.
-2. **Determinar las prioridades según las consecuencias.** En primer lugar, verificar que, cuando ocurra un error en la última página del documento original, el documento siga siendo accesible. Además, asegurarse de que no aparezcan copias de las páginas cuando el documento se vuelva a cargar. Una prueba adicional para la salida del informe podría abarcar más líneas de texto, pero esto sigue dejando ambos riesgos sin control.
-3. **Establece expectativas independientes.** Para dos páginas diferentes, compara el número de elementos, el contenido y el orden de los elementos, de acuerdo con el archivo original. En una copia separada, reproduzca el defecto conocido (por ejemplo, reemplé la segunda página por la primera). Verifica que la prueba involucra la comparación del contenido de las páginas.
-4. **Mide el coste.** Compara los tiempos de ejecución, y ejecuta las nuevas pruebas de forma independiente, así como juntas. Si las pruebas solo pasan después de que se realice la prueba adyacente, encuentra una solución común. Los primeros candidatos para su reemplazo son aquellos duplicados lentos que realizan las mismas pruebas una y otra vez.
-5. **Incluye estas comprobaciones en la integración continua (CI).** Compara las métricas globales del módulo y la cobertura del código modificado con los umbrales acordados. En un proyecto antiguo, puedes empezar por exigir que las cifras no empeoren y después controlar por separado la cobertura de las ramas nuevas. Mantén las pruebas obligatorias de los escenarios críticos, sea cual sea el porcentaje alcanzado.
+1. **Registra la medición inicial.** Guarda la versión del código, el comando, la configuración, el conjunto de pruebas, las exclusiones de cobertura y el informe por archivo. Para evaluar un umbral de cobertura de líneas, usa el recuento de líneas. En el ejercicio, el porcentaje global con `--branch` también incluía los destinos de las ramas.
+2. **Prioriza los fallos por sus consecuencias.** Comprueba primero que el documento original siga disponible si falla la lectura de la última página y que al repetir la importación no se dupliquen páginas. Una prueba del texto de ayuda podría ejecutar más líneas sin detectar ninguno de esos dos problemas.
+3. **Usa una referencia independiente.** Importa un archivo con dos páginas distintas. Compara el número de páginas, su contenido y su orden con el archivo original. En una copia del código, sustituye la segunda página por una copia de la primera. Comprueba que la prueba falle al comparar el contenido.
+4. **Mide el coste.** Mide cuánto tardan las pruebas nuevas por separado y dentro del conjunto completo. Si una prueba solo pasa después de ejecutar otra, busca el estado que comparten. Empieza por sustituir las pruebas lentas que duplican el mismo escenario.
+5. **Incorpora las comprobaciones a la integración continua (CI).** Compara la cobertura del módulo y la de las líneas modificadas con sus respectivos umbrales. En un proyecto antiguo puedes empezar por impedir que baje la cobertura y controlar por separado las ramas nuevas. Mantén las pruebas de los escenarios críticos como requisito obligatorio, sea cual sea el porcentaje.
 
-**Cuando una brecha en la cobertura indica un problema con la funcionalidad del código.** Por ejemplo, para detectar un fallo, debe ejecutar todo el editor en la última página y esperar a que se produzca un fallo de red real. Discute esto con el agente para determinar dónde recibe el módulo el contenido de la página y dónde decide si guardar el documento o no.
+**Cuándo una carencia de cobertura apunta a un problema de diseño.** Supongamos que para reproducir un fallo en la última página hay que abrir el editor y esperar a que se interrumpa la conexión. Localiza con el agente dónde lee el módulo cada página y dónde decide si guarda el documento.
 
-Si la función de lectura se pasa como parámetro al importador, entonces en la prueba, podemos utilizar una función que devuelva dos páginas y reportar un error en la tercera página. Ahora, cada vez que se ejecuta la prueba, podemos asegurarnos de que el documento original permanezca intacto en el almacenamiento. Guarda la prueba de integración con la función de lectura real. Si el agente solo es responsable de las pruebas, entonces discutir cualquier cambio en el importador por separado.
+Si el importador recibe como parámetro una función de lectura, la prueba puede pasarle una función que devuelva dos páginas y falle en la tercera. Así podrás comprobar en cada ejecución que el documento anterior se conserva intacto. Mantén también una prueba de integración que lea un archivo real. Si solo encargaste al agente añadir pruebas, acuerda por separado cualquier cambio en el importador.
 
-**Un ejemplo de la carpeta de entrenamiento del apartado anterior.** Aquí, solo se mide nuevamente la cobertura de las líneas que se encuentran en un único archivo. Se ha elegido un umbral del 90 % con fines demostrativos.
+**Prueba un umbral en el directorio del ejercicio anterior.** Estos comandos vuelven a medir la cobertura de líneas de un solo archivo, esta vez sin medir las ramas. El umbral del 90 % sirve de ejemplo.
 
 ```sh
 .venv/bin/python -m coverage run -m unittest test_preview
 .venv/bin/python -m coverage report --fail-under=90 preview.py
 ```
 
-Si el resultado está por debajo del umbral establecido, el informe terminará con una puntuación de 2. Este umbral se refiere al conjunto de archivos que componen el informe actual. Si necesitas verificar las líneas que han cambiado, compara el informe línea por línea con los cambios realizados en relación con el umbral seleccionado. [Threshold coverage.py](https://coverage.readthedocs.io/en/latest/commands/cmd_reporting.html)
+Si la cobertura queda por debajo del umbral, `coverage report` termina con el código de salida `2`. El umbral se aplica a la cobertura conjunta de los archivos del informe. Para evaluar solo las líneas modificadas, compara el informe de ejecución por línea con las diferencias respecto a la versión de referencia. [Cómo fijar un umbral en coverage.py](https://coverage.readthedocs.io/en/latest/commands/cmd_reporting.html)
 
 !!! result-check "Cómo comprobar el resultado"
-    Supongamos que el agente ha aumentado la cobertura del producto del importador hasta el 91 %. Sin embargo, cuando la segunda página se reemplaza por la primera, todas las pruebas todavía pasan. Se ha alcanzado el umbral establecido; no hay necesidad de verificar el contenido de nuevo. Aclara el trabajo y exija que el agente demuestre los resultados en las versiones funcionales y defectuosas del producto. Para muchos de estas pruebas, es útil utilizar la [tarea para trabajo independiente](#agent-autonomy-coverage).
+    Supongamos que el agente elevó al 91 % la cobertura del módulo de importación, pero todas las pruebas siguen pasando al sustituir la segunda página por una copia de la primera. Se alcanzó el umbral, pero falta comprobar el contenido. Pide al agente que muestre una prueba que pase con la versión correcta y falle con la defectuosa al comparar las páginas. Para encargar una serie de comprobaciones, consulta [cómo delegar trabajo autónomo en el agente](#agent-autonomy-coverage).

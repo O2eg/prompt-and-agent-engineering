@@ -76,7 +76,7 @@ You can give an agent two complementary sets of tools for automated checks. An *
 | Data store | Isolated database, reproducible dataset, and comparison of states | The migration preserved the connections between elements. Re-importing the data did not create duplicates. |
 | Queues and background jobs | Sending an event, monitoring its processing, testing the notification recipient | One letter was delivered to the intended recipient for a specific event. |
 
-**Where to store the common code.** In `tools/api_harness/`, you can organize the preparation for test users and handling documents. In `tools/ui_harness/`, you can manage the entry into the application and interactions with form elements. For example, if in five scenarios, participants choose from the same list, you can integrate this selection into a single UI harness function. After making changes to the form, it’s sufficient to update the selection method in one place. Each scenario will still check its own results (e.g., whether a user has the right to read or edit certain content).
+**Where to keep shared code.** Use `tools/api_harness/` for creating test users and working with documents. Use `tools/ui_harness/` for signing in and interacting with forms. Suppose five test scenarios all select a project member from the same list. Extract that action into a shared UI harness function. If the form changes, you can update the selection logic in one place. Each scenario still uses the form and checks its own outcome, such as whether the selected member can read or edit a document.
 
 **How to combine API and UI checks.** Suppose a user renames a project in a diagram editor, but the old name reappears after a page refresh. The agent can create a test project through the API. It needs to rename the project through the browser form because that’s the action under test. Have the agent compare the request sent by the browser, the service response, the value read back from the service and the name displayed on screen.
 
@@ -109,7 +109,7 @@ If there is a delay in the result, determine an acceptable time limit in advance
 !!! principle "Engineering principle"
     Calling a ready-made command can be shorter, while its output is more expensive than writing the code from scratch. **Compare the costs of the entire process, including the creation of tools, reading logs, and repeated attempts.** Savings make sense when the quality of the verification is comparable.
 
-Instead of the entire browser log, the team can return the name of the scenario, the first step in the process, and the path to the details. For example, in case of a renaming failure, the agent will receive such a summary.
+A harness command can return the scenario name, the first step where the result differed from expectations and the paths to detailed evidence. This saves the agent from reading the entire browser log. For example, a failed rename might produce the following summary.
 
 ```text
 FAIL project.rename / run-42

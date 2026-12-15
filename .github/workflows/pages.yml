@@ -13,7 +13,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  verify-examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run textbook examples and compare results with the tables
+        run: python3 -m unittest discover -s tests -p test_textbook_examples.py -v
+
   upload:
+    needs: verify-examples
     runs-on: ubuntu-latest
     permissions:
       contents: read

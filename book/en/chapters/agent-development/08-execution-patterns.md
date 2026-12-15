@@ -98,9 +98,9 @@ The availability of the agent and the ability to maintain the code created by it
 
 | First obstacle | Where to look for the cause | What to change in the project |
 | --- | --- | --- |
-| The test can only be executed using the button in the agent client. | The command doesn’t have a separate command for starting or accessing the environment. | Describe the dependencies and add a command available from the terminal to the harness. |
-| There is a team, but the file with the old response is missing. | Sample data stayed in the agent’s working directory | Save a minimal, anonymous response, along with its way of being uploaded. |
-| The test indicates that there is no field available. The developer doesn’t know whether this is acceptable or not. | No active requirements have been found for the old version of the server. | Verify the contract and write down an example of the expected behavior alongside the test. |
+| The test runs only from a button in the agent client. | The team lacks a standalone command or access to the test environment. | Document the dependencies and add a command to the harness that runs from a terminal. |
+| The command is available, but the file containing the old response is missing. | The sample exists only in the agent’s working directory. | Save a minimal anonymized response and instructions for loading it. |
+| The test reports a missing field. The developer cannot tell whether the field is required. | The requirements for the old server version are unclear. | Check the API contract and record an example of the expected behavior next to the test. |
 | The expected behavior is known, but the location of the failure is unclear. | It’s not clear at what stage the field becomes mandatory. | [Follow the data path](#agent-trace-behavior) from reading the response to outputting the description. |
 
 If the client library interrupts the process of parsing the server’s response when there is no `description` field, then changing the description in the window won’t fix the issue. If the library returns an empty description, and the application fails to open the document, then check the code that displays the description on the screen. One user complaint can lead to both of these issues.

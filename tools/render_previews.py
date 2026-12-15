@@ -36,17 +36,39 @@ def cover(page, lang):
     page.screenshot(path=ROOT / f"dist/images/book-{lang}.jpg", quality=96)
 
 
-def screenshots(page, lang):
-    page.set_viewport_size({"width": 1366, "height": 1400})
+def reader_screenshot(page, lang):
+    width = 1440
+    page.set_viewport_size({"width": width, "height": 960})
     page.goto((ROOT / f"dist/{lang}/book.html").as_uri())
-    page.locator("#trainerToggle").wait_for()
-    first_steps = page.locator("article").first.locator("ol").first.bounding_box()
-    output = ROOT / "docs" / "screenshots"
-    page.screenshot(path=output / f"reader-{lang}.png", clip={
-        "x": 0, "y": 0, "width": 1366, "height": first_steps["y"] + first_steps["height"] + 10,
+    catalog = page.locator('.topic-catalog:has(a[href="#agent-loop"])')
+    catalog.locator("details[open]").first.wait_for()
+    page.evaluate("document.fonts.ready")
+    catalog.evaluate("el => window.scrollBy(0, el.getBoundingClientRect().top - 10)")
+    # Include the planning, skills, coverage and review groups in full.
+    next_link = catalog.locator('a[href="#agent-ui-consistency"]').bounding_box()
+    height = int(next_link["y"]) - 2
+    if height > page.locator(".search-panel").bounding_box()["y"]:
+        raise ValueError(f"{lang}: search bar overlaps the topic map")
+    # Center the active map entry, aligning both edges with gaps between sidebar links.
+    page.locator('#navigation a.active[href="#vi"]').evaluate("""(active, height) => {
+        const nav = active.closest('#navigation');
+        const top = nav.getBoundingClientRect().top;
+        const span = height - top;
+        const target = active.getBoundingClientRect().top - span / 2;
+        const starts = [...nav.querySelectorAll('a')].map(a => a.getBoundingClientRect().top);
+        const first = starts.filter(y => starts.some(end => Math.abs(end - y - span) < 4))
+            .sort((a, b) => Math.abs(a - target) - Math.abs(b - target))[0];
+        nav.scrollTop += (first ?? target) - top;
+    }""", height)
+    page.screenshot(path=ROOT / f"docs/screenshots/reader-{lang}.png", clip={
+        "x": 0, "y": 0, "width": width, "height": height,
     })
 
-    panel = page.locator("#agent-harness-growth").locator("..").locator(":scope > .knowledge-panel")
+
+def screenshots(page, lang):
+    reader_screenshot(page, lang)
+    page.set_viewport_size({"width": 1366, "height": 1400})
+    panel = page.locator("#agent-cycle-harness").locator("..").locator(":scope > .knowledge-panel")
     panel.locator(".knowledge-action").click()
     dialog = page.locator("#knowledgeDialog")
     # Use the normal submission and review flow. The order of options is shuffled.
@@ -62,7 +84,7 @@ def screenshots(page, lang):
     page.mouse.move(0, 0)
     if dialog.locator(".knowledge-questions").evaluate("el => el.scrollHeight > el.clientHeight + 1"):
         raise ValueError(f"{lang}: quiz is clipped")
-    dialog.screenshot(path=output / f"quiz-{lang}.png")
+    dialog.screenshot(path=ROOT / f"docs/screenshots/quiz-{lang}.png")
 
 
 if __name__ == "__main__":

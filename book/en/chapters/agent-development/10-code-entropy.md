@@ -128,12 +128,12 @@ If the service already associates the repetition with the first download, and bo
 
 **For this exercise.** Take a copy of the working [orders.py](#agent-order-example) file and also [the five tests](#agent-regression-suite). Python 3 and the `patch` utility are required. Work within the directory where the files are located. To compare the results after each modification, apply patches in the order `case.patch`, followed by `warehouse.patch`.
 
-Which operations need to change together? Support and warehouse code can share `number_key(text)` to compute a comparison key. The shipping label needs the original order number, including spaces and letter case. For example, a lookup for `b-04` should print `' B-04 '`. Write the expected string literally in the test. Computing it with the function under test could reproduce the same error on both sides of the comparison. [Sandi Metz on the wrong abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction)
+Which operations need to change together? Support and warehouse code can share `number_key(text)` to compute a comparison key. The shipping label needs the original order number, including spaces and letter case. For example, when you look up `b-04`, the order number on the label should still be `' B-04 '`. Write the expected string literally in the test. Computing it with the function under test could reproduce the same error on both sides of the comparison. [Sandi Metz on the wrong abstraction](https://sandimetz.com/blog/2016/1/20/the-wrong-abstraction)
 
 !!! analogy "Everyday analogy"
     In the “MacDonald” and “macdonald” library catalog, both names can be searched for. For the exhibition table, you need to copy the surname from the cover, while preserving the capital letters. If the original entry is replaced with a search keyword, the correct spelling may be lost.
 
-Keep the file `warehouse.py` next to `orders.py`. In this file, the system is looking for a line where the label can be printed. It needs the source number and status. The support operator only requires one status.
+Save `warehouse.py` alongside `orders.py`. To print a label, the warehouse needs both the order number exactly as stored and the order status. The support team only needs the status.
 
 ```python
 from orders import ORDERS
@@ -146,11 +146,11 @@ def warehouse_label(store, number):
     return None
 ```
 
-Call the command `python3 -c "from warehouse import warehouse_label; print(repr(warehouse_label('passage', ' a-17 ')))"`. The warehouse will return `None`. Under the same conditions, the support for orders is still available. The warehouse has a second, slightly different rule for comparison.
+Run `python3 -c "from warehouse import warehouse_label; print(repr(warehouse_label('passage', ' a-17 ')))"`. The warehouse lookup returns `None`, even though support can find the order with the same input. Both lookups trim spaces, but only the support lookup ignores case.
 
-Before fixing the shipping module, run `python3 -m unittest -v test_orders`. All five tests pass, even though you just reproduced an error. Which function do they call?
+Before fixing the warehouse code, run `python3 -m unittest -v test_orders`. All five tests pass even though you just reproduced the bug. Which function do they exercise?
 
-**First, correct the behavior.** Save the patch as `case.patch`, and use the command `patch -p0 < case.patch` to apply it. Now, both sides of the comparison process handle spaces and case sensitivity in the same way.
+**Fix the behavior first.** Save the patch as `case.patch` and run `patch -p0 < case.patch`. The warehouse lookup now handles spaces and letter case the same way on both sides of the comparison.
 
 ```diff
 --- warehouse.py
@@ -164,17 +164,17 @@ Before fixing the shipping module, run `python3 -m unittest -v test_orders`. All
      return None
 ```
 
-**What did we test using the five tests?** Repeat the command `python3 -m unittest -v test_orders`. The result is the same. All five tests run the command from `orders.py`. None of them calls `warehouse_label`. Therefore, based on these results, it’s impossible to determine whether we have fixed the error in the code.
+**What do the five tests cover?** Run `python3 -m unittest -v test_orders` again. All five tests still pass. They run the command in `orders.py`. None calls `warehouse_label`, so the test results alone cannot tell you whether the warehouse lookup is fixed.
 
-Before the second patch, repeat the command with `repr`, replacing the calls from the table in turn. Write down the actual results. The parentheses in the output of `repr` help to indicate the spaces at the ends of the numbers.
+Before applying the second patch, rerun the command above with each call in the table inside `repr`. Record the actual output. The quotes make the leading space in `' B-04 '` visible. Look for the trailing space just before the colon on the label.
 
 | Argument to `repr` | Expected output after `case.patch` |
 | --- | --- |
 | `warehouse_label('passage', ' a-17 ')` | `'A-17: Shipped'` |
-| `warehouse_label('depot', 'b-04')` | `' B-04: Being packed'` |
+| `warehouse_label('depot', 'b-04')` | `' B-04 : Being packed'` |
 | `warehouse_label('passage', 'b-04')` | `None` |
 
-**Now, combine the rules for comparing numbers.** Save the second edit as `warehouse.patch`, and run `patch -p0 < warehouse.patch` on top of the first one. To compare the numbers, use the prepared `number_key`. The number for printing should still be taken from the record.
+**Share the comparison rule.** Save the next change as `warehouse.patch` and run `patch -p0 < warehouse.patch` on top of the first patch. Use the existing `number_key` function for comparison and keep printing the number exactly as stored.
 
 ```diff
 --- warehouse.py

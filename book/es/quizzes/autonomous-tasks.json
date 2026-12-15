@@ -27,16 +27,16 @@
   },
   "autonomy-coverage": {
     "options": [
-      "Completar la tarea y posponer el testeo de las entradas duplicadas hasta que se alcance el siguiente objetivo",
-      "Aumentar el objetivo al 95 % y seleccionar las funciones más largas que aún no hayan sido probadas",
-      "Repetir la medición en los mismas pruebas y confirmar la estabilidad del porcentaje",
-      "Añadir el testeo de las entradas duplicadas, y mostrar los resultados con y sin defectos"
+      "Dar por terminada la tarea y aplazar la prueba de duplicados hasta el siguiente hito",
+      "Subir el objetivo al 95 % y elegir las funciones más largas sin cubrir",
+      "Repetir las mismas pruebas para confirmar que la cobertura se mantiene en el 92 %",
+      "Añadir una prueba de páginas duplicadas y ejecutarla en las versiones correcta y defectuosa"
     ],
     "questions": [
       {
-        "prompt": "El agente ha logrado alcanzar el 92 % del objetivo, que es el 90 %. Por solicitud, también es necesario detectar las entradas duplicadas en la página. Este caso aún no ha sido probado. Queda tiempo en el presupuesto. ¿Cómo deberíamos proceder?",
+        "prompt": "El agente elevó la cobertura de líneas al 92 %, por encima del objetivo del 90 %. El encargo también exige detectar si el importador guarda dos veces una página. Falta esa prueba y aún queda tiempo. ¿Cómo debe continuar el agente?",
         "answers": [3],
-        "explanation": "El objetivo de cobertura se ha alcanzado, pero aún hay escenarios que requieren pruebas. Es importante verificar las entradas duplicadas, incluso si esto no incluye líneas adicionales en el presupuesto."
+        "explanation": "El objetivo numérico ya se ha alcanzado. Detectar páginas duplicadas sigue siendo obligatorio, aunque la nueva prueba no cubra ninguna línea adicional."
       },
       {
         "prompt": "La cobertura es del 89 %. Ejercitar dos líneas más sería suficiente para alcanzar el objetivo acordado, pero esto requiere que ocurra un fallo en una biblioteca externa. El entorno de prueba aún no puede reproducir ese fallo. El agente no puede cambiar ni la aplicación ni la configuración de cobertura. ¿Qué debería enviar para su revisión?",

@@ -2,7 +2,7 @@
 
 ## Cómo activar la decodificación voraz {#greedy}
 
-En la cadena de muestreo estándar de llama.cpp, se establece `temperature = 0` para una decodificación voraz. El decodificador elige el token que obtiene la mayor puntuación **de entre los candidatos que alcanzan el umbral de temperatura**.
+En la cadena de muestreo estándar de llama.cpp, usa `temperature = 0` para la decodificación voraz. El decodificador elige el token con mayor puntuación **entre los candidatos que llegan a la etapa de temperatura**.
 
 La selección también puede resolverse antes. Con `top_k = 1` queda un solo candidato tras aplicar top-K. Si hay un único líder y el resto de parámetros conservan sus valores predeterminados, ambas vías dan el mismo resultado. Si top-K deja varios candidatos y antes de ajustar la temperatura se aplica el muestreo típico o XTC, estos filtros pueden eliminar al líder inicial. En el apartado 9.1 veremos un ejemplo.
 
@@ -26,7 +26,7 @@ La selección también puede resolverse antes. Con `top_k = 1` queda un solo can
 | --- | --- | --- |
 | `seed` | int | -1 (aleatorio) |
 
-El `seed` inicializa el generador de números pseudoaleatorios utilizado para el muestreo. Para reproducir una carrera, también registre el modelo, plantilla de chat, llama.cpp build, tipo de dispositivo y parámetros de lote. El argmax puro no hace ningún sorteo al azar.
+El parámetro `seed` inicializa el generador de números pseudoaleatorios que se usa en el muestreo. Para reproducir una ejecución, anota también la versión del modelo, la plantilla de chat, la compilación de llama.cpp, el tipo de hardware y los parámetros de procesamiento por lotes. La selección por argmax no requiere ningún sorteo.
 
 !!! analogy "Analogía cotidiana"
     Imagina un programa que reparte cartas. Si partes de la misma baraja en el mismo orden y usas el mismo algoritmo para barajar con la semilla 42, puedes reproducir el reparto. En otro programa, el número 42 por sí solo no te dice en qué orden saldrán las cartas. Para reproducir el resultado también necesitas conocer las condiciones de ejecución.

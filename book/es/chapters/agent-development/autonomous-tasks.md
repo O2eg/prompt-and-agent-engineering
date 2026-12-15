@@ -4,7 +4,7 @@ Imagina que vas a dejar a un agente trabajando toda la noche. Podrías pedirle q
 
 **¿Qué tipo de solución necesita el agente a las tres de la mañana, cuando no está allí para ayudar?** Si es suficiente comparar los resultados con el estándar acordado para el siguiente paso, entonces el trabajo puede continuar. Sin embargo, si necesita decidir qué documentos personalizados se pueden descontinuar, entonces el límite de la tarea debe determinarse antes.
 
-Bajo la opción «operación autónoma», esto significa realizar varios pasos sin recibir ninguna respuesta del desarrollador después de que cada paso se complete. La duración y las capacidades de esta operación autónoma son independientes entre sí. El agente puede analizar los registros durante varias horas, pero solo con el derecho de leerlos. Sin embargo, un pequeño equipo puede potencialmente cambiar los datos de manera irreversible.
+Un agente trabaja de forma autónoma cuando puede completar varios pasos sin esperar una respuesta del desarrollador después de cada uno. La duración de la tarea y los permisos necesarios se deciden por separado. Un agente puede analizar registros durante horas con acceso de solo lectura. Un único comando con permiso de escritura puede modificar datos compartidos de forma irreversible.
 
 ## ¿Qué tareas puede realizar un agente sin supervisión constante? {#agent-autonomy-fit}
 

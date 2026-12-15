@@ -2,7 +2,7 @@
   "agent-codebase-growth": [{"growth-decision.1":[2],"growth-decision.2":[1]}],
   "agent-growth-timing": [{"growth-timing.1":[1],"growth-timing.2":[3]}],
   "agent-growth-history": [{"growth-history.1":[2],"growth-history.2":[0,2]}],
-  "agent-growth-duplicates": [{"growth-duplicates.1":[0],"growth-duplicates.2":[3]}],
+  "agent-growth-duplicates": [{"growth-duplicates.1":[0],"growth-duplicates.2":[3]},{"growth-duplicates.1-v2":[2],"growth-duplicates.2-v2":[1]}],
   "agent-growth-boundaries": [{"growth-boundaries.1":[2],"growth-boundaries.2":[1]}],
   "agent-growth-lab": [{"growth-lab.1":[0],"growth-lab.2":[2]}],
   "agent-growth-migration": [{"growth-migration.1":[1],"growth-migration.2":[2,3]}],

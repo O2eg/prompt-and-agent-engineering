@@ -27,16 +27,16 @@
   },
   "design-pressure": {
     "options": [
-      "Two attempts, considering the number of attempts made by the scheduler",
-      "Three attempts, considering the limit on the number of attempts within a single attempt",
-      "Five attempts, considering the combined limits of both components",
-      "Six attempts, considering three attempts per attempt"
+      "Two, one for each run of the job",
+      "Three, the limit for a single run",
+      "Five, the sum of the two limits",
+      "Six, three for each of the two runs"
     ],
     "questions": [
       {
-        "prompt": "The scheduler executes the file loading process up to two times, including the first attempt. During each attempt, the handler can make up to three attempts to access the storage, including the first attempt. The counter of the handler is reset after each attempt. Both components have exhausted their limits. How many attempts did the handler make in total during both attempts?",
+        "prompt": "Suppose a scheduler can run a file upload job at most twice, including the first run. On each run, the handler starts its counter at zero and can make up to three attempts to contact the storage service, including the first. If both limits are exhausted, how many attempts did the handler make across both runs?",
         "answers": [3],
-        "explanation": "Two attempts with three attempts each result in 2 × 3 = 6 attempts. It’s not possible to determine how many requests actually reached the storage, based on these counters. For example, the connection might be interrupted before the request could be sent.",
+        "explanation": "Two runs with three attempts each give 2 × 3 = 6 attempts. The counters can’t tell you how many requests reached the storage service. A connection can drop before the client sends a request.",
         "draftRevision": 2
       },
       {

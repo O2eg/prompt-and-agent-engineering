@@ -88,7 +88,7 @@ for shop, number in [("depot", "b-04"), ("passage", "B-04"), ("passage", " a-17 
     print(shop, repr(number), (status, calls), (direct, 1))
 ```
 
-`python3 compare_tools.py` 실행하세요. 첫 번째 튜플은 리스트 기반 답변과 호출 횟수를, 두 번째는 직접 조회에 대한 동일한 측정값을 보여줍니다.
+`python3 compare_tools.py`를 실행하세요. 출력의 각 줄은 조회 요청 하나에 해당합니다. 첫 번째 튜플은 `list_orders`로 목록을 한 페이지씩 조회한 결과와 호출 횟수를, 두 번째 튜플은 `find_order`로 바로 조회한 결과와 호출 횟수를 보여 줍니다.
 
 | 쿼리 | 예상 답변 | `list_orders` 호출 | `find_order` 호출 |
 | --- | --- | ---: | ---: |

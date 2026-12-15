@@ -146,11 +146,11 @@ def warehouse_label(store, number):
     return None
 ```
 
-请执行以下命令：`python3 -c "from warehouse import warehouse_label; print(repr(warehouse_label('passage', ' a-17 ')))"`。执行该命令后，仓库会返回 `None`。在相同的条件下，对订单的支持仍然可用。仓库有另一种稍微不同的比较规则。
+运行 `python3 -c "from warehouse import warehouse_label; print(repr(warehouse_label('passage', ' a-17 ')))"`。仓库端返回 `None`，客服端用同样的输入却能查到订单。两边都会去掉订单号首尾的空格，但只有客服端在比较时忽略了大小写。
 
-在修复运输模块之前，请运行 `python3 -m unittest -v test_orders`。尽管你刚刚重现了一个错误，但所有五个测试都通过了。它们调用了哪个函数？
+在修复仓库模块之前，先运行 `python3 -m unittest -v test_orders`。刚才明明复现了故障，五项测试却全都通过了。这些测试调用的是哪个函数？
 
-**首先，需要纠正相关的行为。** 将补丁文件保存为 `case.patch` 格式，然后使用命令 `patch -p0 < case.patch` 来应用该补丁。这样一来，比较过程中的双方处理方式就都统一了，无论是空格还是大小写都按照相同的方式处理。
+**先修复查询行为。** 将下面的补丁保存为 `case.patch`，再运行 `patch -p0 < case.patch`。现在，仓库模块在比较输入的订单号和存储的订单号时，会对两者采用相同的空格和大小写处理规则。
 
 ```diff
 --- warehouse.py
@@ -164,17 +164,17 @@ def warehouse_label(store, number):
      return None
 ```
 
-**我们使用这五个测试进行了哪些测试？** 请重新运行命令 `python3 -m unittest -v test_orders`。结果仍然相同。这五个测试都是从 `orders.py` 文件开始运行的。没有一个测试调用了 `warehouse_label`。因此，根据这些结果，我们无法确定是否已经修复了代码中的错误。
+**这五项测试究竟验证了什么？** 再次运行 `python3 -m unittest -v test_orders`，五项测试仍然全部通过。它们只运行了 `orders.py` 中的命令，没有一项调用 `warehouse_label`。仅凭这些结果，还无法判断仓库端的查询故障是否已修复。
 
-在第二次执行命令之前，再次使用 `repr` 命令，依次替换表格中的调用。记录下实际输出结果。`repr` 输出的括号有助于标明数字末尾的空格。
+在应用第二个补丁之前，把下表中的函数调用逐一放进上面命令的 `repr` 中，分别运行并记录实际输出。借助引号可以看清 `' B-04 '` 开头的空格。订单号末尾的空格在标签的冒号前面。
 
 | 用于 `repr` 函数的参数说明 | 执行 `case.patch` 操作后的预期输出 |
 | --- | --- |
 | `warehouse_label('passage', ' a-17 ')` | `'A-17: 已发货'` |
-| `warehouse_label('depot', 'b-04')` | `' B-04: 打包中'` |
+| `warehouse_label('depot', 'b-04')` | `' B-04 : 打包中'` |
 | `warehouse_label('passage', 'b-04')` | `None` |
 
-**现在，将比较数字的规则结合起来。** 将第二次编辑保存为 `warehouse.patch`，然后在第一次编辑的基础上运行 `patch -p0 < warehouse.patch`。为了比较这些数字，需要使用准备好的 `number_key`。用于打印的数字仍然应该从记录中获取。
+**统一订单号的比较规则。** 将第二个补丁保存为 `warehouse.patch`，在已应用第一个补丁的基础上运行 `patch -p0 < warehouse.patch`。比较订单号时使用已有的 `number_key` 函数，打印标签时仍然使用记录中的原始订单号。
 
 ```diff
 --- warehouse.py

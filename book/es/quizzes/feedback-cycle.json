@@ -138,20 +138,20 @@
     ],
     "questions": [
       {
-        "prompt": "Un ingeniero dedicó cuatro horas a mejorar el sistema de control. Cada iteración permite ahorrar 12 minutos, tiempo durante el cual no podían trabajar en otras tareas. Ignorando los costes de mantenimiento, ¿cuántas iteraciones se necesitarán para alcanzar un punto de equilibrio?",
+        "prompt": "Un ingeniero dedicó cuatro horas a mejorar el harness del proyecto. Ahora espera 12 minutos menos en cada iteración. Antes no podía aprovechar ese tiempo para otras tareas. Sin contar el mantenimiento, ¿tras cuántas iteraciones habrá recuperado el tiempo invertido?",
         "answers": [2],
-        "explanation": "Cuatro horas son 240 minutos. Con un ahorro de 12 minutos por cada ejecución, el punto de equilibrio se alcanza con 240 / 12 = 20 ejecuciones."
+        "explanation": "Cuatro horas son 240 minutos. Si ahorra 12 minutos por iteración, recupera el tiempo invertido en 240 / 12 = 20 iteraciones."
       },
       {
-        "prompt": "Una ejecución completa de la prueba ahora tarda la mitad del tiempo. ¿Qué experimento demuestra mejor si el conjunto de pruebas más rápido aún puede detectar un error conocido que causa la pérdida de una página durante la importación?",
+        "prompt": "Ahora se tarda la mitad en ejecutar todas las pruebas. ¿Cómo comprobarías si siguen detectando un fallo conocido que hace que se pierda una página al importar un documento?",
         "options": [
-          "Ejecutar ambos conjuntos de pruebas contra una versión funcional y una versión con el error conocido",
-          "Comparar el tiempo promedio necesario para diez ejecuciones exitosas",
-          "Asegurarse de que el número de archivos con pruebas en el repositorio sea el mismo",
-          "Comparar el tamaño de los registros y el número de tareas creadas por el sistema de control de cambios"
+          "Ejecutar las pruebas anteriores y las nuevas tanto en una versión correcta como en otra con el fallo conocido",
+          "Comparar la duración media de diez ejecuciones sin errores",
+          "Comprobar que el repositorio contiene el mismo número de archivos de pruebas",
+          "Comparar el tamaño de los registros y el número de tareas que crea el sistema de CI"
         ],
         "answers": [0],
-        "explanation": "Ambos conjuntos de pruebas deben pasar en la versión funcional, y deben detectar la página faltante en la versión defectuosa. Contar los archivos de prueba no indica qué comprobaciones se realizaron."
+        "explanation": "Tanto las pruebas anteriores como las nuevas deben pasar con la versión correcta y detectar la pérdida de la página en la versión defectuosa. Contar archivos no indica qué pruebas se ejecutaron."
       }
     ]
   },

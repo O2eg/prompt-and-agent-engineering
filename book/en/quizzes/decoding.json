@@ -51,7 +51,7 @@
   "minp": {
     "options": ["0.02","0.08","0.20","0.40","0.60"],
     "questions": [
-      {"prompt":"For the leader position, the probability is 0.40. The minimum value of min_p is 0.20. What is the threshold probability?","answers":[1],"explanation":"We multiply the probability of having a leader by min_P. So, 0.40 × 0.20 = 0.08."}
+      {"prompt":"The most likely token has probability 0.40. With min_p = 0.20, what probability threshold does the filter use?","answers":[1],"explanation":"Multiply the highest token probability by min_p. The threshold is 0.40 × 0.20 = 0.08."}
     ]
   },
   "greedy-choice": {

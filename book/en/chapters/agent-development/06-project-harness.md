@@ -41,7 +41,7 @@ In a small project, this information can be stored in a single file. Compare [th
 ## Which actions an agent may perform {#agent-action-permissions}
 
 !!! principle "Engineering principle"
-    The same team can access either the local database or the user’s working data. **Limit access at the execution environment and account level.** The textual instructions help the agent determine which action to take, but they do not prevent the program from connecting to other services.
+    Depending on the environment, the same command can connect to a local database or access real user data in production. **Restrict access through the runtime configuration and account permissions.** Written instructions guide the agent’s choices but cannot prevent a program from connecting to another service.
 
 It’s convenient to separate research, modification, and release into separate steps. For research purposes, the agent only needs to read the source code and anonymous logs. To implement the changes, the agent needs to write the changes to a working copy and run the tests. Publishing the package or applying the migration to the overall database is separate operations with their own consequences and responsibilities.
 

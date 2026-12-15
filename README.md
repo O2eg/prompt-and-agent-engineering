@@ -9,7 +9,7 @@
 
 В этом [учебнике и справочнике](https://o2eg.github.io/prompt-and-agent-engineering/ru/book.html) разобран путь от первой заявки до реализации, независимого ревью и приёмки. Разработчик может адаптировать для своего проекта правила работы агентов, навыки, сценарии проверок и промпты для ревьюеров.
 
-![Оглавление учебника, прогресс и пять первых упражнений](docs/screenshots/reader-ru.png)
+![Карта тем агентной разработки с разделами о планировании задач, инженерных навыках, покрытии кода тестами и ревью](docs/screenshots/reader-ru.png)
 
 ## Эффективная работа с агентами
 
@@ -31,7 +31,7 @@
 
 Во всех пяти версиях есть полнотекстовый поиск, карты тем, упражнения на Python и проверки знаний с объяснениями ответов. Вводный маршрут рассчитан на инженера без опыта в машинном обучении.
 
-![Разбор двух вопросов тренажёра о повторном использовании проверок интерфейса](docs/screenshots/quiz-ru.png)
+![Разбор двух вопросов об окупаемости доработки harness и о том, как убедиться, что ускоренные тесты по-прежнему находят ошибку](docs/screenshots/quiz-ru.png)
 
 </details>
 
@@ -42,7 +42,7 @@
 
 Este [libro práctico y de consulta](https://o2eg.github.io/prompt-and-agent-engineering/es/book.html) sigue una funcionalidad desde la petición inicial hasta la implementación, la revisión independiente y las pruebas de aceptación. Puedes adaptar a tu proyecto las reglas de trabajo, las habilidades de los agentes, los escenarios de prueba y los prompts de revisión.
 
-![Interfaz del libro en español con el índice, el progreso y cinco ejercicios para empezar](docs/screenshots/reader-es.png)
+![Mapa de temas del desarrollo con agentes, con secciones sobre planificación, competencias de ingeniería, cobertura de pruebas y revisión de código](docs/screenshots/reader-es.png)
 
 ## Cómo trabajar con agentes de programación
 
@@ -64,7 +64,7 @@ Este [libro práctico y de consulta](https://o2eg.github.io/prompt-and-agent-eng
 
 Las cinco ediciones incluyen búsqueda de texto completo, mapas de conceptos, ejercicios ejecutables en Python y pruebas con explicaciones. La ruta inicial no requiere experiencia previa en aprendizaje automático.
 
-![Revisión de dos preguntas con sus respuestas explicadas sobre cómo reutilizar las pruebas de interfaz](docs/screenshots/quiz-es.png)
+![Dos respuestas explicadas sobre cuándo compensa optimizar el harness y cómo comprobar si las pruebas más rápidas siguen detectando un fallo conocido](docs/screenshots/quiz-es.png)
 
 </details>
 
@@ -75,7 +75,7 @@ Las cinco ediciones incluyen búsqueda de texto completo, mapas de conceptos, ej
 
 [这本实用教材](https://o2eg.github.io/prompt-and-agent-engineering/zh/book.html)以一项功能的开发为例，从最初的需求讲到代码实现、独立审查和验收，也可供日常开发时查阅。你可以根据自己的项目调整书中的项目规则、智能体技能、测试场景和代码审查提示词。
 
-![中文版教材的目录、学习进度和五个入门练习](docs/screenshots/reader-zh.png)
+![智能体辅助软件开发主题图，展示任务规划、工程技能、测试覆盖率和代码评审等内容](docs/screenshots/reader-zh.png)
 
 ## 如何与编程智能体高效协作
 
@@ -97,7 +97,7 @@ Las cinco ediciones incluyen búsqueda de texto completo, mapas de conceptos, ej
 
 五个语言版本均提供全文搜索、概念图、可运行的 Python 练习和带答案解析的测验。入门路线无需机器学习基础。
 
-![测验回顾，展示如何复用界面操作、查找测试场景以及两道题的答案解析](docs/screenshots/quiz-zh.png)
+![两道题的答案解析，说明改进 harness 需要多久才能收回投入的时间，以及如何验证提速后的测试仍能发现已知缺陷](docs/screenshots/quiz-zh.png)
 
 </details>
 
@@ -108,7 +108,7 @@ Las cinco ediciones incluyen búsqueda de texto completo, mapas de conceptos, ej
 
 이 [실습 교재 겸 참고서](https://o2eg.github.io/prompt-and-agent-engineering/ko/book.html)에서는 하나의 기능을 처음 요청받는 시점부터 구현, 독립적인 리뷰, 인수 검사까지 따라갑니다. 책에 나온 프로젝트 규칙과 에이전트 스킬, 테스트 시나리오, 리뷰용 프롬프트를 각자 맡은 프로젝트에 맞춰 활용할 수 있습니다.
 
-![한국어판의 목차, 학습 진도, 처음 해 볼 다섯 가지 실습](docs/screenshots/reader-ko.png)
+![작업 계획, 엔지니어링 역량, 테스트 커버리지, 코드 리뷰를 한눈에 볼 수 있는 에이전트 활용 소프트웨어 개발 주제 지도](docs/screenshots/reader-ko.png)
 
 ## 코딩 에이전트와 함께 일하는 방법
 
@@ -130,7 +130,7 @@ Las cinco ediciones incluyen búsqueda de texto completo, mapas de conceptos, ej
 
 다섯 언어판 모두 전체 본문 검색, 개념 지도, 직접 실행할 수 있는 파이썬 실습, 해설이 있는 확인 문제를 제공합니다. 머신러닝 경험이 없어도 입문 과정부터 시작할 수 있습니다.
 
-![UI 검사 재사용에 관한 두 문제의 정답과 해설](docs/screenshots/quiz-ko.png)
+![하네스 개선에 들인 시간을 언제 회수할 수 있는지, 빨라진 테스트가 기존 결함을 여전히 찾아내는지 묻는 두 문제의 정답과 해설](docs/screenshots/quiz-ko.png)
 
 </details>
 
@@ -140,7 +140,7 @@ Las cinco ediciones incluyen búsqueda de texto completo, mapas de conceptos, ej
 
 This practical textbook and reference follows a feature from the first request through implementation, independent review and acceptance. Developers can adapt the book’s project rules, agent skills, test scenarios and review prompts to their own codebase.
 
-![Reading paths, chapter navigation and progress in the English edition](docs/screenshots/reader-en.png)
+![Agentic software development topics grouped by task planning, engineering skills, test coverage and code review](docs/screenshots/reader-en.png)
 
 ## Working effectively with coding agents
 
@@ -162,4 +162,4 @@ This practical textbook and reference follows a feature from the first request t
 
 All five editions include full-text search, topic maps, runnable Python exercises and knowledge checks with explanations. The introductory path assumes no prior ML experience.
 
-![Two knowledge checks about reusable UI tests with the correct answers and explanations](docs/screenshots/quiz-en.png)
+![Two answers explained in the quiz on when harness improvements pay off and how to verify that faster tests still catch a known bug](docs/screenshots/quiz-en.png)

@@ -33,16 +33,16 @@ El valor de la temperatura para la clasificación, la traducción o el diálogo 
 | --- | --- | --- | --- |
 | `top_k` | int | 40 | 0 o -1 |
 
-Si k es positivo, el filtro top-K conserva únicamente los k tokens con mayor puntuación entre los candidatos disponibles. No recupera los que se descartaron en etapas anteriores.
+Si k es positivo, el filtro Top-K conserva como máximo los k tokens con mayor puntuación entre los candidatos disponibles. Los que se descartaron en etapas anteriores quedan fuera.
 
 | top_k | Comportamiento |
 | --- | --- |
-| 1 | [Decodificación voraz](#greedy-sampling){.term-link} estricta (equivale a argmax) |
+| 1 | Solo queda el token con mayor puntuación en la etapa Top-K. Si en su lugar usas `temperature = 0`, la [selección voraz](#greedy-sampling){.term-link} se hace más tarde y los filtros intermedios pueden [cambiar el resultado](#91). |
 | 10–40 | [Muestreo](#sampling){.term-link} con un número moderado de candidatos |
 | 100+ | Se conservan como máximo K candidatos. Cuánto limita esto la selección depende del vocabulario y de la distribución de probabilidad. |
 | 0 | Desactivado |
 
-> **Nota:** Top-K es un filtro simple, pero rudimentario. No tiene en cuenta el patrón de distribución de los datos. El mismo valor de k puede hacer que casi toda la masa de probabilidad se asigne a un único punto durante un pico, mientras que solo una pequeña parte de la masa de probabilidad se asigne a áreas con una distribución plana. Para comparar, puedes probar [Min-P](#24-min-p){.term-link} o [Top-P](#23-top-p-nucleus-sampling){.term-link}.
+> **Nota.** Top-K no tiene en cuenta la forma de la distribución. Con el mismo valor de k puedes conservar casi toda la masa de probabilidad si se concentra en unos pocos tokens, o solo una pequeña parte si está muy repartida. Compara el resultado con [Min-P](#24-min-p){.term-link} o [Top-P](#23-top-p-nucleus-sampling){.term-link}.
 
 ---
 

@@ -35,20 +35,20 @@
     ],
     "questions": [
       {
-        "prompt": "Al comienzo de la semana, se esperan tres cambios. Durante los próximos cuatro días, los agentes informarán sobre cinco cambios nuevos cada día. El equipo completará la revisión de cuatro cambios. ¿Cuántos cambios quedan al final del cuarto día, asumiendo que no se retirarán ningún cambio?",
+        "prompt": "Al empezar la semana hay tres cambios pendientes de revisión. Cada día, durante los cuatro días siguientes, los agentes envían cinco cambios nuevos y el equipo revisa cuatro. Si no se retira ningún cambio, ¿cuántos quedan por revisar al terminar el cuarto día?",
         "answers": [2],
-        "explanation": "En cuatro días, se han reportado 20 cambios, y 16 de ellos han sido aceptados. Tres de los cambios originales se han añadido, además de otros cuatro cambios más. Se espera que siete cambios sean revisados."
+        "explanation": "En cuatro días llegan 20 cambios y el equipo revisa 16. A los tres pendientes se suman cuatro. Quedan siete por revisar."
       },
       {
-        "prompt": "Un agente es responsable de cancelar la reserva, mientras que otro agente se encarga de enviar el mensaje de confirmación nuevamente en caso de cualquier fallo. Sus archivos no se superponen entre sí. ¿Qué debe acordarse antes de implementar este enfoque paralelo?",
+        "prompt": "Un agente implementa la cancelación de reservas. Otro añade reintentos de envío cuando falla la entrega de una confirmación de reserva. Van a modificar archivos distintos. ¿Qué deben acordar antes de trabajar en paralelo?",
         "options": [
-          "¿Qué se debe hacer en relación con el envío de los mensajes de confirmación después de que la reserva sea cancelada?",
-          "¿Con qué orden deben publicarse los informes sobre las pruebas locales?",
-          "¿Cómo se deben dividir los archivos entre las dos copias de trabajo?",
-          "¿Qué agente debería ser el primero en completar los preparativos para su sucursal?"
+          "¿Qué debe pasar con un reintento pendiente si se cancela la reserva?",
+          "¿En qué orden deben publicar los resultados de las pruebas locales?",
+          "¿Cómo deben repartir los archivos entre las dos copias de trabajo?",
+          "¿Qué agente debería terminar primero de preparar su rama de Git?"
         ],
         "answers": [0],
-        "explanation": "Ambas tareas afectan la situación de un solo mensaje de confirmación. Sin una regla general, las pruebas locales pueden seguir realizándose, pero el usuario recibirá un correo electrónico sobre la cancelación de la reserva."
+        "explanation": "Ambos cambios afectan a la misma confirmación. Las pruebas de cada función por separado pueden pasar y, aun así, un reintento podría enviar la confirmación de una reserva ya cancelada."
       }
     ]
   },

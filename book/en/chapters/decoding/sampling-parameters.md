@@ -33,16 +33,16 @@ The value of the temperature for classification, translation, or free dialogue i
 | --- | --- | --- | --- |
 | `top_k` | int | 40 | 0 or -1 |
 
-When k is positive, the Top-K filter keeps only k tokens with the highest scores among the available candidates. Tokens that have already been excluded are not returned again.
+For a positive k, Top-K keeps up to k of the highest-scoring tokens still available. Tokens removed by earlier filters stay out.
 
 | top_k | Behavior |
 | --- | --- |
-| 1 | Strictly [greedy](#greedy-sampling){.term-link} (equivalent to argmax) |
+| 1 | Only the highest-scoring token at the Top-K stage remains. If you use `temperature = 0` instead, [greedy selection](#greedy-sampling){.term-link} happens later. Filters in between can [change the outcome](#91). |
 | 10–40 | Moderate [sampling](#sampling){.term-link} |
 | 100+ | Up to k candidates are allowed. The level of restriction depends on the distribution and the vocabulary used. |
 | 0 | Disabled |
 
-> **Note:** Top-K is a simple, but crude filter. It doesn’t take into account the distribution pattern of the data. The same value of k can result in almost all the probability mass being allocated to a single point during a peak, while only a small portion of the probability mass is allocated to areas with a flat distribution. For comparison, you can try [Min-P](#24-min-p){.term-link} or [Top-P](#23-top-p-nucleus-sampling){.term-link}.
+> **Note.** Top-K ignores the shape of the distribution. The same k can retain almost all the probability mass when a few tokens dominate and very little when the distribution is flat. Compare this with [Min-P](#24-min-p){.term-link} or [Top-P](#23-top-p-nucleus-sampling){.term-link}.
 
 ---
 

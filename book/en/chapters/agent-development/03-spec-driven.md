@@ -18,7 +18,7 @@ In the [orders.py exercise](#agent-order-example), the operator needs to look up
 | Look up an order by store and order number | For A-17 the program prints “Ready for pickup” at Depot and “Shipped” at Passage. Both lookups return exit code 0. |
 | Ignore case and leading or trailing spaces in the order number | The input `" a-17 "` matches A-17. The input `b-04` matches the stored number `" B-04 "`. |
 | Restrict the search to the selected store | Only Depot has order B-04. At Passage we expect “Order not found” and exit code 1. |
-| Leave order records unchanged | After a successful search, and after an error occurs, the contents of the list are identical to the copy before the call. |
+| Leave order records unchanged | Whether the lookup finds an order or returns no match, the list must have exactly the same contents as before the call. |
 
 **What should be left to the author’s discretion.** The requirement “considering the store and number” will still apply when transitioning from a list-based search to an index-based search. If there are no restrictions on how the data is stored in the specification, then the acceptance test should work with both implementations.
 
@@ -35,11 +35,11 @@ If two numbers are imported into one store, and these two numbers match after re
 !!! principle "Engineering principle"
     If all requirements are only checked after the development is completed, there is a risk of incorrect understanding of the requirements. This can affect the behavior of the input form, the service code, and the testing processes. **Divide the work into results, each of which can be evaluated separately.** For each result, determine in advance what inputs are required and how the consequences of those actions can be understood.
 
-Such a small, completed result is called a **functional increment**. For example, for importing CSV files, the first increment could be a preliminary review. The user selects a file and sees the recognized columns and rows. The base structure remains unchanged at this stage. At this point, you can check whether the encoding and separators have been processed correctly.
+A small, self-contained piece of functionality like this is called a **functional increment**. For a CSV importer, the first increment might be a preview. The user selects a file and sees the columns the importer recognized and a few rows of data. Even before anything is written to the database, the user can check whether the importer handled the encoding and delimiters correctly.
 
 The second increment adds a save action to the import preview. Test both a valid file and one with an error in the last row. For each case, specify the expected database state and the message the user should see. Once the feature is implemented, link to the tests and the results for the current code revision.
 
-The brief specification for order processing also sets two independent conditions for acceptance. The same number A-17 applies to different orders placed at different stores. After requesting the information, you need to compare the status with the records of the specifically selected store, and to check the contents of all records before and after the search. Just the number of orders alone cannot indicate whether the search has changed the status.
+Consider two of the four rules in the [order lookup specification](#agent-spec-example). Both stores have an order numbered A-17. First, compare the program’s output with the status on file at the selected store. Then compare every order record before and after the lookup. The program could return the right status and still change a record. Counting records would miss that change.
 
 **If the requirements change.** Suppose the team decides to keep valid rows even when other rows fail validation. Use the same input file to illustrate both the old and new behavior. Agree on when to switch and update the specification, tests, upload form instructions and import documentation. Explain how to resubmit corrected rows without creating duplicates. Until the team decides, ask the agent to record the open question and work only on tasks that don’t depend on the answer.
 

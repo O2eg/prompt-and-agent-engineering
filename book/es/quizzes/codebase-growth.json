@@ -57,17 +57,17 @@
   },
   "growth-duplicates": {
     "options": [
-      "3",
-      "5",
-      "6",
-      "9"
+      "La misma tarea se ejecutó tres veces. La biblioteca hizo un intento por ejecución.",
+      "La tarea se ejecutó una sola vez. La biblioteca hizo los tres intentos en esa ejecución.",
+      "La misma tarea se ejecutó dos veces. La biblioteca hizo dos intentos en la primera ejecución y uno en la segunda.",
+      "Se ejecutaron tres tareas distintas una vez cada una. La biblioteca hizo un intento por tarea."
     ],
     "questions": [
       {
-        "prompt": "La cola permite que la tarea se ejecute no más de dos veces. Cada ejecución activa la biblioteca, lo que permite hasta tres intentos de red, incluyendo el primer intento. ¿Cuántas solicitudes son posibles cuando hay un error persistente que permite repetir los intentos en ambos niveles?",
+        "prompt": "Supongamos que el agente encuentra en el registro del cliente tres intentos de subir un mismo archivo. Al contrastar ese registro con el de la cola, ¿qué resultado indica que hubo reintentos tanto en la cola como en la biblioteca cliente?",
         "answers": [2],
-        "explanation": "Con cada nueva ejecución, la biblioteca tiene tres intentos al mismo tiempo. El límite superior es 2 × 3 = 6 solicitudes.",
-        "revision": 2
+        "explanation": "La cola volvió a ejecutar la misma tarea. Antes de eso, la biblioteca ya había intentado dos veces subir el archivo en la primera ejecución. Los cuatro casos suman tres intentos. Agruparlos por tarea y ejecución permite identificar dónde se produjeron los reintentos.",
+        "revision": 3
       },
       {
         "prompt": "Tanto el formulario como el servidor verifican el tamaño máximo de los archivos adjuntos. ¿Qué factores explica por qué ambas verificaciones son útiles?",

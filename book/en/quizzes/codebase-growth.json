@@ -57,17 +57,17 @@
   },
   "growth-duplicates": {
     "options": [
-      "3",
-      "5",
-      "6",
-      "9"
+      "The same job ran three times. The library made one attempt per run.",
+      "The job ran once. The library made all three attempts during that run.",
+      "The same job ran twice. The library made two attempts on the first run and one on the second.",
+      "Three separate jobs ran once each. The library made one attempt per job."
     ],
     "questions": [
       {
-        "prompt": "The queue allows the task to be executed no more than twice. Each execution triggers the library, which makes up to three network attempts, including the first attempt. How many requests are possible when there is a persistent error that allows repetitions at both levels?",
+        "prompt": "Suppose an agent finds three attempts to upload one file in the client log. Which pattern in the combined queue and client logs shows that both the queue and the client library retried?",
         "answers": [2],
-        "explanation": "With each new execution, the library has three attempts at a time. The upper limit is 2 × 3 = 6 requests.",
-        "revision": 2
+        "explanation": "The queue ran the same job a second time. Before that, the library had already tried twice during the first run. All four scenarios have three attempts. Grouping them by job and run reveals which layers retried.",
+        "revision": 3
       },
       {
         "prompt": "The form and the server both check the maximum size of the attachments. What fact explains why both checks are useful?",

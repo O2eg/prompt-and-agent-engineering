@@ -90,7 +90,7 @@ for shop, number in [("depot", "b-04"), ("passage", "B-04"), ("passage", " a-17 
     print(shop, repr(number), (status, calls), (direct, 1))
 ```
 
-Ejecuta el comando `python3 compare_tools.py`. En la primera línea del resultado, el resultado se presenta en forma de lista, junto con el número de llamadas realizadas. En la segunda línea, se presentan los mismos valores para la búsqueda por fuerza bruta.
+Ejecuta `python3 compare_tools.py`. Cada línea corresponde a una consulta. La primera tupla indica el resultado y el número de llamadas al recorrer la lista por páginas con `list_orders`. La segunda muestra los mismos datos para la consulta directa con `find_order`.
 
 | Solicitud | Respuesta de referencia | Llamadas a `list_orders` | Llamadas a `find_order` |
 | --- | --- | ---: | ---: |
@@ -98,17 +98,17 @@ Ejecuta el comando `python3 compare_tools.py`. En la primera línea del resultad
 | `passage / B-04` | Pedido no encontrado (`None`) | 1 | 1 |
 | `passage / ' a-17 '` | Enviado | 1 | 1 |
 
-**¿Qué se midió?** Tanto la visualización de la lista de pedidos como la búsqueda por número proporcionaron respuestas precisas a todas las preguntas. En el primer escenario, la lista inicialmente muestra A-17, aunque el operador realmente necesita B-04. Cuando se busca un número que falta, es necesario esperar hasta que se muestre la última página.
+**¿Qué medimos?** Ambos métodos dieron el resultado esperado en las tres consultas. En la primera, `list_orders` devuelve A-17 en la primera página y B-04 en la segunda. Para confirmar que un pedido no figura en la lista, hay que recorrerla hasta el final.
 
-**¿Qué cambiará cuando el tamaño de la página se aumente?** En la copia del ejemplo, establece `page_size=2` en la definición de `list_orders`. El límite de recorte y el punto de inicio de la página siguiente se calculan a partir del mismo valor `end`. Ahora, para `depot / b-04`, ambos herramientas solo necesitan realizar una llamada cada vez. ¿El agente obtuvo la misma cantidad de datos?
+**¿Qué cambia al aumentar el tamaño de página?** En tu copia del ejemplo, establece `page_size=2` en la definición de `list_orders`. El mismo valor `end` determina dónde termina la página actual y dónde empieza la siguiente. Ahora basta una llamada a cada herramienta para consultar `depot / b-04`. ¿Recibe el agente la misma cantidad de datos con ambas herramientas?
 
 En la función `scan`, justo después de `page, offset = list_orders(store, offset)`, añade `print(page)` con la misma sangría. Vuelve a ejecutar `python3 compare_tools.py` e inspecciona la primera página. Contiene tanto A-17 como B-04. La consulta directa solo devolvió el estado de B-04. Quita las impresiones temporales. Aumenta por separado el número de pedidos y el tamaño de página. Observa si al reducir el número de llamadas aumenta la cantidad de datos innecesarios.
 
-**¿Qué debería comprobarse ya con el agente?** El script `compare_tools.py` calcula el número de llamadas a las funciones de búsqueda, sin involucrar al modelo. Para determinar qué herramienta el agente es mejor en manejar, es necesario realizar pruebas separadas.
+**¿Qué falta por comprobar con el agente?** El script `compare_tools.py` cuenta las llamadas a las funciones de búsqueda sin utilizar un modelo. Hace falta un experimento aparte para saber con qué herramienta obtiene mejores resultados el agente.
 
-1. En todas las ejecuciones, utiliza el mismo modelo, las mismas instrucciones, los mismos permisos para los operadores, los mismos límites de tiempo y los mismos tokens. Anota las respuestas correctas para cada consulta de antemano. En un grupo de ejecuciones, solo se debe utilizar la herramienta para ver la lista `list_orders`; en otro grupo, solo se debe utilizar la herramienta para buscar por número `find_order`.
+1. Mantén constantes el modelo, las instrucciones, los permisos del operador, el límite de tiempo y el presupuesto de tokens. Anota de antemano el resultado esperado de cada consulta. En un grupo de ejecuciones, da al agente acceso solo a `list_orders` y en el otro, solo a `find_order`.
 2. Asigna las mismas tareas al agente en ambos grupos. Incluye una consulta de B-04 en Passage, donde ese pedido no existe, y otra de A-17 sin indicar la tienda. Si el operador tiene acceso a ambas tiendas y no ha elegido ninguna, el agente debe preguntar en cuál buscar.
-3. Anota el porcentaje de fuentes correctas, el número de llamadas y repeticiones, el número real de tokens de entrada y salida según las estadísticas del modelo, y el tiempo que se tarda en recibir una respuesta en el archivo `md_protocols/20261211T130000Z-order-tools-eval.md`.
+3. En `md_protocols/20261211T130000Z-order-tools-eval.md`, anota el porcentaje de aciertos, el número de llamadas y reintentos, el consumo real de tokens de entrada y salida según las estadísticas del modelo y el tiempo hasta que se acepta la respuesta.
 
 Si has cambiado la descripción de la herramienta de búsqueda, verifica cómo el agente utiliza dicha descripción en las nuevas consultas. Cuenta tanto los casos en los que el agente proporciona una respuesta correcta, como aquellos en los que cumple con las restricciones de acceso establecidas por el operador. [Ejemplos de herramientas de puntuación](https://www.anthropic.com/research/writing-tools-for-agents)
 

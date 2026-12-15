@@ -7,17 +7,17 @@ The *code coverage* report shows which parts of the program ran during measureme
 ## Reading line and branch coverage reports {#agent-coverage-report}
 
 !!! principle "Engineering principle"
-    **First, determine what is included in the numerator and denominator of the expression.** Then compare these values with the behavior of the program. Two reports with the same percentage may have different file structures, the tests performed, and even the units of measurement used.
+    **First identify what the coverage tool counts and what it divides that count by.** Two reports can show the same percentage while measuring different files, test runs or units of execution. Check what the tests actually verified.
 
-| What was measured | How to interpret the result | What the metric leaves out |
+| Metric | How to read the result | What the metric cannot tell you |
 | --- | --- | --- |
-| Line coverage | The tests execute 164 of the module’s 200 executable lines. Line coverage is 82%. | I checked whether the test result was calculated in each line. |
-| Branch coverage | Out of the two possible transitions after the condition tests were passed, only one of them was successful. The success rate for these transitions is 50%. | Was the exact boundary between the two cases verified? |
-| Coverage of changed lines (*diff coverage*) | Out of the 20 added or modified executable lines, 15 have been executed relative to the selected version. The coverage rate is 75%. | Are there still spaces in the old code that trigger the new function? |
+| Line coverage | The tests executed 164 of the module’s 200 executable lines, giving 82% line coverage. | Did the tests check the results of the calculations on those lines? |
+| Branch coverage | The tests took one of the two possible paths out of a condition, covering 50% of its branches. | Did the tests exercise the exact value where the condition changes its outcome? |
+| Coverage of changed lines (*diff coverage*) | Compared with the baseline revision, the change adds or modifies 20 executable lines. The tests executed 15 of them, giving 75% coverage of the change. | Which lines in the existing code called by the new function remain untested? |
 
 **How overall coverage can hide a local risk.** Suppose tests exercise 9,500 of the project’s 10,000 executable lines. An agent adds 20 lines to recover a document after a crash. The tests execute none of them. Overall coverage is still high at 9,500 / 10,020 ≈ 94.8%, so the change passes a 90% threshold. Yet coverage of the new recovery logic is 0%.
 
-Ask the agent to show you the names of the missing files, the line numbers, and the unverified conditions. Make sure that the tool also takes into account the modules that were never imported by the tests. If the handler operates in a separate process, check whether the data comes from exactly that process. A blank space in the report can indicate either a gap in the tests or a gap in measurement.
+Ask the agent to list the files and lines the tests missed and the branches they never took. Check that the report includes modules the tests never imported. If a queue worker runs in a separate process, verify that it collected coverage data and that the report includes those data. A file missing from the report calls for a different investigation than a file with 0% coverage.
 
 !!! result-check "How to verify the result"
     Suppose yesterday’s report showed 80 of 100 lines executed. Today it shows the same 80 out of 90. Before claiming that coverage improved from 80% to 88.9%, find out whether someone deleted unused code or simply excluded ten untested lines from the report. Either way, the tests haven’t exercised any additional lines.
@@ -25,7 +25,7 @@ Ask the agent to show you the names of the missing files, the line numbers, and 
 ## Exercise. What can tests with 100% coverage miss? {#agent-coverage-lab}
 
 !!! principle "Engineering principle"
-    **Check separately whether the test has passed through the correct branch, and whether it has detected any incorrect results.** Two values can lead to different branches, and both of them can be located far away from the boundary where the developer made a mistake.
+    **Check which branches the tests executed and which incorrect results they would catch.** Two inputs can exercise both branches yet miss an error exactly at the boundary.
 
 **For practice** you need Python 3.12 with the `venv` module, a terminal and an empty directory. These commands apply to Linux and macOS. Installation requires access to the coverage.py package. On Windows, use `.venv\Scripts\python.exe` in place of `.venv/bin/python`. Run every command from the directory you created.
 
@@ -34,7 +34,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install coverage==7.6.1
 ```
 
-The editor should choose a large thumbnail size for the image, with a width of **at least 1920 pixels**. Save this implementation in `preview.py`.
+The editor must choose a large thumbnail whenever the **source image is at least 1920 pixels wide**, including at exactly 1920 pixels. Save this implementation in `preview.py`.
 
 ```python
 def preview_size(width):
@@ -44,7 +44,7 @@ def preview_size(width):
     return size
 ```
 
-In the same folder, save three tests in `test_preview.py`. Let’s start with one test, and gradually add the remaining ones.
+Save the following three tests in `test_preview.py` in the same directory. Run just the first test to begin with.
 
 ```python
 import unittest
@@ -92,33 +92,33 @@ Both tests pass and `Cover` is 100%. Now replace `>= 1920` with `> 1920` in the 
 The `test_boundary` test catches the difference between `"small"` and `"large"`. The first command fails, yet the second still reports 100% coverage. In CI, check the test exit status separately from the coverage report. A successful report must never mask a failed test.
 
 !!! result-check "How to verify the result"
-    Return the condition `>= 1920` to `preview.py`, and repeat step 3. All three tests should pass. Compare them with the two tests from step 2. The percentage is the same, but now errors are detected at the boundary. This improvement should be noted in the agent’s report.
+    Restore `>= 1920` in `preview.py` and repeat step 3. All three tests should pass. The two tests in step 2 already gave 100% coverage. The third test adds something the percentage misses. It catches the error at exactly 1920 pixels. Ask the agent to report that improvement.
 
 ## Setting a coverage target and assessing the value of new tests {#agent-coverage-target}
 
 !!! principle "Engineering principle"
-    **Connect the numerical target with the risks to the user.** Determine in advance the measurement domain, the required scenarios, and the defects that the tests must detect. There isn’t a universal percentage that applies to all projects.
+    **Tie the coverage target to a risk users face.** Agree on what to measure, which scenarios are mandatory and which defects the tests must catch. No single percentage suits every project.
 
 Suppose a team is improving document import. The module has 200 executable lines. The initial run exercises 164 of them, or 82%. The team chooses a target of 90% line coverage for this exercise. With the code and measurement settings unchanged, the tests must exercise at least 180 lines, another 16. This number alone cannot tell you how many tests to write.
 
-1. **Fix the original measurement.** Save the code, command, configuration, test sets, exceptions, and reports for each file. For the row threshold, use the row counter. In the practice exercise, the overall percentage with `--branch` also included transitions.
-2. **Determine the priorities based on the consequences.** First, check that when an error occurs on the last page of the source document, the original document remains accessible. Additionally, ensure that no copies of the pages appear when the document is reloaded. An additional test for the output of the report may cover more lines of text, but this still leaves both risks unchecked.
-3. **Set independent expectations.** For two different pages, compare their number of elements, content, and order of elements according to the original file. In a separate copy, reproduce the known defect (for example, replace the second page with the first one). Check that the test involves comparing the contents of the pages.
-4. **Measure the cost.** Compare the execution times, and run the new tests separately as well as together. If they only pass after the adjacent test, find a common solution. The first candidates for replacement are those slow duplicates that test the same scenario over and over again.
-5. **Ensure that the checks are carried out in the CI phase.** Compare the overall module performance and the coverage of the fixes with the agreed thresholds. In older projects, you can start by prohibiting any attempts to worsen the results, and then control new branches separately. For critical scenarios, keep performing mandatory tests, regardless of the percentage achieved.
+1. **Record the baseline.** Save the code revision, command, configuration, test suite, coverage exclusions and per-file report. For a line coverage target, use the line counts. In the exercise, `--branch` made the overall percentage include branch destinations too.
+2. **Prioritize failures by their impact.** First check that the original document remains available if the last page fails to load and that retrying the import does not duplicate pages. A test of the help text might execute more lines while leaving both risks unchecked.
+3. **Use an independent reference.** Import a file with two distinct pages. Compare the page count, contents and order with the source file. In a separate copy of the code, introduce a known defect by replacing the second page with a copy of the first. Verify that the test fails when it compares the contents.
+4. **Measure the cost.** Time the new tests both in isolation and in the full suite. If a test passes only after another test runs, look for shared state. Start by replacing slow tests that duplicate the same scenario.
+5. **Enforce the checks in CI.** Compare coverage for the module and for the changed lines with their respective thresholds. In a legacy project, you can start by preventing a drop in coverage and tracking new branches separately. Keep critical scenarios mandatory regardless of the percentage.
 
-**When a gap in the coverage indicates a problem with the code’s functionality.** For example, to detect a failure, you need to run the entire editor on the last page and wait for a real network failure to occur. Discuss this with the agent to determine where the module receives the page’s content and where it decides whether to save the document or not.
+**When a coverage gap points to a design problem.** Suppose the only way to test a failure on the last page is to launch the entire editor and wait for a network outage. Ask the agent to trace where the importer reads each page and where it decides whether to save the document.
 
-If the reading function is passed as a parameter to the importer, then in the test, we can substitute a function that returns two pages and reports an error on the third page. Now, every time the test is run, we can ensure that the original document remains intact in the storage. Save the integration test with the actual reading. If the agent is only responsible for testing, then discuss any changes to the importer separately.
+If the importer accepts a function for reading pages, a test can pass in a function that returns two pages and fails on the third. The test can then verify on every run that the previously stored document is intact. Keep an integration test that reads a real file too. If the agent was asked only to add tests, agree separately on any changes to the importer.
 
-**An example for the training folder from the previous section.** Here, only the coverage of the lines in one file is measured again. A threshold of 90% is chosen for demonstration purposes.
+**Try a coverage threshold in the exercise directory.** The commands below measure line coverage again for a single file, this time without branch tracking. The 90% threshold is an example.
 
 ```sh
 .venv/bin/python -m coverage run -m unittest test_preview
 .venv/bin/python -m coverage report --fail-under=90 preview.py
 ```
 
-If the result is below the threshold, the report will end with a code score of 2. This threshold refers to the set of files that make up the current report. If you need to check for changed lines, compare the line-by-line report with the changes made relative to the selected baseline. [Threshold coverage.py](https://coverage.readthedocs.io/en/latest/commands/cmd_reporting.html)
+If coverage falls below the threshold, `coverage report` exits with code `2`. The threshold applies to the combined coverage of the files in the report. To check only changed lines, compare the line-by-line execution data with the diff against the chosen baseline revision. [Setting a coverage threshold in coverage.py](https://coverage.readthedocs.io/en/latest/commands/cmd_reporting.html)
 
 !!! result-check "How to verify the result"
-    Suppose that the agent has increased the coverage of the importer’s product to 91%. However, when the second page is replaced with the first one, all tests still pass. The threshold has been reached; there’s no need to check the content anymore. Clarify the task and require the agent to demonstrate the test on both working and defective versions of the product. For many such tests, it’s useful to use the [task for independent work](#agent-autonomy-coverage).
+    Suppose the agent raises the importer’s coverage to 91%, yet all tests still pass when the second page is replaced with a copy of the first. The percentage meets the target, but the tests missed a required content check. Ask the agent to show a test that passes on the correct version and fails on the defective one because the page contents differ. For a larger batch of checks, see [assigning autonomous work to an agent](#agent-autonomy-coverage).

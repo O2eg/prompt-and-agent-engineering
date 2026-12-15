@@ -216,10 +216,10 @@ Before reading the analysis, examine `find_status` from three angles. What statu
 | Reviewer | Observation | Implication |
 | --- | --- | --- |
 | Agent reviewing lookup behavior | The command `python3 orders.py --store passage --number A-17` prints “Ready for pickup”. The expected output would be “Shipped”. | The error was confirmed by the operator’s request. Such a status does exist, but it applies to another store. |
-| Agent reviewing the function’s interface | The team passes in `store`. The function reads `order_store` from each order record. However, it does not compare it with `store`. Instead, it returns the status of the first matching number. | The cause of the first error has been identified. You don’t need to change the arguments of the command to correct this error. |
+| Agent reviewing the function’s interface | The command passes `store` to the function. The function reads `order_store` from each order but never compares it with `store`. It returns the status of the first matching order number. | This explains the first failure. The command already supplies the right arguments. |
 | Agent checking for duplicate code | The number from the request is processed using `strip().casefold()`. The number from the order record is processed using only `casefold()`. For `depot / b-04`, the program returns “Order not found”. | A separate discrepancy has been identified. The existing rule `number_key` works for both sides of the comparison. |
 
-**Why did one of the tests pass by chance?** In these data, only Depot has the value `" B-04 "`. In the incorrect function, spaces in the input data hide another error - a missed comparison between stores. Check how the two results change after making corrections step by step.
+**Why did one test pass by accident?** Only Depot has an order with the stored number `" B-04 "`. The spaces in that record mask a second bug. The lookup never checks whether the order belongs to the selected store. Watch how the two results change as you fix the bugs one at a time.
 
 | Lookup version | `depot / b-04` | `passage / B-04` |
 | --- | --- | --- |

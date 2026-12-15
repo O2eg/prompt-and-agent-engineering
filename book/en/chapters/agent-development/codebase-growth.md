@@ -64,9 +64,11 @@ In the report, it’s useful to see an alternative explanation as well. For exam
 
 Consider three cases in which it is necessary for the agent to determine why different parts of the program perform similar actions.
 
-**One task can be executed multiple times.** The background task sends the file to the cloud storage. In case of a temporary error, the client library makes up to three attempts to send the file, including the first attempt. The task itself also allows for three attempts; each time, the library is called again. If each attempt results in an error that is suitable for repetition, then one file can trigger up to `3 × 3 = 9` network requests.
+**The same work happens more than once.** Suppose a background job uploads a file to cloud storage. The queue allows up to three runs of the same job, including the first. On each run, the client library can make up to three upload attempts, including the first. If the same error keeps triggering retries at both layers, the library can make up to `3 × 3 = 9` attempts to upload one file. That count doesn’t tell you how many requests reached the storage service. The connection could drop before the client sends a request.
 
-There are two mechanisms for repetition, and they are located in different modules. It’s possible that their code doesn’t even have any similarities at all. To detect such redundancy, the agent needs to use settings for the library, policies for task execution, and a log of network requests for each operation. Both levels can be useful. The library will experience a brief interruption in communication, but the process will resume after a longer interruption. The team needs to agree on a common time limit and attempts, as well as to consider the consequences of repetition if the file has already been accepted, but the confirmation has been lost.
+**How can an agent spot both retry mechanisms?** The queue and the library may implement retries in completely different ways. Ask the agent to compare the retry settings with the logs. Use the job ID to find all runs of that job in the queue log. For each run, count upload attempts in the client library’s log. Multiple runs of the same job indicate a queue retry. Multiple attempts within one run indicate a library retry.
+
+Both mechanisms can be useful. The library handles brief network interruptions, while the queue can restart a job after a longer outage. Agree on a time limit and a maximum number of attempts for the whole job. Check what happens if the storage service accepts the file but the acknowledgment is lost and the client retries.
 
 **The same condition serves different purposes.** The editor checks the size of the file before sending it, and immediately explains to the user why the file is too large. The server also checks the limits when accepting files, including from other clients. Eliminating one of these checks could worsen feedback, or leave some requests without proper control. You can agree on the source of the limit values and keep both checks in place.
 
@@ -75,7 +77,7 @@ There are two mechanisms for repetition, and they are located in different modul
 **What else should be assigned to the agent?** When analyzing a long chain of calls, ask each node to specify what data it processes, what guarantees it provides, and who refers to it. The internal function that simply redirects the call to a single client can sometimes be removed. Such a one-line function, under its old public name, can still maintain compatibility with external extensions.
 
 !!! result-check "How to verify the result"
-    Describe the observed consequences of removing the proposed duplicate mechanism. For example, after changing the policy regarding retries in case of a prolonged outage, the number of network requests will decrease. However, the task will still be resumed once connectivity is restored. If the agent doesn’t discover what happens after losing confirmation, this risk remains unresolved.
+    Describe what you expect to change if you remove the suspected duplication and which behavior must stay the same. For example, simulate the same prolonged outage before and after changing the retry policy. Check the client log for fewer upload attempts and verify that the upload still succeeds once the connection recovers. If the agent hasn’t tested what happens when an acknowledgment is lost, that risk remains open.
 
 ## Splitting a module and managing dependencies {#agent-growth-boundaries}
 

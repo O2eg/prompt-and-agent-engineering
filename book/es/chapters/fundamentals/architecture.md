@@ -9,7 +9,7 @@ Durante el entrenamiento disponemos de la frase completa desde el principio. ¿C
 En un Transformer autorregresivo, una **máscara causal** impide que cada posición preste atención a los tokens posteriores. Cada posición puede atender a su propio token y a todos los que tiene a la izquierda. Aunque el servidor procese varias posiciones en paralelo, la segunda no recibe información de la tercera. Otras arquitecturas, como Mamba, utilizan modelos de espacio de estados. [Transformer](https://arxiv.org/abs/1706.03762) y [Mamba](https://arxiv.org/abs/2312.00752)
 
 !!! analogy "Analogía cotidiana"
-    Imagina que dos lectores intentan reconstruir los hechos de una novela policíaca. Uno dispone de un breve resumen de lo ocurrido hasta el momento. El otro puede volver a un capítulo anterior para contrastar una pista con lo que un testigo cuenta más adelante. La atención de un Transformer se parece al segundo caso. Al procesar una posición, el modelo puede consultar las anteriores dentro del contexto disponible.
+    Imagina que lees una novela de misterio. En el quinto capítulo, un testigo dice a qué hora salió su tren. Puedes volver al horario del segundo capítulo para comprobar lo que dice, pero no puedes adelantarte al sexto. En un Transformer, la atención permite consultar información de posiciones anteriores y la máscara causal impide acceder a los tokens futuros.
 
 ¿Qué ocurre dentro de un bloque del decodificador que genera texto? A la entrada, cada token se representa mediante un vector, es decir, una lista de números. Esa representación inicial se denomina [embedding](#6-embedding).
 

@@ -117,7 +117,7 @@
     "options": ["AGENTS.md","AGENT.md","S.MD","README.md"],
     "questions": [
       {"prompt":"Как называется обычный файл правил в корне учебного проекта, который читает агент?","answers":[0],"explanation":"Корневой AGENTS.md хранит постоянные правила проекта и команды проверки.","revision":2},
-      {"prompt":"Какой распознаваемый файл в том же каталоге имеет приоритет над обычным AGENTS.md?","answers":[2],"explanation":"В одном каталоге непустой AGENTS.override.md выбирается раньше обычного AGENTS.md.","options":["AGENT.md","AGENTS.local.md","AGENTS.override.md","AGENTS.default.md"],"revision":2}
+      {"prompt":"Какой файл Codex выберет вместо AGENTS.md, если оба файла непустые и находятся в одном каталоге проекта?","answers":[2],"explanation":"В каждом каталоге проекта Codex сначала проверяет AGENTS.override.md. Если этот файл непустой, Codex читает его и пропускает AGENTS.md в том же каталоге.","options":["AGENT.md","AGENTS.local.md","AGENTS.override.md","AGENTS.default.md"],"revision":2}
     ]
   },
   "records": {
