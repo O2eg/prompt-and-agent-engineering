@@ -194,7 +194,7 @@ For a specific project, list the violations that prevent its release from happen
 **If the necessary conditions haven’t been checked yet.** Identify which evidence is missing. For example, the test set contains only one subgroup. With such data, it’s impossible to distinguish between a valid sample and an error-prone result. Add a second subgroup, and determine in advance which rows should be included in the file. This can be done using fictional data.
 
 !!! result-check "How to verify the result"
-    Version C meets both conditions in the diagram. Does that prove every amount was calculated correctly? To check the arithmetic you need an independent example with a known result. If accurate calculations are a release requirement, acceptance remains open until you have that evidence.
+    Version `C` meets both conditions in the diagram. Does that prove every amount was calculated correctly? To check the arithmetic you need an independent example with a known result. If accurate calculations are a release requirement, acceptance remains open until you have that evidence.
 
 ## Setting an iteration budget and stopping the agent at the right time {#agent-iteration-budget}
 

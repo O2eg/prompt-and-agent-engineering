@@ -4,7 +4,7 @@
     "questions": [
       {"prompt":"The current highest-scoring token appeared in the previous step. The decoder applies a repeat penalty before top_k = 1. What could happen?","answers":[0],"explanation":"The penalty applies before ranking. If the leading token drops below the runner-up, top-K with K = 1 retains the new leader.","revision":2},
       {"prompt":"A grammar rules out the token with the highest score. How does greedy decoding select the next token?","answers":[1],"explanation":"The decoder excludes the invalid token and chooses the highest-scoring valid one.","options":["It will take the original leader","It will take the maximum value among the allowed options","It will randomly choose one of the allowed options","It will take the first ID that meets grammar rules"],"revision":2},
-      {"prompt":"The probabilities of A, B, C, and D are 0.48, 0.32, 0.15, and 0.05, respectively. Only those with top-P = 0.55 and min-P = 0.50 are included. You can keep only one token. What will remain in the order of top-P → min-P, and in the reverse order?","answers":[1],"revision":2,"options":["In both orders, only A remains","First, top-P - A and B. First, min-P - only A","First, top-P - only A. First, min-P - A and B","In both orders, A and B remain"],"explanation":"Each filter individually leaves A and B. After normalization, their probabilities become 0.60 and 0.40, respectively. The second min-P keeps B when the threshold is 0.30. The second top-P requires only one A."}
+      {"prompt":"Tokens `A`, `B`, `C` and `D` have probabilities of 0.48, 0.32, 0.15 and 0.05, respectively. Only top-P = 0.55 and min-P = 0.50 are enabled. The minimum number of tokens to keep is one. Which tokens remain for each filter order?","answers":[1],"revision":2,"options":["top-P → min-P: `A` · min-P → top-P: `A`","top-P → min-P: `A`, `B` · min-P → top-P: `A`","top-P → min-P: `A` · min-P → top-P: `A`, `B`","top-P → min-P: `A`, `B` · min-P → top-P: `A`, `B`"],"explanation":"Either filter applied first keeps `A` and `B`. After renormalization their probabilities are 0.60 and 0.40. Applied second, min-P keeps both because its cutoff is 0.30. Applied second, top-P reaches 0.55 with `A` alone."}
     ]
   },
   "sampling-measurement": {
@@ -43,9 +43,9 @@
     ]
   },
   "nucleus": {
-    "options": ["Only A","A and B","A, B, and C","All four","Only B and C"],
+    "options": ["Only `A`","`A` and `B`","`A`, `B`, and `C`","All four","Only `B` and `C`"],
     "questions": [
-      {"prompt":"Four tokens have probabilities A = 0.50, B = 0.30, C = 0.15 and D = 0.05. Which is the smallest set of top-ranked tokens that reaches top_p = 0.75?","answers":[1],"explanation":"A alone accounts for 0.50. Adding B brings the total to 0.80, crossing the 0.75 threshold."}
+      {"prompt":"Four tokens have probabilities `A` = 0.50, `B` = 0.30, `C` = 0.15 and `D` = 0.05. Which is the smallest set of top-ranked tokens that reaches top_p = 0.75?","answers":[1],"explanation":"`A` alone accounts for 0.50. Adding `B` brings the total to 0.80, crossing the 0.75 threshold."}
     ]
   },
   "minp": {
@@ -253,14 +253,14 @@
     "options": ["A valid next token","The highest-scoring token before masking","A complete, valid object","A correct real-world decision","A verified source record"],
     "questions": [
       {"prompt":"A grammar allows only “cat” and “car”. The model has already emitted the prefix “ca”. Which of these fragments can come next?","answers":[0],"explanation":"Either “t” or “r” could follow “ca”. Only “t” appears among the options, completing “cat”.","options":["t","ca","ar","at"],"revision":2},
-      {"prompt":"Token A has the highest score, but the grammar rules it out. B and C are both valid, and B scores higher than C. Which token loses the lead when you apply the mask?","answers":[1],"options":["B","A","C","B, C"],"explanation":"A leads before masking. The mask excludes it, making B the highest-scoring valid token.","revision":2}
+      {"prompt":"Token `A` has the highest score, but the grammar rules it out. `B` and `C` are both valid, and `B` scores higher than `C`. Which token loses the lead when you apply the mask?","answers":[1],"options":["`B`","`A`","`C`","`B`, `C`"],"explanation":"`A` leads before masking. The mask excludes it, making `B` the highest-scoring valid token.","revision":2}
     ]
   },
   "filter-example": {
-    "options": ["Only A","Only B","A or B","Any token from the original vocabulary","No tokens at all"],
+    "options": ["Only `A`","Only `B`","`A` or `B`","Any token from the original vocabulary","No tokens at all"],
     "questions": [
-      {"prompt":"The filter leaves A and B with positive probabilities. What can be obtained through normal sampling?","answers":[2],"explanation":"A positive probability gives a chance for both A and B. One trial will result in either one of them."},
-      {"prompt":"Only A and B survive filtering. A has the higher score. Which token will greedy decoding select?","answers":[0],"explanation":"Greedy decoding selects the highest-scoring remaining token, A."}
+      {"prompt":"The filter leaves `A` and `B` with positive probabilities. What can be obtained through normal sampling?","answers":[2],"explanation":"A positive probability gives a chance for both `A` and `B`. One trial will result in either one of them."},
+      {"prompt":"Only `A` and `B` survive filtering. `A` has the higher score. Which token will greedy decoding select?","answers":[0],"explanation":"Greedy decoding selects the highest-scoring remaining token, `A`."}
     ]
   },
   "config-fit": {
@@ -320,9 +320,9 @@
     ]
   },
   "topk-after": {
-    "options": ["Only B","A or C","Any of A, B, and C, at high temperatures","A, if the seed is changed","C, if the token had a non-zero probability before the filter"],
+    "options": ["Only `B`","`A` or `C`","Any of `A`, `B`, and `C`, at high temperatures","`A`, if the seed is changed","`C`, if the token had a non-zero probability before the filter"],
     "questions": [
-      {"revision":2,"prompt":"Before the filter, there were tokens A, B, and C. The filter only kept token B. Which token can the final sampler choose from the remaining set?","answers":[0],"explanation":"The sampler can only choose from the tokens that passed the filter. Here that leaves B alone."},
+      {"revision":2,"prompt":"Before the filter, there were tokens `A`, `B`, and `C`. The filter only kept token `B`. Which token can the final sampler choose from the remaining set?","answers":[0],"explanation":"The sampler can only choose from the tokens that passed the filter. Here that leaves `B` alone."},
       {"prompt":"A token never appears in the output. Why check the candidates after each filter before blaming the final sampling step?","answers":[1],"explanation":"Once an early filter removes a token, no subsequent filter in this chain sees it.","options":["Each filter starts with the entire vocabulary","Each filter sees only the candidates that survived the previous one","Renormalization restores candidates that fell below the threshold","The last filter reverses any earlier exclusions based on rank"],"revision":2}
     ]
   },
@@ -334,10 +334,10 @@
     ]
   },
   "xtc-candidates": {
-    "options": ["A, B, C, and D","B, C, and D","Only B","C and D","A and B"],
+    "options": ["`A`, `B`, `C`, and `D`","`B`, `C`, and `D`","Only `B`","`C` and `D`","`A` and `B`"],
     "questions": [
-      {"prompt":"The probabilities of A, B, C, and D are 0.60, 0.25, 0.10, and 0.05 respectively. XTC operates at a threshold of 0.20. It excludes those with the highest probabilities from passing the threshold, leaving only one from each group. Which tokens are left for selection?","answers":[1],"explanation":"A and B have passed the threshold. Among them, XTC excludes A (0.60), leaving only B (0.25). C and D lie below the exclusion threshold, so they remain."},
-      {"prompt":"The probabilities of tokens A, B, C, and D are 0.60, 0.25, 0.10, and 0.05, respectively. Only token A passes the threshold of XTC 0.50. Which tokens remain after this filtering process?","answers":[0],"explanation":"In the group above the threshold, only token A remains. XTC leaves only one token from that group, while tokens B, C, and D are not included in the exclusion process."}
+      {"prompt":"The probabilities of `A`, `B`, `C` and `D` are 0.60, 0.25, 0.10 and 0.05, respectively. XTC activates with a threshold of 0.20. Among tokens that meet the threshold, it removes the most probable ones until only one of that group remains. Which tokens can the sampler still choose?","answers":[1],"explanation":"`A` and `B` have passed the threshold. Among them, XTC excludes `A` (0.60), leaving only `B` (0.25). `C` and `D` lie below the exclusion threshold, so they remain."},
+      {"prompt":"The probabilities of `A`, `B`, `C` and `D` are 0.60, 0.25, 0.10 and 0.05, respectively. Only `A` meets the XTC threshold of 0.50. Which tokens remain?","answers":[0],"explanation":"XTC keeps at least one token from the group that meets the threshold. Only `A` qualifies, so it stays. XTC leaves `B`, `C` and `D` untouched because they fall below the threshold."}
     ]
   },
   "decoding-stop-check": {
@@ -365,9 +365,9 @@
     ]
   },
   "masked-logits": {
-    "options": ["C","A","B","Any of B or C, with equal probability"],
+    "options": ["`C`","`A`","`B`","Any of `B` or `C`, with equal probability"],
     "questions": [
-      {"prompt":"At one step, the final logits for A, B, and C are 8, 3, and 5 respectively. The grammar only allows values of B and C. Which token will be chosen by greedy?","answers":[0],"explanation":"After excluding A, the maximum allowable logit becomes 5."}
+      {"prompt":"At one step, the final logits for `A`, `B`, and `C` are 8, 3, and 5 respectively. The grammar only allows values of `B` and `C`. Which token will be chosen by greedy?","answers":[0],"explanation":"After excluding `A`, the maximum allowable logit becomes 5."}
     ]
   },
   "temperature-gap": {
@@ -389,9 +389,9 @@
     ]
   },
   "greedy-local": {
-    "options": ["A leads in the first step","The best complete path starts with A","Every path starting from A outperforms the paths starting from B","The probability of a path starting from B is zero"],
+    "options": ["`A` leads in the first step","The best complete path starts with `A`","Every path starting from `A` outperforms the paths starting from `B`","The probability of a path starting from `B` is zero"],
     "questions": [
-      {"prompt":"In the first step, the model is distributed as follows: A with a probability of 0.6 and B with a probability of 0.4. Greedy chose A. What can we conclude before calculating the next steps?","answers":[0],"explanation":"The probability of a path depends on the subsequent factors as well. The advantage of 0.6 over 0.4 applies to the first step.","revision":3}
+      {"prompt":"In the first step, the model is distributed as follows: `A` with a probability of 0.6 and `B` with a probability of 0.4. Greedy chose `A`. What can we conclude before calculating the next steps?","answers":[0],"explanation":"The probability of a path depends on the subsequent factors as well. The advantage of 0.6 over 0.4 applies to the first step.","revision":3}
     ]
   },
   "greedy-versus-draw": {
@@ -425,9 +425,9 @@
     ]
   },
   "penalty-before-topk": {
-    "options": ["Only B","Only A","Both, with equal chances","Neither, because the leader has changed"],
+    "options": ["Only `B`","Only `A`","Both, with equal chances","Neither, because the leader has changed"],
     "questions": [
-      {"prompt":"The logits of A and B are 4 and 3, respectively. Before top_k = 1, a penalty reduced logit A to 2, while logit B remained the same. Who will be selected in the sample?","answers":[0],"explanation":"The Top-K sees the evaluations after the penalty has been applied: 3 for B, and 2 for A."}
+      {"prompt":"The logits of `A` and `B` are 4 and 3, respectively. Before top_k = 1, a penalty reduced logit `A` to 2, while logit `B` remained the same. Who will be selected in the sample?","answers":[0],"explanation":"The Top-K sees the evaluations after the penalty has been applied: 3 for `B`, and 2 for `A`."}
     ]
   },
   "json-output-case": {
@@ -461,27 +461,27 @@
     ]
   },
   "rank-first": {
-    "options": ["B","A, B","A","A, C"],
+    "options": ["`B`","`A`, `B`","`A`","`A`, `C`"],
     "questions": [
-      {"prompt":"A, B, and C have scores of 5, 4, and 2 respectively. First, we have top-K = 1. Then, we subtract 3 from the score of A. What’s left for selection?","answers":[2],"explanation":"After excluding B and C, only A remains. Its score has dropped to 2 after excluding B and C."}
+      {"prompt":"`A`, `B`, and `C` have scores of 5, 4, and 2 respectively. First, we have top-K = 1. Then, we subtract 3 from the score of `A`. What’s left for selection?","answers":[2],"explanation":"After excluding `B` and `C`, only `A` remains. Its score has dropped to 2 after excluding `B` and `C`."}
     ]
   },
   "mask-draw": {
-    "options": ["A, B","A, C","C, D","A, C, D"],
+    "options": ["`A`, `B`","`A`, `C`","`C`, `D`","`A`, `C`, `D`"],
     "questions": [
-      {"prompt":"In A, B, C, and D, the logits are 6, 5, 4, and 3, respectively. First, the mask prevents B from being selected. Then, top-K = 2. From this, what can be randomly chosen?","answers":[1],"explanation":"After applying the mask, the order becomes A, C, D. The ranking-based selection leaves only the first two options."}
+      {"prompt":"In `A`, `B`, `C`, and `D`, the logits are 6, 5, 4, and 3, respectively. First, the mask prevents `B` from being selected. Then, top-K = 2. From this, what can be randomly chosen?","answers":[1],"explanation":"After applying the mask, the order becomes `A`, `C`, `D`. The ranking-based selection leaves only the first two options."}
     ]
   },
   "temperature-negative": {
     "options": ["(−4, −12)","(−1, −3)","(0, −4)","(1, 3)"],
     "questions": [
-      {"prompt":"A and B have logits of −2 and −6. Which pair reaches softmax at T = 2?","answers":[1],"explanation":"We divide both values by 2. The sign remains the same, and A still remains the leader."}
+      {"prompt":"`A` and `B` have logits of −2 and −6. Which pair reaches softmax at T = 2?","answers":[1],"explanation":"We divide both values by 2. The sign remains the same, and `A` still remains the leader."}
     ]
   },
   "rank-mass": {
     "options": ["(1, 1)","(1, 2)","(2, 1)","(2, 2)"],
     "questions": [
-      {"prompt":"In A, B, and C, the probabilities are 0.8, 0.15, and 0.05 respectively. How many candidates will remain in each group, with top-K = 2 and top-P = 0.7 respectively?","answers":[2],"explanation":"K represents the number of places available. For the threshold P, it’s sufficient for just one candidate in group A to have a mass of 0.8."}
+      {"prompt":"The probabilities of `A`, `B` and `C` are 0.8, 0.15 and 0.05. Apply top-K = 2 and top-P = 0.7 separately to this distribution. How many candidates does each filter keep, in that order?","answers":[2],"explanation":"Top-K keeps the two highest-ranked tokens. For top-P, token `A` alone has a probability of 0.8, which already exceeds 0.7."}
     ]
   },
   "nucleus-tie": {
@@ -491,9 +491,9 @@
     ]
   },
   "minp-equality": {
-    "options": ["A","C","B","D"],
+    "options": ["`A`","`C`","`B`","`D`"],
     "questions": [
-      {"prompt":"The probabilities of tokens A, B, C, and D are 0.40, 0.30, 0.20, and 0.10, respectively. Which token will be the last to pass through the threshold of min-P = 0.5 when the threshold is set?","answers":[1],"explanation":"The threshold is 0.40 × 0.5 = 0.20. C passes through the threshold exactly at this point. D is eliminated first, with a probability of 0.10."}
+      {"prompt":"The probabilities of `A`, `B`, `C` and `D` are 0.40, 0.30, 0.20 and 0.10. With min-P = 0.5, tokens exactly at the cutoff are kept. Which token has the lowest probability among those retained?","answers":[1],"explanation":"The cutoff is 0.40 × 0.5 = 0.20. `C` is exactly at the cutoff and stays. `D` has probability 0.10 and is removed."}
     ]
   },
   "minp-flat": {
@@ -505,7 +505,7 @@
   "minp-tune": {
     "options": ["0.1","0.2","0.5","0.4"],
     "questions": [
-      {"prompt":"A, B and C have probabilities of 0.60, 0.25 and 0.15. Which min-P setting keeps A and B while excluding C?","answers":[3],"explanation":"The cutoff must be greater than 0.15 and at most 0.25. Of the options given, only 0.4 × 0.6 = 0.24 fits."}
+      {"prompt":"`A`, `B` and `C` have probabilities of 0.60, 0.25 and 0.15. Which min-P setting keeps `A` and `B` while excluding `C`?","answers":[3],"explanation":"The cutoff must be greater than 0.15 and at most 0.25. Of the options given, only 0.4 × 0.6 = 0.24 fits."}
     ]
   },
   "compare-deductions": {

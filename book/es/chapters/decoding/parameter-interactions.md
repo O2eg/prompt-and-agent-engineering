@@ -15,21 +15,21 @@
 | `top_p` y `min_p` | En el orden estándar top-P → min-P, se conserva todo token que pasaría cada uno de los filtros por separado. |
 | Penalizaciones y JSON | Las penalizaciones pueden cambiar la preferencia entre los tokens permitidos, incluidos los que delimitan la estructura del JSON. |
 
-**Cuando dos métodos eligen ganadores distintos.** Supongamos que A, B, C y D tienen probabilidades de ½, ¼, ⅛ y ⅛. Activa el muestreo localmente típico con `typical_p = 0.2` y deja como único filtro adicional top-K. Permite que los filtros conserven un solo candidato. El muestreo típico empieza por el token cuya información está más cerca de la media. Para A, B, C y D, la información (−log₂ p) es de 1, 2, 3 y 3 bits, respectivamente. La media ponderada por las probabilidades es de 1.75 bits. El candidato más cercano es B, con 2 bits (véase el cálculo en el apéndice A, apartado 2.5).
+**Cuando dos métodos eligen ganadores distintos.** Supongamos que `A`, `B`, `C` y `D` tienen probabilidades de ½, ¼, ⅛ y ⅛. Activa el muestreo localmente típico con `typical_p = 0.2` y deja como único filtro adicional top-K. Permite que los filtros conserven un solo candidato. El muestreo típico empieza por el token cuya información está más cerca de la media. Para `A`, `B`, `C` y `D`, la información (−log₂ p) es de 1, 2, 3 y 3 bits, respectivamente. La media ponderada por las probabilidades es de 1.75 bits. El candidato más cercano es `B`, con 2 bits (véase el cálculo en el apéndice A, apartado 2.5).
 
-- Con `top_k = 1`, solo A llega al paso de muestreo típico, así que se elige A.
-- Con `top_k = 4`, los cuatro tokens llegan al paso de muestreo típico. La probabilidad de B es 0.25 y ya supera el umbral de 0.2. Solo queda B. Con `temperature = 0`, el decodificador elige B.
+- Con `top_k = 1`, solo `A` llega al paso de muestreo típico, así que se elige `A`.
+- Con `top_k = 4`, los cuatro tokens llegan al paso de muestreo típico. La probabilidad de `B` es 0.25 y ya supera el umbral de 0.2. Solo queda `B`. Con `temperature = 0`, el decodificador elige `B`.
 
-Ambas ejecuciones utilizan el mismo orden de operaciones. Si se desactiva el muestreo típico, ambos ajustes en este ejemplo darán el resultado A.
+Ambas ejecuciones utilizan el mismo orden de operaciones. Si se desactiva el muestreo típico, ambos ajustes en este ejemplo darán el resultado `A`.
 
-**Cuatro tokens y dos filtros.** Supongamos que A, B, C y D tienen probabilidades de 0.50, 0.30, 0.15 y 0.05, respectivamente. Fija [top-P](#23-top-p-nucleus-sampling) en 0.60 y [min-P](#24-min-p) en 0.40. Desactiva las demás transformaciones y permite que quede un solo token.
+**Cuatro tokens y dos órdenes de aplicación de los filtros.** Supongamos que `A`, `B`, `C` y `D` tienen probabilidades de 0.50, 0.30, 0.15 y 0.05, respectivamente. Fija [top-P](#23-top-p-nucleus-sampling) en 0.60 y [min-P](#24-min-p) en 0.40. Desactiva las demás transformaciones y fija en uno el número mínimo de tokens que se deben conservar.
 
 | Filtro aplicado por separado | Cómo se aplica el umbral | Tokens que se conservan |
 | --- | --- | --- |
-| Solo top-P | La probabilidad de A es 0.50. Al sumar la de B llegamos a 0.80, que supera el umbral de 0.60. | A, B |
-| Solo min-P | El umbral es 0.40 × 0.50 = 0.20. Las probabilidades de C y D están por debajo de ese valor. | A, B |
+| Solo top-P | La probabilidad de `A` es 0.50. Al sumar la de `B` llegamos a 0.80, que supera el umbral de 0.60. | `A`, `B` |
+| Solo min-P | El umbral es 0.40 × 0.50 = 0.20. Las probabilidades de `C` y `D` están por debajo de ese valor. | `A`, `B` |
 
-En este ejemplo, cada filtro por separado conserva solo A y B. Sus probabilidades originales suman `0.50 + 0.30 = 0.80`. Para que vuelvan a sumar 1, dividimos cada una entre 0.80. Obtenemos `P(A) = 0.625` y `P(B) = 0.375`. ¿Qué filtro aplicamos a continuación?
+En este ejemplo, cada filtro por separado conserva solo `A` y `B`. Sus probabilidades originales suman `0.50 + 0.30 = 0.80`. Para que vuelvan a sumar 1, dividimos cada una entre 0.80. Obtenemos `P(A) = 0.625` y `P(B) = 0.375`. ¿Qué filtro aplicamos a continuación?
 
 !!! analogy "Analogía cotidiana"
     Supongamos que cuatro platos reciben 50, 30, 15 y 5 votos respectivamente. Eliminemos los dos últimos platos y sus votos. El plato líder ahora cuenta con 50 de los 80 votos restantes, lo cual es suficiente para superar el umbral del 60 %.
@@ -51,7 +51,7 @@ En la [cadena de muestreo estándar llama.cpp](#12-sampler-chain), min-P sigue a
               A, B                A
 ```
 
-¿Por qué al invertir el orden de los filtros cambia el resultado para B? Al normalizar, la razón entre la probabilidad de B y la de A se mantiene en `0.30 / 0.50 = 0.375 / 0.625 = 0.60`. Por eso min-P conserva B en ambos casos. En cambio, top-P usa la probabilidad acumulada. Al quitar C y D y volver a normalizar, la probabilidad de A ya alcanza el umbral por sí sola.
+¿Por qué al invertir el orden de los filtros cambia el resultado para `B`? Al normalizar, la razón entre la probabilidad de `B` y la de `A` se mantiene en `0.30 / 0.50 = 0.375 / 0.625 = 0.60`. Por eso min-P conserva `B` en ambos casos. En cambio, top-P usa la probabilidad acumulada. Al quitar `C` y `D` y volver a normalizar, la probabilidad de `A` ya alcanza el umbral por sí sola.
 
 ## 9.2 Cómo medir el efecto de los parámetros de decodificación en las respuestas {#92}
 

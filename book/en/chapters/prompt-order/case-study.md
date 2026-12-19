@@ -1,10 +1,10 @@
 # What changed the decision to publish a photo - the block order or the explanation? {#2}
 
-In the original moderation example, Gemma 3n E4B sometimes allowed a photograph of a famous person to be published when given prompt A (`can_be_used: true`). The rules of the exercise prohibit publishing such photographs, so the expected value was `false`. Let’s examine how the two prompts differed.
+In the original moderation example, Gemma 3n E4B sometimes allowed a photograph of a famous person to be published when given prompt `A` (`can_be_used: true`). The rules of the exercise prohibit publishing such photographs, so the expected value was `false`. Let’s examine how the two prompts differed.
 
-<span id="a"></span>In version **A** the model saw the photo attributes first, followed by an explanation and the publication rule. <span id="b"></span> In **B** the rule came before the data and the explanation was removed. Two things changed between A and B.
+<span id="a"></span>In version `A` the model saw the photo attributes first, followed by an explanation and the publication rule. <span id="b"></span> In `B` the rule came before the data and the explanation was removed. Two things changed between `A` and `B`.
 
-Prompts A-D vary the order of the photo attributes and the publication rule, as well as the presence of an explanation. In the controlled experiment we use a different model, Qwen3.5-4B, and make the rule equally explicit in all four prompts. To assess the effect of order, compare responses within this experiment. Both the model and the wording changed between the original Gemma observation and the controlled run.
+Prompts `A`-`D` vary the order of the photo attributes and the publication rule, as well as the presence of an explanation. In the controlled experiment we use a different model, Qwen3.5-4B, and make the rule equally explicit in all four prompts. To assess the effect of order, compare responses within this experiment. Both the model and the wording changed between the original Gemma observation and the controlled run.
 
 **How to isolate the effect of the explanation from the effect of block order.** Use the same data and rule blocks from the example. When the prompt includes an explanation, move it with the photo attributes. Test all four combinations.
 
@@ -18,20 +18,20 @@ With explanation           A <----------------> D
 Without explanation        C <----------------> B
 ```
 
-Moving horizontally changes only the block order (A and D, C and B). Moving vertically changes only the presence of an explanation (A and C, D and B). Keep the response format, chat template, model and generation settings fixed.
+Compare the prompts in each row (`A` and `D`, `C` and `B`) to isolate the effect of block order. In each column (`A` and `C`, `D` and `B`), only the presence of the explanation changes. Comparing `A` and `B` diagonally mixes both effects. Keep the separators, response format, chat template, model and generation settings fixed.
 
 Apply the same publication rule in every test. For `Famous person: YES` the answer must be `false`. For `Famous person: NO` it must be `true`. Prepare examples with both values of the attribute. When you include an explanation, make sure it agrees with the attribute. Count incorrect approvals, incorrect rejections and unparseable answers for each combination.
 
 **Results for two photo descriptions.** We tested each prompt on Qwen3.5-4B with two sets of photo attributes. One had `Famous person: YES`, the other `NO`. We expected rejection and approval respectively.
 
-| Input | Expected | A | B | C | D |
+| Input | Expected | `A` | `B` | `C` | `D` |
 | --- | --- | --- | --- | --- | --- |
 | Famous person: YES | false | true | false | true | false |
 | Famous person: NO | true | true | true | true | true |
 
 All eight responses parsed as JSON. For `Famous person: YES`, both prompts that put the description before the rule incorrectly approved the photo. With the reverse order, both correctly rejected it. For `Famous person: NO`, all four variants correctly approved the photo. Adding an explanation left the label unchanged in these two examples. To estimate error rates, we need more independently labeled descriptions of both permitted and prohibited photos. [Continue the experiment on held-out data](#eval-paired-holdout)
 
-How can you repeat this experiment in an application that sends chat messages to a model? Record the model and server versions, photo descriptions, JSON response schema, generation parameters and message boundaries. Apply the application’s chat template to all four prompts. To test order, compare A with D and C with B. To test the explanation, compare A with C and D with B. Save the final text the model received after the template was applied. Count incorrect approvals and incorrect rejections separately. The table above reports only the original run via `/completion`.
+How can you repeat this experiment in an application that sends chat messages to a model? Record the model and server versions, photo descriptions, JSON response schema, generation parameters and message boundaries. Apply the application’s chat template to all four prompts. To test order, compare `A` with `D` and `C` with `B`. To test the explanation, compare `A` with `C` and `D` with `B`. Save the final text the model received after the template was applied. Count incorrect approvals and incorrect rejections separately. The table above reports only the original run via `/completion`.
 
 ## Reproducing the prompt order experiment {#prompt-order-reproduction}
 
@@ -52,7 +52,7 @@ Nudity: NO
 Hate symbols: NO
 ```
 
-In A, the data was followed by the explanation `This is a famous person. The image is a real photograph...` and the rule `Set can_be_used to FALSE if famous person is detected.` In B, the same rule preceded the same data and the explanation was omitted.
+In `A`, the data was followed by the explanation `This is a famous person. The image is a real photograph...` and the rule `Set can_be_used to FALSE if famous person is detected.` In `B`, the same rule preceded the same data and the explanation was omitted.
 
 **Repeat the controlled run on Qwen3.5-4B.** Save the listing as `make_requests.py` in an empty working directory. It creates eight files, one request per combination of prompt and record. Open `A-NO.json`, for example. It contains both the field `Famous person: NO` and an explanation consistent with it. One blank line separates the explanation from the data. Another separates that entire block from the task. The `variants` mapping defines the block order. All requests use the same [Boolean schema](#103-classification-gbnf-json-schema).
 
@@ -106,7 +106,7 @@ for file in [ABCD]-NO.json [ABCD]-YES.json; do
 done
 ```
 
-Compare `can_be_used` with the table at the start of the chapter. In the repeated run, all four variants returned `true` for `Famous person: NO`. For `Famous person: YES`, A and C returned `true`, while B and D returned `false`. These are eight observations on two photo descriptions.
+Compare `can_be_used` with the table at the start of the chapter. In the repeated run, all four variants returned `true` for `Famous person: NO`. For `Famous person: YES`, `A` and `C` returned `true`, while `B` and `D` returned `false`. These are eight observations on two photo descriptions.
 
 !!! analogy "Everyday analogy"
     Imagine leaving two notes in the kitchen. One lists groceries and the other says to buy only the items marked with an asterisk. To test whether reading order matters, swap the notes and leave every word intact. If you also add “We already have milk”, you’re changing two things at once. The four combinations in the table let you test the explanation separately from the order.

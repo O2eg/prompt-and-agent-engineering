@@ -115,7 +115,7 @@ Compare the original version with the quantized version on some examples. This i
 In knowledge distillation, a student model learns to imitate a teacher model. In classic distillation, the student learns from the teacher’s probability distributions. In sequence-level distillation, the student learns from text the teacher generates. For the latter, you only need input-output pairs. [Kim and Rush, Sequence-Level Knowledge Distillation](https://aclanthology.org/D16-1139/)
 
 !!! analogy "Everyday analogy"
-    Suppose the teacher picks answer A. From that letter alone, the student cannot tell how close B came to winning. The distributions 51% and 49%, or 99% and 1%, have the same winner but assign very different probabilities to the alternative.
+    Suppose the teacher picks answer `A`. From that letter alone, the student cannot tell how close `B` came to winning. The distributions 51% and 49%, or 99% and 1%, have the same winner but assign very different probabilities to the alternative.
 
 ---
 

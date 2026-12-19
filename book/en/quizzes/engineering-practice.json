@@ -192,24 +192,24 @@
   },
   "prediction-lab": {
     "options": [
-      "B never appears on screen",
-      "A appears briefly while B is selected",
-      "A replaces B after B is already visible",
+      "`B` never appears on screen",
+      "`A` appears briefly while `B` is selected",
+      "`A` replaces `B` after `B` is already visible",
       "Both results remain on screen after the search finishes"
     ],
     "questions": [
       {
-        "prompt": "An application should display only the latest search result. The user starts searches A and B in that order. The results area is blank. Response A arrives first, then B. The code displays each response as it arrives. What will a check of only the final screen miss?",
+        "prompt": "An application should display only the latest search result. The user starts searches `A` and `B` in that order. The results area is blank. Response `A` arrives first, then `B`. The code displays each response as it arrives. What will a check of only the final screen miss?",
         "answers": [1],
-        "explanation": "B arrives last, so the final screen looks correct. Before B arrives, the application briefly shows A even though the user has already selected B."
+        "explanation": "`B` arrives last, so the final screen looks correct. Before `B` arrives, the application briefly shows `A` even though the user has already selected `B`."
       },
       {
-        "prompt": "In two open documents, there’s a revision number of 12. The handler applies a response if its revision number matches the current one. What scenario will detect this condition as an issue?",
+        "prompt": "Two open documents are both at revision 12. The handler applies a response whenever its revision number matches the current one. Which case exposes a flaw in this check?",
         "options": [
           "The response for revision 11 came when revision 12 was also open in the same document",
           "The same response came twice for the current revision 12",
-          "The response for revision 12 of document A came when revision 12 was also open in document B",
-          "The response for revision 12 came after transitioning to revision 13 of document A"
+          "The response for revision 12 of document `A` came when revision 12 was also open in document `B`",
+          "The response for revision 12 came after transitioning to revision 13 of document `A`"
         ],
         "answers": [2],
         "explanation": "Revision numbers can match across two different documents. The handler also needs to check which document the response belongs to."
@@ -296,16 +296,16 @@
   },
   "learning-lab": {
     "options": [
-      "['B', 'C']",
-      "['A', 'B', 'C']",
-      "['C']",
-      "[]"
+      "`['B', 'C']`",
+      "`['A', 'B', 'C']`",
+      "`['C']`",
+      "`[]`"
     ],
     "questions": [
       {
-        "prompt": "The iterator events return A, B, C in order. The agent performs copy = iter(events), then next(events) and next(copy). What will be the result of list(events) after these calls?",
+        "prompt": "The iterator events return `A`, `B`, `C` in order. The agent performs copy = iter(events), then next(events) and next(copy). What will be the result of list(events) after these calls?",
         "answers": [2],
-        "explanation": "When iter is called on the iterator, both names refer to the same object. The two reads sequentially retrieve A and B. For list, there’s only C left."
+        "explanation": "When iter is called on the iterator, both names refer to the same object. The two reads sequentially retrieve `A` and `B`. For list, there’s only `C` left."
       },
       {
         "prompt": "A handler has read the first event to identify the format of a stream it cannot rewind. How can it process every event exactly once while holding just one event in memory at a time?",

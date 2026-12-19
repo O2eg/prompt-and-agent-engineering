@@ -192,24 +192,24 @@
   },
   "prediction-lab": {
     "options": [
-      "La respuesta B nunca aparece en la pantalla",
-      "La respuesta A aparece brevemente mientras se selecciona la respuesta B",
-      "La respuesta A reemplaza a la respuesta B después de que esta ya esté visible",
+      "La respuesta `B` nunca aparece en la pantalla",
+      "El resultado de `A` aparece brevemente cuando ya está seleccionada la búsqueda `B`",
+      "La respuesta `A` reemplaza a la respuesta `B` después de que esta ya esté visible",
       "Ambas respuestas permanecen en la pantalla después de finalizar la búsqueda"
     ],
     "questions": [
       {
-        "prompt": "Una aplicación debe mostrar únicamente el resultado más reciente de la búsqueda. El usuario inicia las búsquedas en orden A y B. El área donde se muestran los resultados está vacía. La respuesta A llega primero, seguida por la respuesta B. El código muestra cada respuesta a medida que llega. ¿Qué pasa si se realiza una comprobación únicamente en la pantalla final?",
+        "prompt": "Una aplicación debe mostrar solo el resultado de la última búsqueda solicitada. El usuario inicia primero la búsqueda `A` y luego la `B`. El área de resultados está vacía. Llega primero la respuesta de `A` y después la de `B`. El código muestra cada resultado en cuanto llega. ¿Qué problema pasará inadvertido si solo compruebas la pantalla final?",
         "answers": [1],
-        "explanation": "La respuesta B llega última, por lo que la pantalla final parece correcta. Antes de que llegue la respuesta B, la aplicación muestra brevemente la respuesta A, aunque el usuario ya haya seleccionado la respuesta B."
+        "explanation": "La respuesta `B` llega última, por lo que la pantalla final parece correcta. Antes de que llegue la respuesta `B`, la aplicación muestra brevemente la respuesta `A`, aunque el usuario ya haya seleccionado la respuesta `B`."
       },
       {
-        "prompt": "En dos documentos abiertos, hay un número de revisión de 12. El controlador aplica una respuesta si su número de revisión coincide con el número actual. ¿Qué escenario detectará esta condición como un problema?",
+        "prompt": "Dos documentos abiertos están en la revisión 12. El controlador aplica una respuesta si su número de revisión coincide con el de la revisión actual. ¿Qué caso revela un fallo en esta comprobación?",
         "options": [
           "La respuesta para la revisión 11 llegó cuando la revisión 12 también estaba abierta en el mismo documento",
           "La misma respuesta llegó dos veces para la revisión actual, 12",
-          "La respuesta para la revisión 12 del documento A llega cuando está abierta la revisión 12 del documento B",
-          "La respuesta para la revisión 12 llegó después de pasar a la revisión 13 del documento A"
+          "La respuesta para la revisión 12 del documento `A` llega cuando está abierta la revisión 12 del documento `B`",
+          "La respuesta para la revisión 12 llegó después de pasar a la revisión 13 del documento `A`"
         ],
         "answers": [2],
         "explanation": "Los números de revisión pueden coincidir en dos documentos diferentes. El controlador también necesita verificar a qué documento pertenece la respuesta."
@@ -296,16 +296,16 @@
   },
   "learning-lab": {
     "options": [
-      "['B', 'C']",
-      "['A', 'B', 'C']",
-      "['C']",
-      "[]"
+      "`['B', 'C']`",
+      "`['A', 'B', 'C']`",
+      "`['C']`",
+      "`[]`"
     ],
     "questions": [
       {
-        "prompt": "El iterador events devuelve A, B y C, en ese orden. El agente ejecuta copy = iter(events) y luego llama a next(events) y a next(copy). ¿Qué devuelve list(events) a continuación?",
+        "prompt": "El iterador events devuelve `A`, `B` y `C`, en ese orden. El agente ejecuta copy = iter(events) y luego llama a next(events) y a next(copy). ¿Qué devuelve list(events) a continuación?",
         "answers": [2],
-        "explanation": "Al aplicar iter a un iterador se obtiene el mismo objeto. Los nombres events y copy se refieren a él. Las dos llamadas a next consumen primero A y luego B, de modo que solo queda C."
+        "explanation": "Al aplicar iter a un iterador se obtiene el mismo objeto. Los nombres events y copy se refieren a él. Las dos llamadas a next consumen primero `A` y luego `B`, de modo que solo queda `C`."
       },
       {
         "prompt": "El controlador se ha leído el primer evento para identificar el formato de un flujo de datos del cual no puede rebobinar. ¿Cómo puede procesar cada evento exactamente una vez, mientras mantiene solo un evento en la memoria a la vez?",

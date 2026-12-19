@@ -1,6 +1,6 @@
 # Plantilla de prompt para clasificación {#11_1}
 
-En el experimento con los prompts A, B, C y D, la decisión de publicar una foto dependía de un único dato. ¿Aparecía en ella una persona famosa? En todas las fotos se conocía el valor de `Famous person`. Ahora el servicio necesita cinco atributos. Pueden faltar campos y algunos pueden contener `UNKNOWN` en vez de `YES` o `NO`. El servicio debe distinguir tres resultados.
+En el experimento con los prompts `A`, `B`, `C` y `D`, la decisión de publicar una foto dependía de un único dato. ¿Aparecía en ella una persona famosa? En todas las fotos se conocía el valor de `Famous person`. Ahora el servicio necesita cinco atributos. Pueden faltar campos y algunos pueden contener `UNKNOWN` en vez de `YES` o `NO`. El servicio debe distinguir tres resultados.
 
 1. Si alguna de las reglas de los atributos conocidos excluye la publicación, devuelve `false`. Los campos restantes no pueden cambiar esa decisión.
 2. Si no hay ninguna violación conocida, pero un atributo requerido es desconocido, se devuelve el valor `null`. La aplicación envía la foto y la información disponible a un moderador para que la revise.

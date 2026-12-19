@@ -113,7 +113,7 @@
 
     !!! topic-column ""
         !!! topic-category "작업 정의와 계획"
-            - [저장소에서 에이전트가 작동하는 방식](#agent-loop)
+            - [모델과 도구, 에이전트 루프](#agent-loop)
             - [에이전트에게 맡길 작업에 맞는 접근법 고르기](#agent-methods)
             - [명세 주도 개발](#agent-spec)
             - [코드를 수정하기 전에 계획부터 요청해야 하는 경우](#agent-research-plan)
@@ -134,7 +134,7 @@
             - [에이전트가 작업할 수 있도록 저장소 준비하기](#agent-harness)
             - [AGENTS.md를 둘 위치와 포함할 규칙](#agent-repo-instructions)
             - [프로젝트 구조와 에이전트의 작업 산출물](#agent-project-records)
-            - [반복하는 검사를 에이전트 스킬로 만들 시점](#agent-skills)
+            - [에이전트 스킬이 필요한 경우와 SKILL.md에 적을 내용](#agent-skills)
             - [에이전트 스킬을 갱신하기 전에 확인할 사항](#agent-skill-provenance)
 
         !!! topic-category "프로젝트 문서"

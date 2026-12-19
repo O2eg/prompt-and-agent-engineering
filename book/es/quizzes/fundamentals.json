@@ -180,10 +180,10 @@
     ]
   },
   "logprob": {
-    "options": ["Se suman las probabilidades logarítmicas condicionales de los tokens","Se multiplican las probabilidades condicionales de los tokens","Se calcula la media de las probabilidades raw logits en todas las posiciones","Se utiliza únicamente la probabilidad del último token","Se suman las probabilidades de los tokens"],
+    "options": ["Sumar los logaritmos de las probabilidades condicionales de los tokens","Multiplicar las probabilidades condicionales de los tokens","Promediar los logits sin procesar de todas las posiciones","Tomar solo la probabilidad del último token","Sumar las probabilidades de los tokens"],
     "questions": [
-      {"prompt":"Dado un prefijo, ¿cómo se calcula la probabilidad logarítmica de una secuencia particular de tokens que le sigue?","answers":[0],"explanation":"El logaritmo de un producto es la suma de los logaritmos de sus componentes. Cada probabilidad de token depende del prefijo en esa posición."},
-      {"prompt":"Conoces la probabilidad de A, la de B dado A y la de C dado AB. ¿Cómo calculas la probabilidad de que una respuesta empiece por la secuencia A, B, C?","answers":[1],"explanation":"Para los tres tokens en cuestión, la regla de cadena nos da P(A) × P(B dado A) × P(C dado A y B)."}
+      {"prompt":"Dado un prefijo, ¿cómo calculas el logaritmo de la probabilidad de que le siga una secuencia concreta de tokens?","answers":[0],"explanation":"El logaritmo de un producto es la suma de los logaritmos de sus componentes. Cada probabilidad de token depende del prefijo en esa posición."},
+      {"prompt":"Conoces la probabilidad de `A`, la de `B` dado `A` y la de `C` dado `AB`. ¿Cómo calculas la probabilidad de que una respuesta empiece por la secuencia `A`, `B`, `C`?","answers":[1],"explanation":"Para los tres tokens en cuestión, la regla de cadena nos da `P(A) × P(B dado A) × P(C dado A y B)`."}
     ]
   },
   "sampling": {
@@ -266,9 +266,9 @@
     ]
   },
   "task": {
-    "options": ["Describir la respuesta esperada en un ejemplo completo","Proporciona un caso de entrada con campos completados","Especificar el comportamiento cuando un campo se omite","Indicar la cantidad de ejemplos para fines de entrenamiento"],
+    "options": ["Describir la respuesta esperada para el ejemplo completo","Proporcionar una entrada típica con todos los campos rellenos","Especificar qué ocurre si se omite un campo","Indicar el número de ejemplos de entrenamiento"],
     "questions": [
-      {"prompt":"Estás escribiendo los criterios de aceptación para un caso normal, en el cual todos los datos están completados. ¿Qué dos cosas deben especificarse para que el tester pueda tomar una decisión?","answers":[0,1],"explanation":"Un caso de entrada específico establece las condiciones para el testeo, mientras que el resultado esperado permite tomar una decisión.","revision":2},
+      {"prompt":"Estás redactando los criterios de aceptación para un caso normal con todos los campos rellenos. ¿Qué dos datos necesita quien revisa el resultado para decidir si es correcto?","answers":[0,1],"explanation":"Los datos de entrada determinan las condiciones de la prueba. La respuesta esperada permite evaluar el resultado.","revision":2},
       {"prompt":"«El repartidor llegó tarde. En la caja pone “sonido excelente”». ¿Qué etiqueta describe la opinión de quien escribió la reseña sobre el producto en sí?","answers":[2],"explanation":"Quien escribió la reseña se queja de la entrega y cita el texto de la caja. No expresa ninguna opinión personal sobre el producto.","revision":3,"options":["negative","mixed","no_opinion","unknown"]}
     ]
   },
@@ -428,9 +428,9 @@
     ]
   },
   "paired": {
-    "options": ["Ejecutar ambas versiones en cada registro","Dividir los registros de manera equitativa entre las dos versiones","Comparar la semana A con la semana B","A la semana B solo se le asignan los errores de la semana A"],
+    "options": ["Ejecutar ambas versiones en cada registro","Dividir los registros de manera equitativa entre las dos versiones","Comparar la semana `A` con la semana `B`","Probar `B` solo con los casos en los que falló `A`"],
     "questions": [
-      {"prompt":"¿Cómo se debe establecer una comparación entre los prompts?","answers":[0],"explanation":"Cada registro genera un par de resultados. Esto ayuda a controlar las diferencias en la dificultad del input cuando se comparan los prompts.","revision":2},
+      {"prompt":"¿Cómo organizarías una comparación pareada de dos versiones de un prompt?","answers":[0],"explanation":"Cada registro aporta dos resultados. Al probar ambas versiones con los mismos datos, se controla el efecto de la dificultad de las entradas.","revision":2},
       {"prompt":"Revisaste el «prompt» varias veces en respuesta a los errores. ¿Qué datos deberías utilizar para estimar qué tan bien la versión final manejará nuevos casos?","answers":[1],"explanation":"Los errores que examinaste influyeron en el «prompt» que elegiste. Un conjunto de registros nuevos te permite realizar una evaluación independiente.","options":["Los casos que ya usaste para corregir errores","Los registros que dejaste de lado antes de revisar el «prompt» y que no se tocaron hasta la evaluación final","Los ejemplos presentes en el «prompt»","Las parafrasis de los casos con los que trabajaste para corregir los errores"],"revision":2}
     ]
   },
@@ -513,9 +513,9 @@
     ]
   },
   "bootstrap": {
-    "options": ["Una entrada puede ser seleccionada múltiples veces","Las entradas del mismo par se consideran juntas","Las entradas de pares diferentes se seleccionan de forma independiente","Cada entrada se selecciona exactamente una vez"],
+    "options": ["Un registro puede aparecer varias veces en la muestra","Los dos resultados de un mismo registro se mantienen juntos","Los resultados de `A` y `B` de un mismo registro se eligen por separado","Cada registro se elige exactamente una vez"],
     "questions": [
-      {"prompt":"En la lista de cambios, existe una diferencia para cada par de entradas de A y B. ¿Cuáles son las dos propiedades de un byte que se almacenan al llamar a rng.choices(changes, k=len(changes)?","answers":[0,1],"explanation":"La contribución de cada par se registra como -1, 0 o +1. Al seleccionar estos números, se almacen los pares y se permite la existencia de entradas duplicadas.","revision":3},
+      {"prompt":"La lista `changes` contiene, para cada registro, la diferencia entre los resultados de `A` y `B`. ¿Qué dos propiedades del bootstrap pareado conserva la llamada `rng.choices(changes, k=len(changes))`?","answers":[0,1],"explanation":"Cada diferencia (−1, 0 o +1) representa los dos resultados de un registro. El muestreo con reemplazo de esas diferencias mantiene las parejas y permite que un registro aparezca varias veces.","revision":3},
       {"prompt":"En una evaluación, varias líneas dependientes se incluyeron en el resultado. ¿Qué se debe elegir al utilizar un subconjunto para preservar esta dependencia?","answers":[2],"explanation":"Las líneas dependientes forman un grupo. Al elegir toda la evaluación, se preserva su apariencia combinada.","options":["Líneas individuales, independientes unas de las otras","Solo la primera línea de cada evaluación","Toda la evaluación, con todas las líneas","Pares de líneas aleatorias provenientes de diferentes evaluaciones"],"revision":2}
     ]
   },
@@ -801,10 +801,10 @@
     ]
   },
   "tool-trace": {
-    "options": ["Acción sugerida:","Respuesta recibida del servicio:","Verificación de autorización realizada por la aplicación:","Entrada exitosa en la base de datos:","Decisión independiente respecto a la aceptación:"],
+    "options": ["La acción que propuso el modelo","La respuesta que devolvió el servicio","Una comprobación de permisos realizada por la aplicación","Una escritura correcta en la base de datos","Una decisión independiente sobre la aceptación del trabajo"],
     "questions": [
-      {"prompt":"El modelo ha generado los argumentos necesarios para el uso de la herramienta, pero el cliente aún no los ha ejecutado. ¿Esto confirma actualmente el camino a seguir?","answers":[0],"explanation":"Los argumentos reflejan la intención del usuario. Para confirmar la ejecución, se necesita un resultado de la llamada."},
-      {"prompt":"¿Qué devuelve el cliente al modelo después de realizar una búsqueda real, para que este pueda utilizar los datos actuales?","answers":[1],"explanation":"El siguiente paso del modelo consiste en utilizar los resultados de la búsqueda real, incluyendo cualquier mensaje de error que se genere."}
+      {"prompt":"El modelo ha preparado los argumentos para llamar a una herramienta, pero el cliente todavía no la ha ejecutado. ¿Qué confirma la traza hasta este momento?","answers":[0],"explanation":"Los argumentos indican qué acción propuso el modelo. Para confirmar que la herramienta se ejecutó, busca el resultado de la llamada."},
+      {"prompt":"Una vez hecha la búsqueda, ¿qué debe devolver el cliente al modelo para que trabaje con datos actuales?","answers":[1],"explanation":"Para decidir el siguiente paso, el modelo necesita el resultado real de la búsqueda. Un mensaje que indica que no hubo coincidencias también es un resultado."}
     ]
   },
   "business-order": {
@@ -908,9 +908,9 @@
     ]
   },
   "mask-future": {
-    "options": ["Solo A","Solo D","Solo B","A, B, D"],
+    "options": ["Solo `A`","Solo `D`","Solo `B`","`A`, `B`, `D`"],
     "questions": [
-      {"prompt":"El decodificador causal procesa A, B y C. Solo el token C ha sido reemplazado. ¿En cuál de las posiciones restantes-A, B o D-podría esto conducir a un cambio en la representación?","answers":[1],"explanation":"Cuando se procesa D, el modelo ya puede ver el nuevo C. Las posiciones A y B preceden a C y no pueden prestar atención a él. La representación en sí mismo también puede cambiar.","revision":2}
+      {"prompt":"Un decodificador causal procesa los tokens `A`, `B`, `C` y `D` en ese orden. Solo se sustituye el token `C`. ¿En cuál de las demás posiciones (`A`, `B` o `D`) puede cambiar la representación?","answers":[1],"explanation":"Cuando se procesa `D`, el modelo ya puede ver el nuevo `C`. Las posiciones `A` y `B` preceden a `C` y no pueden prestar atención a él. La representación de la propia posición `C` también puede cambiar.","revision":2}
     ]
   },
   "unfamiliar-word": {
@@ -946,7 +946,7 @@
   "sampling-outcomes": {
     "options": ["0.3","0.5","0.7","0"],
     "questions": [
-      {"prompt":"Después de la filtración, solo A permanece con una probabilidad del 0.7, y B permanece con una probabilidad del 0.3. En la primera selección aleatoria, se eligió B. ¿Cuál es la probabilidad de que ocurra tal resultado antes de que se realice la selección?","answers":[0],"explanation":"B todavía tiene una probabilidad del 30 %. La presencia de A, que tiene una probabilidad mayor, no excluye la posibilidad de elegir a B.","revision":2}
+      {"prompt":"Tras el filtrado quedan dos tokens, `A` con probabilidad 0.7 y `B` con probabilidad 0.3. El primer sorteo da como resultado `B`. Antes del sorteo, ¿qué probabilidad había de obtener ese resultado?","answers":[0],"explanation":"La probabilidad de obtener `B` era 0.3. Que haya salido en el primer sorteo no cambia esa probabilidad inicial.","revision":2}
     ]
   },
   "prompting-method-case": {
@@ -982,7 +982,7 @@
   "release-comparison": {
     "options": ["El coste por tarea resuelta, incluidos los reintentos","El coste de la primera solicitud de cada tarea","El coste medio por intento","El coste total de los últimos intentos que tuvieron éxito"],
     "questions": [
-      {"prompt":"En la versión B cada solicitud cuesta menos que en la A. Sin embargo, B se equivoca a veces y el operador tiene que repetir la consulta. ¿Qué métrica permite comparar el coste de resolver una tarea?","answers":[0],"explanation":"También se paga por los intentos fallidos. Compara las dos versiones con las mismas tareas y el mismo criterio de éxito.","revision":2}
+      {"prompt":"En la versión `B` cada solicitud cuesta menos que en la `A`. Sin embargo, `B` se equivoca a veces y el operador tiene que repetir la consulta. ¿Qué métrica permite comparar el coste de resolver una tarea?","answers":[0],"explanation":"También se paga por los intentos fallidos. Compara las dos versiones con las mismas tareas y el mismo criterio de éxito.","revision":2}
     ]
   },
   "embedding-index-case": {
@@ -1018,13 +1018,13 @@
   "logit-ratio": {
     "options": ["4/2","exp(2)","exp(4)/exp(5)","exp(−2)"],
     "questions": [
-      {"prompt":"Los logits de A y B son 4 y 2. Añadimos C con un logit de 5. ¿Cuánto vale P(A)/P(B) tras aplicar softmax?","answers":[1],"explanation":"Al añadir C aumenta el denominador común y bajan las probabilidades de A y B. Al calcular su cociente, el denominador se cancela y queda exp(4 − 2)."}
+      {"prompt":"Los logits de `A` y `B` son 4 y 2. Añadimos `C` con un logit de 5. ¿Cuánto vale `P(A)/P(B)` tras aplicar softmax?","answers":[1],"explanation":"Al añadir `C` aumenta el denominador común y bajan las probabilidades de `A` y `B`. Al calcular su cociente, el denominador se cancela y queda exp(4 − 2)."}
     ]
   },
   "rank-cut": {
-    "options": ["A","B, C","A, B","A, B, C"],
+    "options": ["`A`","`B`, `C`","`A`, `B`","`A`, `B`, `C`"],
     "questions": [
-      {"prompt":"A, B y C tienen probabilidades de 0,45, 0,35 y 0,20. Solo se aplica top-K = 2. ¿Qué tokens pueden salir en un muestreo aleatorio?","answers":[2],"explanation":"Por orden de rango, se consideran A y B. Ambos tienen un peso positivo, mientras que C ocupa el tercer lugar."}
+      {"prompt":"`A`, `B` y `C` tienen probabilidades de 0,45, 0,35 y 0,20. Solo se aplica top-K = 2. ¿Qué tokens pueden salir en un muestreo aleatorio?","answers":[2],"explanation":"Por orden de rango, se consideran `A` y `B`. Ambos tienen un peso positivo, mientras que `C` ocupa el tercer lugar."}
     ]
   },
   "summary-state": {
@@ -1066,7 +1066,7 @@
   "reasoning-payoff": {
     "options": ["$0.10","$0.12","$0.15","$0.25"],
     "questions": [
-      {"prompt":"Ambos modos lograron resolver los mismos 80 problemas de los 100. El modo A costó $8, mientras que el modo B costó $12. ¿Cuánto cuesta intentar algo en el modo B?","answers":[2],"explanation":"Dividimos el coste del modo B por el número de éxitos. $12 / 80 = $0.15. Al dividir esto por 100, obtenemos el coste por intento."}
+      {"prompt":"Los modos `A` y `B` resolvieron los mismos 80 problemas de un total de 100. Los 100 intentos costaron $8 en el modo `A` y $12 en el modo `B`. ¿Cuál fue el coste medio por problema resuelto en el modo `B`?","answers":[2],"explanation":"El coste total incluye los intentos fallidos. El coste por problema resuelto fue de $12 / 80 = $0.15. El coste por intento fue de $12 / 100 = $0.12."}
     ]
   },
   "reasoning-room": {
@@ -1094,9 +1094,9 @@
     ]
   },
   "eligible-model": {
-    "options": ["A · 94 % · 1 segundo","B · 98 % · 3 segundos","C · 95 % · 2 segundos","D · 93 % · 2 segundos"],
+    "options": ["`A` · 94 % · 1 segundo","`B` · 98 % · 3 segundos","`C` · 95 % · 2 segundos","`D` · 93 % · 2 segundos"],
     "questions": [
-      {"prompt":"Un modelo debe responder correctamente al menos el 95 % de las solicitudes, con una latencia de 2 segundos o menos. ¿Qué modelo cumple ambos requisitos?","answers":[2],"explanation":"Las opciones A y D no alcanzan el 95 % de aciertos. La opción B tarda más de dos segundos en responder. La opción C cumple ambos requisitos justo en el límite."}
+      {"prompt":"Un modelo debe responder correctamente al menos el 95 % de las solicitudes, con una latencia de 2 segundos o menos. ¿Qué modelo cumple ambos requisitos?","answers":[2],"explanation":"Las opciones `A` y `D` no alcanzan el 95 % de aciertos. La opción `B` tarda más de dos segundos en responder. La opción `C` cumple ambos requisitos justo en el límite."}
     ]
   },
   "prompt-diff": {
@@ -1106,15 +1106,15 @@
     ]
   },
   "nearest-pair": {
-    "options": ["B, C","B, A","C, A","A, B"],
+    "options": ["`B`, `C`","`B`, `A`","`C`, `A`","`A`, `B`"],
     "questions": [
-      {"prompt":"En los documentos A, B y C, las similitudes del coseno con la consulta son 0.4, 0.9 y -0.8, respectivamente. ¿Qué dos documentos serán devueltos mediante una búsqueda precisa, basada en la disminución de las similitudes?","answers":[1],"explanation":"Nosotros mismos ordenamos los valores. 0.9 > 0.4 > -0.8. No podemos utilizar puntuaciones negativas como criterio para el ordenamiento."}
+      {"prompt":"La similitud del coseno con la consulta es de 0.4 para `A`, 0.9 para `B` y −0.8 para `C`. ¿Qué dos documentos devuelve una búsqueda exacta en orden descendente de similitud?","answers":[1],"explanation":"Ordena las puntuaciones de mayor a menor conservando el signo. Como 0.9 > 0.4 > −0.8, primero va `B` y después `A`. Tomar el valor absoluto de −0.8 situaría por error a `C` por delante de `A`."}
     ]
   },
   "merge-hits": {
     "options": ["2","3","4","6"],
     "questions": [
-      {"prompt":"La búsqueda léxica devuelve A, B y C. La vectorial devuelve B, C y D. Si combinas los resultados por identificador y eliminas los duplicados, ¿cuántos documentos distintos pasan a la fase de reordenación?","answers":[2],"explanation":"B y C aparecen en ambas listas. Al conservar una sola copia de cada documento, quedan A, B, C y D."}
+      {"prompt":"La búsqueda léxica devuelve `A`, `B` y `C`. La vectorial devuelve `B`, `C` y `D`. Si combinas los resultados por identificador y eliminas los duplicados, ¿cuántos documentos distintos pasan a la fase de reordenación?","answers":[2],"explanation":"`B` y `C` aparecen en ambas listas. Al conservar una sola copia de cada documento, quedan `A`, `B`, `C` y `D`."}
     ]
   }
 }

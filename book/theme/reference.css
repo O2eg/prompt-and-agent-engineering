@@ -435,7 +435,7 @@ body.navigation-collapsed .search-panel { left: max(100px, calc((100vw - 1600px)
 .markdown-body blockquote > :first-child { margin-top: 0; }
 .markdown-body blockquote > :last-child { margin-bottom: 0; }
 .markdown-body hr { margin: 20px 0; border: 0; border-top: 1px solid var(--line); }
-.markdown-body code {
+.markdown-body code, .knowledge-dialog code {
   padding: 1px 4px;
   border: 1px solid var(--line);
   border-radius: 4px;

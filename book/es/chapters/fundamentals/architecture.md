@@ -255,18 +255,18 @@ La perplejidad indica hasta qué punto el modelo consigue predecir los tokens de
 
 Para calcular la perplejidad, anota las probabilidades que el modelo asigna a las palabras que aparecen en «Snow falls tonight». Aunque después de «Snow» el modelo espere «melts», anota la probabilidad que asigna a «falls». A continuación, muestra «Snow falls» a ambos modelos y anota la probabilidad que cada uno asigna a «tonight». Así los dos evalúan el mismo texto.
 
-| Magnitud | Modelo A | Modelo B |
+| Magnitud | Modelo `A` | Modelo `B` |
 | --- | --- | --- |
 | Probabilidad de «falls» después de «Snow» | 0.50 | 0.30 |
 | Probabilidad de «tonight» después de «Snow falls» | 0.125 | 0.30 |
 | Media aritmética | 0.3125 | 0.30 |
 | Probabilidad de la continuación completa | 0.50 × 0.125 = 0.0625 | 0.30 × 0.30 = 0.09 |
 
-En el modelo A, la media aritmética de las probabilidades de los dos tokens es más alta. Sin embargo, el modelo B asigna una probabilidad mayor a la continuación completa «falls tonight» después de «Snow». Para calcular la probabilidad de esa secuencia multiplicamos las probabilidades condicionales de sus tokens.
+En el modelo `A`, la media aritmética de las probabilidades de los dos tokens es más alta. Sin embargo, el modelo `B` asigna una probabilidad mayor a la continuación completa «falls tonight» después de «Snow». Para calcular la probabilidad de esa secuencia multiplicamos las probabilidades condicionales de sus tokens.
 
-¿Qué probabilidad tendríamos que asignar a ambos tokens para obtener el mismo producto? Para A es `√0.0625 = 0.25` y para B, `√0.09 = 0.30`. Esta cantidad se llama **media geométrica**. Para n tokens, calcula la raíz enésima del producto.
+¿Qué probabilidad tendríamos que asignar a ambos tokens para obtener el mismo producto? Para `A` es `√0.0625 = 0.25` y para `B`, `√0.09 = 0.30`. Esta cantidad se llama **media geométrica**. Para n tokens, calcula la raíz enésima del producto.
 
-La perplejidad es el inverso de esa media. Para A obtenemos `1 / 0.25 = 4` y para B, `1 / 0.30 ≈ 3.33`. En el [ejemplo de entrenamiento](#pretraining-next-token) obtenemos el mismo valor de 4 para A a partir de la pérdida media.
+La perplejidad es el inverso de esa media. Para `A` obtenemos `1 / 0.25 = 4` y para `B`, `1 / 0.30 ≈ 3.33`. En el [ejemplo de entrenamiento](#pretraining-next-token) obtenemos el mismo valor de 4 para `A` a partir de la pérdida media.
 
 Para comparar directamente la perplejidad por token de dos modelos, utiliza el mismo texto y la misma tokenización. Si cambian los límites de los tokens, pueden cambiar tanto el número de factores del producto como el índice de la raíz.
 

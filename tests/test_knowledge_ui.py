@@ -183,6 +183,26 @@ class KnowledgeChecks(unittest.TestCase):
             self.assertEqual(self.page.url, url)
             popup.value.close()
 
+    def test_entity_labels_in_lessons_and_quizzes(self):
+        for language in ("ru", "en", "es", "ko", "zh"):
+            with self.subTest(language=language):
+                self.page.goto(f"{self.base}/{language}/book.html#agent-reverse-review")
+                lesson = self.page.locator("#agent-reverse-review").locator("..")
+                example = lesson.locator("p").filter(has_text="10:01")
+                self.assertEqual(set(example.locator("code").all_text_contents()), {"A", "B"})
+
+                self.page.locator("#i").locator("..").locator(
+                    ":scope > .knowledge-panel .knowledge-action").click()
+                dialog = self.page.locator("#knowledgeDialog")
+                question = dialog.locator('fieldset[data-ref="mask-future.1-v2"]')
+                self.assertEqual(question.locator("legend code").all_text_contents()[:4], list("ABCD"))
+                option = question.locator('label:has(input[value="0"])')
+                expect(option.locator("code")).to_have_text("A")
+                option.locator("code").click()
+                dialog.locator('button[type="submit"]').click()
+                expect(question.locator(".knowledge-help code").first).to_have_text("D")
+                self.assertNotIn("`", question.text_content())
+
     def test_adjacent_checks_have_distinct_questions_in_reading_order(self):
         for language in ("ru", "en", "es", "ko", "zh"):
             self.page.goto(f"{self.base}/{language}/book.html")

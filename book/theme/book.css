@@ -221,6 +221,7 @@ html:has(.book-dialog[open]) {
 .knowledge-dialog [data-result="correct"] { color: var(--quiz-correct); }
 .knowledge-dialog [data-result="incorrect"] { color: var(--quiz-incorrect); }
 .knowledge-dialog label[data-result] input { accent-color: currentColor; color: inherit; }
+.knowledge-dialog label[data-result] code { color: inherit; border-color: currentColor; }
 .knowledge-dialog .answer-mark { font-weight: 700; }
 .knowledge-result, .knowledge-feedback {
   margin: .75rem 0;

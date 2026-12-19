@@ -255,18 +255,18 @@ Perplexity indicates how well the model can predict the tokens in the text. The 
 
 To calculate perplexity, record the probabilities the model assigns to the actual words in “Snow falls tonight”. Even if the model expects “melts” after “Snow”, record the probability it assigns to “falls”. For the next step, show both models “Snow falls” and record the probability each assigns to “tonight”. This way both models score the same text.
 
-| Quantity | Model A | Model B |
+| Quantity | Model `A` | Model `B` |
 | --- | --- | --- |
 | Probability of “falls” after “Snow” | 0.50 | 0.30 |
 | Probability of “tonight” after “Snow falls” | 0.125 | 0.30 |
 | Arithmetic mean | 0.3125 | 0.30 |
 | Probability of the whole continuation | 0.50 × 0.125 = 0.0625 | 0.30 × 0.30 = 0.09 |
 
-Model A has the higher arithmetic mean of the two token probabilities. Yet model B assigns a higher probability to the entire continuation “falls tonight” after “Snow”. To get the probability of the continuation, we multiply the conditional probabilities of its tokens.
+Model `A` has the higher arithmetic mean of the two token probabilities. Yet model `B` assigns a higher probability to the entire continuation “falls tonight” after “Snow”. To get the probability of the continuation, we multiply the conditional probabilities of its tokens.
 
-What single probability could we assign to both tokens to get the same product? For A it’s `√0.0625 = 0.25`, and for B it’s `√0.09 = 0.30`. This is the **geometric mean**. For n tokens, take the nth root of the product.
+What single probability could we assign to both tokens to get the same product? For `A` it’s `√0.0625 = 0.25`, and for `B` it’s `√0.09 = 0.30`. This is the **geometric mean**. For n tokens, take the nth root of the product.
 
-Perplexity is the reciprocal of this mean. For A we get `1 / 0.25 = 4`. For B we get `1 / 0.30 ≈ 3.33`. In the [training example](#pretraining-next-token), we obtain the same value of 4 for A from the average loss.
+Perplexity is the reciprocal of this mean. For `A` we get `1 / 0.25 = 4`. For `B` we get `1 / 0.30 ≈ 3.33`. In the [training example](#pretraining-next-token), we obtain the same value of 4 for `A` from the average loss.
 
 For direct comparison of the complexity of a token, use the same text and the same tokenization method. If the division is done differently, both the number of factors and the degree of the root may change.
 

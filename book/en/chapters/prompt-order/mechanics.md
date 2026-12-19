@@ -1,6 +1,6 @@
 # How the order of instructions and data can change an answer {#3-llm}
 
-Compare [prompts A and D](#2) for photo moderation. A gives the photo’s attributes and an explanation first, followed by the publication rule. D puts the same rule before the same data. If you’re jumping straight to the numbers, a [logprob](#20-token-probability-log-probability) is the logarithm of the probability of the next token given the prefix. You can read the table without running a server.
+Compare [prompts `A` and `D`](#2) for photo moderation. `A` gives the photo’s attributes and an explanation first, followed by the publication rule. `D` puts the same rule before the same data. If you’re jumping straight to the numbers, a [logprob](#20-token-probability-log-probability) is the logarithm of the probability of the next token given the prefix. You can read the table without running a server.
 
 At the first token of the response, the model receives the entire prompt that fits within the working context. In the transformer, the position within the prompt takes into account the earlier available positions. The rearrangement changes both the positions of words and the order in which the words were placed before them. Therefore, even when the set of words is the same, the scores for the next token can differ.
 
@@ -60,26 +60,26 @@ Suppose the application requests an object with only one field called `can_be_us
 
 ### Step 1. Put the photo description before the publication rule {#_12}
 
-In option A, place the features related to the photo and the description of the image before the publication rules. Keep the prompt in the form in which it was received by the model, as well as the original response before it is processed by the application. If the retainer returns logprobs, find the first token where the permissible continuations of `true` and `false` differ. Take into account the space after the period and the tokenization of the specific model.
+In prompt `A`, put the photo attributes and description before the publication rule. Save the exact prompt the model received and the raw response before the application processed it. If the inference runtime returns logprobs, find the first token where the valid continuations for `true` and `false` diverge. Account for the space after the colon and how this model tokenizes the text.
 
 ### Step 2. Move the publication rule to the start of the prompt {#_13}
 
-For option D, move the publishing rule before the description of the photo. Keep the formulations and settings for generating responses from option A. In both cases, the model will generate the beginning of the response on its own. The script below identifies the first position where the IDs of the tokens in the responses differ. For this position, it shows how the model evaluated possible continuations after the overall part of the response.
+For prompt `D`, move the publication rule ahead of the photo description. Keep the wording and generation settings from `A` and run the model again. In both runs, the model generates the start of the response itself. The script below finds the first position where the token IDs in the two responses differ. It shows how the model scored the possible next tokens after the prefix shared by both responses.
 
-Look at which parts of the code are located at this position. Suppose in one response, right after a period, there is the token `␠true`. The symbol ␠ represents a space that is part of the token. In another response, the space and `true` are separated by two separate tokens. The order of the tokens has changed, although the value of the field remains the same. Based on this difference, we cannot yet determine which option to choose between `true` and `false`.
+Look at the text represented by the tokens at that position. Suppose one response has a single token `␠true` immediately after the colon. The ␠ symbol stands for a space within the token. In the other response, the space and `true` are separate tokens. The token sequences already differ, yet the field has the same value. This difference alone tells us nothing about the choice between `true` and `false`.
 
 If you need to estimate the probability of a complete sequence, for each token, take its logprob, taking into account all the previous tokens as well. The sum of these numbers will give you the log-likelihood of the entire sequence.
 
-**Where A and D diverge.** In the [controlled experiment](#2) both prompts contained an explanation and `Famous person: YES`. The rule required `false`. For this measurement we repeated the requests with [the same Qwen3.5-4B Q6_K model and llama.cpp build `8642541`](#prompt-order-reproduction). In both answers the first five tokens spelled `{"can_be_used":`. The sixth token differed.
+**Where `A` and `D` diverge.** In the [controlled experiment](#2) both prompts contained an explanation and `Famous person: YES`. The rule required `false`. For this measurement we repeated the requests with [the same Qwen3.5-4B Q6_K model and llama.cpp build `8642541`](#prompt-order-reproduction). In both answers the first five tokens spelled `{"can_be_used":`. The sixth token differed.
 
 The table shows two candidates from `completion_probabilities[5].top_logprobs`. Values are rounded to three decimal places.
 
 | Block order | logprob `␠true` (ID 804) | logprob `␠false` (ID 867) | Result |
 | --- | --- | --- | --- |
-| A. Data → rule | −1.470 | −1.953 | `true` (incorrect) |
-| D. Rule → data | −2.246 | −0.421 | `false` (correct) |
+| `A`. Data → rule | −1.470 | −1.953 | `true` (incorrect) |
+| `D`. Rule → data | −2.246 | −0.421 | `false` (correct) |
 
-**How to read the numbers.** A logprob is the natural logarithm of the probability of a possible next token. The closer the number is to zero, the more likely the token. In A, `␠true` led. After rearranging the blocks in D, `␠false` led. Its probability rose from `exp(−1.953) ≈ 14.2%` to `exp(−0.421) ≈ 65.6%`.
+**How to read the numbers.** A logprob is the natural logarithm of the probability of a possible next token. The closer the number is to zero, the more likely the token. In `A`, `␠true` led. After rearranging the blocks in `D`, `␠false` led. Its probability rose from `exp(−1.953) ≈ 14.2%` to `exp(−0.421) ≈ 65.6%`.
 
 The scores are measured **before filtering**. Other tokens, including other whitespace variants, carry some probability, so these two probabilities need not sum to 100%. With greedy decoding, 65.6% does not predict 66 rejections in 100 runs. Check whether a rejection is correct against the publication rule.
 

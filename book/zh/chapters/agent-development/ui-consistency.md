@@ -14,7 +14,7 @@
 <div role="img" aria-label="“创建文件夹”对话框的标题居左，错误信息在输入框下方，右下角依次是“取消”和突出显示的“创建”。“创建分组”对话框的标题居中，按钮移到左边，顺序颠倒，突出显示的是“取消”，错误信息在按钮下方。">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem;margin:1rem 0">
   <div style="display:grid;gap:.45rem">
-    <strong>A. 已通过评审的对话框</strong>
+    <strong><code>A</code>. 已通过评审的对话框</strong>
     <div style="background:var(--panel);border:1px solid var(--line-strong);border-radius:.5rem;padding:1.2rem">
       <div style="font-size:1.15em;font-weight:700;margin-bottom:1rem">创建文件夹</div>
       <div style="font-size:.9em;color:var(--muted)">名称</div>
@@ -27,7 +27,7 @@
     </div>
   </div>
   <div style="display:grid;gap:.45rem">
-    <strong>B. 新对话框</strong>
+    <strong><code>B</code>. 新对话框</strong>
     <div style="background:var(--panel);border:1px solid var(--line-strong);border-radius:.5rem;padding:1.2rem">
       <div style="font-size:1.15em;font-weight:700;margin-bottom:1rem;text-align:center">创建分组</div>
       <div style="font-size:.9em;color:var(--muted)">名称</div>
@@ -42,7 +42,7 @@
 </div>
 </div>
 
-**对话框 B 有哪些变化？** “取消”移到了“创建”右侧，还用上了主操作的颜色。用户改好名称，习惯性地点一下高亮按钮，就可能丢掉刚才的输入。整组按钮移到了左边，标题改为居中，错误提示也移到了按钮下方，离需要修改的输入框更远了。
+**对话框 `B` 有哪些变化？** “取消”移到了“创建”右侧，还用上了主操作的颜色。用户改好名称，习惯性地点一下高亮按钮，就可能丢掉刚才的输入。整组按钮移到了左边，标题改为居中，错误提示也移到了按钮下方，离需要修改的输入框更远了。
 
 <details open>
   <summary style="cursor:pointer;color:var(--accent-fg);font-weight:700">修改后的“创建分组”对话框</summary>
@@ -72,7 +72,7 @@
 这里的名称和布局只适用于示例应用。换个平台或换用书写方向不同的语言，控件的顺序可能也会变。比较时要选用途相同的窗口，并保持其他条件一致。
 
 !!! result-check "如何验证结果"
-    假如让智能体把所有按钮都换成组件库里的按钮，就能修好对话框 B 吗？这两个按钮原本就来自组件库。先恢复主操作、按钮顺序和错误提示的位置，再检查用户修改名称后会发生什么。
+    假如让智能体把所有按钮都换成组件库里的按钮，就能修好对话框 `B` 吗？这两个按钮原本就来自组件库。先恢复主操作、按钮顺序和错误提示的位置，再检查用户修改名称后会发生什么。
 
 ## 如何让智能体创建符合应用风格的对话框 {#agent-ui-brief}
 

@@ -95,7 +95,7 @@ and revision                         |
                          Update the displayed image?
 ```
 
-**Check the most controversial part of the diagram.** Open `preview.on_ready`. Suppose that it only compares the document identifier. In the Git history, there’s a test for switching from document A to B. Check whether the test verifies that, after switching the tab, the delayed response for A doesn’t change the thumbnail of B. It doesn’t say anything about two changes within A.
+**Check the most controversial part of the diagram.** Open `preview.on_ready`. Suppose that it only compares the document identifier. In the Git history, there’s a test for switching from document `A` to `B`. Check whether the test verifies that, after switching the tab, the delayed response for `A` doesn’t change the thumbnail of `B`. It doesn’t say anything about two changes within `A`.
 
 **Compare the code with what actually runs.** In a test build, log the revision number when submitting the job, receiving the result and displaying the image. If the application receives two correct images and shows the older one last, start with the decision to display it. If the response for revision 8 already contains the image for revision 7, check the job payload and the cache lookup.
 
@@ -116,14 +116,14 @@ and revision                         |
 3. Keep the order of execution the same, but change only the order of completion. Write down the expected states after each event. If the intermediate state is visible to the user, it’s not enough to check just one of the outcomes.
 4. Ask the agent to make the order of responses deterministic in the test. For example, the test harness can hold back the first response until the second arrives. Random delays make the failure harder to reproduce.
 
-**Trace it on paper.** Suppose a user edits diagram A twice. The queue contains preview jobs for revisions 7 and 8. Revision 8 is open and the preview area is blank. The specification forbids showing a stale image. The agent proposes displaying each preview as soon as it arrives. Before reading the table, predict what the user sees for each possible order of completion.
+**Trace it on paper.** Suppose a user edits diagram `A` twice. The queue contains preview jobs for revisions 7 and 8. Revision 8 is open and the preview area is blank. The specification forbids showing a stale image. The agent proposes displaying each preview as soon as it arrives. Before reading the table, predict what the user sees for each possible order of completion.
 
 | Response order | Proposed implementation | What the screen should show |
 | --- | --- | --- |
-| 7 first, then 8 | A7 appears, followed by A8 | Blank at first, then A8 |
-| 8 first, then 7 | A8 appears, followed by A7 | A8 appears and stays on screen |
+| 7 first, then 8 | `A7` appears, followed by `A8` | Blank at first, then `A8` |
+| 8 first, then 7 | `A8` appears, followed by `A7` | `A8` appears and stays on screen |
 
-In the first case, a check of the final image misses the brief appearance of A7. The second case explains why users sometimes see a stale preview indefinitely. With a single document open, compare the response’s revision number with the current revision immediately before displaying the image. A check at submission time can’t account for later edits.
+In the first case, a check of the final image misses the brief appearance of `A7`. The second case explains why users sometimes see a stale preview indefinitely. With a single document open, compare the response’s revision number with the current revision immediately before displaying the image. Checking the revision only when the job is queued misses later edits.
 
 !!! result-check "How to verify the result"
-    Suppose the agent adds a revision check. The user switches from document A to document B, which is also open at revision 8. Which stale preview will pass the check? A8 has the right revision number but belongs to a different document. Check both document ID and revision. If the theme affects rendering, investigate how the application handles a theme change too.
+    Suppose the agent’s code checks only the revision number. The user switches from document `A` to document `B`, which is also open at revision 8. Which stale preview will pass the check? `A8` has the right revision number but belongs to a different document. Check both document ID and revision. If the theme affects rendering, investigate how the application handles a theme change too.

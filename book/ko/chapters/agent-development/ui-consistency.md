@@ -14,7 +14,7 @@
 <div role="img" aria-label="승인된 폴더 만들기 대화 상자는 제목이 왼쪽에 있고 오류가 입력란 아래에 표시됩니다. 오른쪽 아래에는 취소와 만들기 버튼이 순서대로 있고 만들기가 강조됩니다. 새 그룹 만들기 대화 상자는 제목이 가운데에 있고 버튼 순서가 뒤바뀐 채 왼쪽에 있습니다. 취소가 강조되고 오류는 버튼 아래에 표시됩니다.">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem;margin:1rem 0">
   <div style="display:grid;gap:.45rem">
-    <strong>A. 승인된 대화 상자</strong>
+    <strong><code>A</code>. 승인된 대화 상자</strong>
     <div style="background:var(--panel);border:1px solid var(--line-strong);border-radius:.5rem;padding:1.2rem">
       <div style="font-size:1.15em;font-weight:700;margin-bottom:1rem">폴더 만들기</div>
       <div style="font-size:.9em;color:var(--muted)">이름</div>
@@ -27,7 +27,7 @@
     </div>
   </div>
   <div style="display:grid;gap:.45rem">
-    <strong>B. 새 대화 상자</strong>
+    <strong><code>B</code>. 새 대화 상자</strong>
     <div style="background:var(--panel);border:1px solid var(--line-strong);border-radius:.5rem;padding:1.2rem">
       <div style="font-size:1.15em;font-weight:700;margin-bottom:1rem;text-align:center">그룹 만들기</div>
       <div style="font-size:.9em;color:var(--muted)">이름</div>
@@ -42,7 +42,7 @@
 </div>
 </div>
 
-**대화 상자 B에서 변경된 점은 무엇인가요?** “취소” 버튼이 “생성” 버튼의 오른쪽으로 이동했으며, 주된 작업 색상으로 변경되었습니다. 이름을 수정하고 강조된 버튼을 클릭하는 사용자는 습관 때문에 입력한 내용을 잃을 위험이 있습니다. 버튼 그룹은 왼쪽으로 이동했고, 제목은 중앙으로 이동했습니다. 오류 메시지는 버튼 아래에 나타나게 되었으며, 이는 주의가 필요한 필드와는 멀리 떨어진 위치입니다.
+**대화 상자 `B`에서 변경된 점은 무엇인가요?** “취소” 버튼이 “생성” 버튼의 오른쪽으로 이동했으며, 주된 작업 색상으로 변경되었습니다. 이름을 수정하고 강조된 버튼을 클릭하는 사용자는 습관 때문에 입력한 내용을 잃을 위험이 있습니다. 버튼 그룹은 왼쪽으로 이동했고, 제목은 중앙으로 이동했습니다. 오류 메시지는 버튼 아래에 나타나게 되었으며, 이는 주의가 필요한 필드와는 멀리 떨어진 위치입니다.
 
 <details open>
   <summary style="cursor:pointer;color:var(--accent-fg);font-weight:700">수정한 그룹 만들기 대화 상자</summary>
@@ -72,7 +72,7 @@
 이 예시에서 사용된 요소의 이름과 위치는 하나의 애플리케이션을 가리킵니다. 다른 플랫폼이나 언어를 사용하는 프로젝트에서는 이런 순서가 달라질 수 있습니다. 같은 목적을 가진 윈도우 시스템들을 동일한 조건 하에서 비교해 보세요.
 
 !!! result-check "결과 확인 방법"
-    만약 개발자가 에이전트에게 UI 키트의 모든 버튼을 컴포넌트로 교체해달라고 요청한다고 가정해 봅시다. 그렇게 되면 대화 상자는 정상적으로 작동할까요? 버튼은 이미 라이브러리에서 가져온 것입니다. 기본적인 동작과 버튼의 순서, 그리고 오류 발생 위치를 복원해야 합니다. 그런 다음 사용자가 이름을 올바르게 수정한 후에 어떤 일이 일어나는지 테스트해 보세요.
+    개발자가 에이전트에게 “모든 버튼을 UI 키트의 버튼으로 바꿔 주세요”라고 요청했다고 가정해 봅시다. 이렇게 하면 대화 상자 `B`의 문제가 해결될까요? 버튼은 이미 UI 키트에서 가져왔습니다. 기본 버튼이 수행하는 작업과 동작 순서, 오류 메시지의 위치를 기존 대화 상자와 맞춰야 합니다. 그런 다음 사용자가 잘못 입력한 이름을 바로잡았을 때 어떻게 동작하는지 확인하세요.
 
 ## 애플리케이션에 어울리는 대화 상자를 에이전트에게 요청하기 {#agent-ui-brief}
 

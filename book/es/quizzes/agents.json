@@ -66,8 +66,8 @@
   "stores": {
     "options": ["Depot - Listo para recoger","Passage - Enviado","Depot - Enviado","Passage - Listo para recoger"],
     "questions": [
-      {"prompt":"Los registros de A-17 indican que el producto está «Enviado» en Passage y «Listo para recoger» en Depot. ¿Qué debería ver el operador después de seleccionar Passage e ingresar A-17?","answers":[1],"explanation":"El número coincide con ambos registros. El registro de la tienda seleccionada, Passage, tiene el estado «Enviado».","revision":2},
-      {"prompt":"Dos tiendas tienen un pedido con el número A-17. Los registros indican que el estado del pedido en Depot es «Listo para recoger», y en Passage es «Enviado». ¿Qué dos resultados debería devolver la búsqueda si se mantiene el número de pedido A-17 y se cambia de tienda?","answers":[0,1],"explanation":"Con el mismo número de pedido, al cambiar de tienda, es necesario seleccionar el registro de la otra tienda y devolver su estado.","revision":2}
+      {"prompt":"El pedido A-17 figura como «Enviado» en Passage y «Listo para recoger» en Depot. ¿Qué debería ver el operador al seleccionar Passage e introducir A-17?","answers":[1],"explanation":"El número coincide con ambos registros. El registro de la tienda seleccionada, Passage, tiene el estado «Enviado».","revision":2},
+      {"prompt":"Cada tienda tiene su propio pedido A-17. El de Depot está «Listo para recoger» y el de Passage figura como «Enviado». ¿Qué dos resultados debería devolver la búsqueda si mantienes el número A-17 y cambias de tienda?","answers":[0,1],"explanation":"Al cambiar de tienda sin cambiar el número, la búsqueda debe seleccionar el registro de la otra tienda y devolver su estado.","revision":2}
     ]
   },
   "loop": {
@@ -382,10 +382,16 @@
       {"prompt":"Un agente en una sesión nueva necesita verificar los cambios realizados en el importador. ¿Qué debe incluir el archivo AGENTS.md para que el agente pueda ejecutar la comprobación?","answers":[0],"explanation":"La nueva sesión requiere un lugar donde se ejecuten los comandos, además de criterios de éxito. Así, los resultados pueden ser evaluados de forma independiente.","revision":3,"draftRevision":4}
     ]
   },
+  "profile-language": {
+    "options": ["Volver a abrir los ajustes del perfil y comprobar el idioma seleccionado","Cerrar la sesión, volver a entrar con la misma cuenta y comprobar el menú","Recargar la página durante la sesión actual y comprobar el menú","Pedir el perfil al servidor y comprobar el código de idioma en la respuesta"],
+    "questions": [
+      {"prompt":"En un dispositivo con el sistema en español, un usuario elige el inglés en su perfil. Una prueba confirma que el menú cambia al inglés al guardar. ¿Qué paso permite comprobar si se respeta esa elección al volver a iniciar sesión?","answers":[1],"explanation":"El menú debería seguir en inglés al volver a iniciar sesión. Aunque el servidor haya guardado la preferencia, al iniciar sesión la aplicación podría volver a usar el español del dispositivo."}
+    ]
+  },
   "store-fixture-design": {
     "options": ["Depot · K-8 · Enviado y Passage · K-9 · Enviado","Depot · K-8 · Listo para recoger y Depot · K-9 · Enviado","Depot · K-8 · Listo para recoger y Passage · K-8 · Enviado","Depot · K-8 · Listo para recoger y Passage · K-8 · Listo para recoger","Passage · K-8 · Listo para recoger y Passage · K-9 · Listo para recoger"],
     "questions": [
-      {"prompt":"Una búsqueda incorrecta devuelve el primer número de pedido que coincida, ignorando la tienda. Buscamos K-8 en cada tienda. Ambas búsquedas deberían devolver el código de salida 0. ¿Qué par de registros revela el error a través del texto de estado?","answers":[2],"explanation":"Ambas tiendas necesitan un pedido de tipo K-8 para que ambas búsquedas tengan éxito. Los diferentes estados de estado revelan un error en la gestión de las tiendas. Utilizar números de pedidos diferentes permitiría detectar otro error, devolviendo el pedido de otra tienda cuando la búsqueda debería fallar.","revision":2}
+      {"prompt":"La búsqueda ignora la tienda y devuelve el estado del primer registro con el número solicitado. Consultas K-8 en cada tienda. En la versión correcta, los dos comandos deben terminar con el código 0. ¿Qué par de registros permite detectar el fallo por el estado que aparece en pantalla?","answers":[2],"explanation":"Para que las dos consultas tengan éxito, ambas tiendas deben tener un pedido K-8. Si los estados son distintos, se ve cuándo se ha devuelto el de la otra tienda. Con números distintos se puede probar otro fallo, que la búsqueda devuelva un pedido ajeno cuando no debería encontrar ninguno.","revision":2}
     ]
   },
   "store-first-match": {
@@ -407,9 +413,9 @@
     ]
   },
   "agent-observed-command": {
-    "options": ["La tarea, la entrada y el estado esperado","Los planes, ejemplos de llamadas y los códigos de salida aceptables","Una lista de correcciones y el tiempo necesario para completar la sesión","Comandos con argumentos, salidas y códigos de salida"],
+    "options": ["La tarea, los datos de entrada y el estado esperado","El plan, ejemplos de comandos y los códigos de salida admitidos","La lista de cambios y la hora de fin de la sesión","El comando con sus argumentos, la salida y el código de salida"],
     "questions": [
-      {"prompt":"El agente escribió: «Voy a probar la búsqueda desde la línea de comandos». ¿Qué evidencia en el registro de trabajo nos indicaría si se realizó la comprobación y qué ocurrió?","answers":[3],"explanation":"Basándose en los comandos y sus resultados, se puede reconstruir el proceso de la comprobación. Los comandos y los planes describen lo que todavía hay que hacer.","revision":3}
+      {"prompt":"El agente ha escrito «Voy a probar la búsqueda desde la línea de comandos». ¿Qué datos del registro de trabajo te permiten saber si hizo la prueba y qué resultado obtuvo?","answers":[3],"explanation":"El comando y su resultado permiten reconstruir la comprobación. El encargo y el plan solo indican lo que falta por hacer.","revision":3}
     ]
   },
   "method-unknown-case": {
@@ -481,7 +487,7 @@
   "form-boundary": {
     "options": ["En la selección de la tienda","En la solicitud enviada por el formulario","Cuando se muestra el resultado","En la respuesta del servicio"],
     "questions": [
-      {"prompt":"En la lista de pedidos A-17, se indica que el producto está «Enviado». La forma de envío envía tanto Passage como el pedido A-17. El servicio indica que el producto está «Enviado», pero la pantalla muestra que el producto está «Listo para recoger». ¿Dónde aparece por primera vez el estado incorrecto?","answers":[2],"explanation":"La solicitud contiene la tienda y el número de pedido correctos. El servicio muestra el estado registrado. La discrepancia aparece primero en la pantalla. Por lo tanto, comience a verificar cómo la aplicación maneja esta respuesta.","draftRevision":2}
+      {"prompt":"En Passage, el pedido A-17 figura como «Enviado». El formulario envía el código de tienda passage y el número A-17. El servicio devuelve «Enviado», pero en pantalla aparece «Listo para recoger». ¿Dónde aparece por primera vez el estado incorrecto?","answers":[2],"explanation":"La solicitud contiene la tienda y el número de pedido correctos. La respuesta del servicio coincide con el registro del pedido. La discrepancia aparece en pantalla, así que empieza por comprobar cómo procesa la aplicación la respuesta.","draftRevision":2}
     ]
   },
   "spike-outcome": {

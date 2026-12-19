@@ -15,4 +15,4 @@
 
 <span id="16"></span>If we move the blocks of the prompt at the same time and remove the description associated with the photo, then it’s not possible to assign a changed label to one of the modified elements. Refer to [the four options for experimentation](#2) for more details.
 
-<span id="17"></span>Save the selected prompt along with the test queries, expected responses, and model settings. You can proceed to the [first task of the agent](#agent-development). For analyzing a particular case, there are [examples of classification methods](#9_1) and [information about the request format](#appendix-a_1).
+<span id="17"></span>Save the prompt you chose along with the test queries, expected responses and model settings. In Part 4, you’ll see [how a coding agent works](#agent-development) and how to verify that it fixed the bug the user reported. For specific cases, see the [classification examples](#9_1) and the [request format reference](#appendix-a_1).

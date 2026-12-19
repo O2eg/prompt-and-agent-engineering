@@ -121,7 +121,7 @@ Primero, decide qué constituye la respuesta correcta. Para la etiquetación de 
 
 | Tipo | Método | ¿Cuándo debemos utilizarlo? | Ejemplo cotidiano |
 | --- | --- | --- | --- |
-| **Coincidencia exacta** | La respuesta coincide exactamente con la referencia. | Clasificación y extracción de datos | Pregunta de opción múltiple, donde la respuesta correcta es B. |
+| **Coincidencia exacta** | La respuesta coincide exactamente con la referencia. | Clasificación y extracción de datos | Pregunta de opción múltiple, donde la respuesta correcta es `B`. |
 | **Métricas de procesamiento del lenguaje natural** (BLEU, ROUGE, F1 por token) | Comparan palabras o secuencias de tokens con un texto de referencia. | Resumen, traducción y extracción de datos | «Se admiten devoluciones» y «No se admiten devoluciones» comparten casi todas las palabras, pero significan cosas opuestas. |
 | **Ejecución del código** | Ejecutar el código contra un conjunto de pruebas | Generación de código | El programa debe pasar todas las pruebas unitarias. |
 | **LLM como evaluador** | Otro modelo evalúa la respuesta. | Preguntas abiertas y calidad de la escritura | Un editor revisa el artículo escrito por un reportero. |
@@ -372,7 +372,7 @@ Usuario → Aplicación anfitriona (IDE o chat) ↔ modelo
            └── Cliente B ↔ Servidor B (calendario)
 ```
 
-Supón que el modelo propone buscar una cita en el calendario. La aplicación anfitriona comprueba los permisos y envía la consulta al servidor del calendario a través del cliente B. Al recibir la respuesta del servidor, decide qué parte mostrar al modelo. En la revisión de MCP del 28 de julio de 2026, cada solicitud contiene la información necesaria para procesarla. El servidor puede anunciar de antemano sus capacidades en la respuesta a `server/discover`. [Arquitectura de MCP en la especificación vigente](https://modelcontextprotocol.io/specification/latest/architecture)
+Supón que el modelo propone buscar una cita en el calendario. La aplicación anfitriona comprueba los permisos y envía la consulta al servidor del calendario a través del cliente `B`. Al recibir la respuesta del servidor, decide qué parte mostrar al modelo. En la revisión de MCP del 28 de julio de 2026, cada solicitud contiene la información necesaria para procesarla. El servidor puede anunciar de antemano sus capacidades en la respuesta a `server/discover`. [Arquitectura de MCP en la especificación vigente](https://modelcontextprotocol.io/specification/latest/architecture)
 
 **Qué implica esto al redactar un prompt**
 

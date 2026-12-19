@@ -1,6 +1,6 @@
 # A prompt template for classification {#11_1}
 
-In the experiment with prompts A through D, permission to publish a photo depended on a single fact. Did it show a famous person? The value of `Famous person` was known for every photo. Now the service requires five attributes. Some fields may be missing, and some may contain `UNKNOWN` instead of `YES` or `NO`. The service must distinguish three outcomes.
+In the experiment with prompts `A` through `D`, permission to publish a photo depended on a single fact. Did it show a famous person? The value of `Famous person` was known for every photo. Now the service requires five attributes. Some fields may be missing, and some may contain `UNKNOWN` instead of `YES` or `NO`. The service must distinguish three outcomes.
 
 1. If any known attribute rules out publication, return `false`. The remaining fields can’t change that decision.
 2. If there’s no known violation but a required attribute is unknown, return `null`. The application sends the photo and the available information to a moderator for review.

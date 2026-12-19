@@ -15,21 +15,21 @@
 | `top_p` and `min_p` | In the standard order of top-P → min-P, candidates who pass both filters individually remain eligible. |
 | Penalties and JSON | A penalty can influence the preference among allowed continuations, including structural tokens. |
 
-**When two ways of choosing a winner disagree.** Suppose A, B, C and D have probabilities ½, ¼, ⅛ and ⅛. Enable locally typical sampling with `typical_p = 0.2` and turn off all filters except typical sampling and top-K. Allow the samplers to retain just one candidate. Typical sampling starts with the token whose surprisal is closest to the mean. For A, B, C and D, surprisal (−log₂ p) is 1, 2, 3 and 3 bits respectively. Weighting by probability gives a mean of 1.75 bits. B is closest at 2 bits (see Appendix A, §2.5 for the calculation).
+**When two ways of choosing a winner disagree.** Suppose `A`, `B`, `C` and `D` have probabilities ½, ¼, ⅛ and ⅛. Enable locally typical sampling with `typical_p = 0.2` and turn off all filters except typical sampling and top-K. Allow the samplers to retain just one candidate. Typical sampling starts with the token whose surprisal is closest to the mean. For `A`, `B`, `C` and `D`, surprisal (−log₂ p) is 1, 2, 3 and 3 bits respectively. Weighting by probability gives a mean of 1.75 bits. `B` is closest at 2 bits (see Appendix A, §2.5 for the calculation).
 
-- With `top_k = 1`, only A reaches the typical sampler, so A wins.
-- With `top_k = 4`, all four tokens reach the typical sampler. B’s probability of 0.25 alone exceeds the threshold of 0.2. Only B remains. At `temperature = 0`, the decoder selects B.
+- With `top_k = 1`, only `A` reaches the typical sampler, so `A` wins.
+- With `top_k = 4`, all four tokens reach the typical sampler. `B`’s probability of 0.25 alone exceeds the threshold of 0.2. Only `B` remains. At `temperature = 0`, the decoder selects `B`.
 
-Both runs use the same order of operations. If you disable typical sampling, both settings in this example give A.
+Both runs use the same order of operations. If you disable typical sampling, both settings in this example give `A`.
 
-**Four tokens, two levels of filtering.** Let the probabilities of A, B, C, and D be 0.50, 0.30, 0.15, and 0.05 respectively. Set [top-P](#23-top-p-nucleus-sampling) to 0.60 and [min-P](#24-min-p) to 0.40. Other transformations are disabled. It is allowed to keep only one token.
+**Four tokens, two filter orders.** Suppose `A`, `B`, `C` and `D` have probabilities of 0.50, 0.30, 0.15 and 0.05, respectively. Set [top-P](#23-top-p-nucleus-sampling) to 0.60 and [min-P](#24-min-p) to 0.40. Disable all other transformations. Set the minimum number of tokens to keep to one.
 
 | Filter used alone | How the threshold works | Surviving tokens |
 | --- | --- | --- |
-| Top-P only | In A, it’s only 0.50. Together, A and B add up to 0.80, which is already above 0.60. | A, B |
-| Min-P only | The threshold is equal to 0.40 × 0.50 = 0.20. In C and D, the probability is below the threshold. | A, B |
+| Top-P only | In `A`, it’s only 0.50. Together, `A` and `B` add up to 0.80, which is already above 0.60. | `A`, `B` |
+| Min-P only | The threshold is equal to 0.40 × 0.50 = 0.20. In `C` and `D`, the probability is below the threshold. | `A`, `B` |
 
-In this example, either filter on its own retains just A and B. Their original probabilities add up to `0.50 + 0.30 = 0.80`. To bring the sum back to 1, divide each probability by 0.80. This gives `P(A) = 0.625` and `P(B) = 0.375`. Which filter do we apply next?
+In this example, either filter on its own retains just `A` and `B`. Their original probabilities add up to `0.50 + 0.30 = 0.80`. To bring the sum back to 1, divide each probability by 0.80. This gives `P(A) = 0.625` and `P(B) = 0.375`. Which filter do we apply next?
 
 !!! analogy "Everyday analogy"
     Suppose four dishes get 50, 30, 15 and 5 votes. Remove the last two dishes and their votes. The leading dish now has 50 of the remaining 80 votes, enough to cross the 60% threshold on its own.
@@ -51,7 +51,7 @@ In the [standard llama.cpp sampler chain](#12-sampler-chain), min-P follows top-
               A, B                A
 ```
 
-Why does swapping top-P and min-P change whether B survives? The ratio of B’s probability to the leading token’s probability stays the same, `0.30 / 0.50 = 0.375 / 0.625 = 0.60`. Renormalization therefore leaves the min-P decision about B unchanged. Top-P uses cumulative probability. Once C and D are gone, A alone reaches the threshold.
+Why does swapping top-P and min-P change whether `B` survives? The ratio of `B`’s probability to the leading token’s probability stays the same, `0.30 / 0.50 = 0.375 / 0.625 = 0.60`. Renormalization therefore leaves the min-P decision about `B` unchanged. Top-P uses cumulative probability. Once `C` and `D` are gone, `A` alone reaches the threshold.
 
 ## 9.2 Measuring the effects of decoding settings on model responses {#92}
 

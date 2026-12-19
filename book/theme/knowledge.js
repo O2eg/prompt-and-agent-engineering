@@ -251,6 +251,23 @@ function initKnowledgeChecks(scopes, dash) {
     };
   }
 
+  // Only render explicit inline code. Examples containing HTML stay literal text.
+  function quizText(text) {
+    if (!text.includes('`')) return document.createTextNode(text);
+    const span = document.createElement('span');
+    const parts = text.split(/`([^`\n]+)`/);
+    for (const [index, part] of parts.entries()) {
+      if (index % 2 === 0) {
+        span.append(part);
+      } else {
+        const code = document.createElement('code');
+        code.textContent = part;
+        span.append(code);
+      }
+    }
+    return span;
+  }
+
   function openQuiz(scope, review = false) {
     if (trainerDisabled) return;
     const id = scope.title.id;
@@ -271,7 +288,7 @@ function initKnowledgeChecks(scopes, dash) {
       const field = document.createElement('fieldset');
       field.dataset.ref = ref;
       const legend = document.createElement('legend');
-      legend.textContent = (number + 1) + '. ' + prompt;
+      legend.append((number + 1) + '. ', quizText(prompt));
       const hint = document.createElement('p');
       hint.className = 'knowledge-hint';
       hint.textContent = review ? labels.solution : answers.length === 1 ? labels.single : labels.multiple;
@@ -286,7 +303,7 @@ function initKnowledgeChecks(scopes, dash) {
         input.value = String(index);
         input.checked = Array.isArray(selected) && selected.includes(index);
         input.disabled = review;
-        label.append(input, document.createTextNode(options[index]));
+        label.append(input, quizText(options[index]));
         field.append(label);
       }
       const result = document.createElement('p');
@@ -296,7 +313,7 @@ function initKnowledgeChecks(scopes, dash) {
       help.className = 'knowledge-help';
       help.id = 'question-help-' + number;
       help.hidden = true;
-      if (questions[ref].explanation) help.append(questions[ref].explanation + ' ');
+      if (questions[ref].explanation) help.append(quizText(questions[ref].explanation), ' ');
       const link = document.createElement('a');
       const heading = lessonHeading(scope, ref);
       link.href = '#' + encodeURIComponent(heading.id);

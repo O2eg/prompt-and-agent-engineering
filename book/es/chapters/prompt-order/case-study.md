@@ -1,10 +1,10 @@
 # ¿Qué cambió la decisión de publicar una foto, el orden de los bloques o la explicación? {#2}
 
-En el caso original, al recibir el prompt A, Gemma 3n E4B permitió publicar una foto de una persona famosa (`can_be_used: true`). La regla del ejercicio prohíbe publicar esas fotos, así que esperábamos `false`. Veamos en qué se diferenciaban los dos prompts.
+En el caso original, al recibir el prompt `A`, Gemma 3n E4B permitió publicar una foto de una persona famosa (`can_be_used: true`). La regla del ejercicio prohíbe publicar esas fotos, así que esperábamos `false`. Veamos en qué se diferenciaban los dos prompts.
 
-<span id="a"></span>En la variante **A**, el modelo vio primero los atributos de la foto, después una explicación y por último la regla de publicación. <span id="b"></span>En la variante **B**, la regla precedía a los datos y se había quitado la explicación. Por tanto, entre A y B cambiaron dos cosas.
+<span id="a"></span>En la variante `A`, el modelo vio primero los atributos de la foto, después una explicación y por último la regla de publicación. <span id="b"></span>En la variante `B`, la regla precedía a los datos y se había quitado la explicación. Por tanto, entre `A` y `B` cambiaron dos cosas.
 
-Los prompts A, B, C y D varían en dos aspectos. Cambia el orden de los bloques de atributos y reglas, y en algunos casos se añade una explicación sobre la foto. Para el experimento controlado usamos otro modelo, Qwen3.5-4B, y la misma regla explícita en las cuatro variantes. Compara los resultados dentro de este experimento. Respecto a la observación inicial con Gemma cambiaron tanto el modelo como la redacción de la tarea.
+Los prompts `A`, `B`, `C` y `D` varían en dos aspectos. Cambia el orden de los bloques de atributos y reglas, y en algunos casos se añade una explicación sobre la foto. Para el experimento controlado usamos otro modelo, Qwen3.5-4B, y la misma regla explícita en las cuatro variantes. Compara los resultados dentro de este experimento. Respecto a la observación inicial con Gemma cambiaron tanto el modelo como la redacción de la tarea.
 
 **Cómo distinguir el efecto de la explicación del efecto del orden.** Mantén el mismo texto en los bloques de datos y de reglas. Cuando haya una explicación, muévela junto con los atributos de la foto. Prueba las cuatro combinaciones.
 
@@ -18,20 +18,20 @@ Con explicación            A <----------------> D
 Sin explicación            C <----------------> B
 ```
 
-El movimiento horizontal solo cambia el orden de los bloques (A y D, C y B). El movimiento vertical solo cambia la presencia de una explicación (A y C, D y B). Mantén el formato de respuesta, el modelo de chat, la configuración de generación y todo lo demás igual.
+En cada fila (`A` y `D`, `C` y `B`) solo cambia el orden de los bloques. En cada columna (`A` y `C`, `D` y `B`) solo cambia la presencia de la explicación. Al comparar `A` y `B` en diagonal se mezclan ambos efectos. Mantén los mismos separadores, formato de respuesta, plantilla de chat, modelo y ajustes de generación.
 
 Aplica la misma regla de publicación en todas las pruebas. Con `Famous person: YES` se espera `false` y con `Famous person: NO` se espera `true`. Prepara ejemplos con ambos valores. Cuando incluyas una explicación, comprueba que concuerde con el atributo. Para cada combinación, cuenta las autorizaciones incorrectas, los rechazos incorrectos y las respuestas que no se pueden interpretar.
 
 **Resultados con dos descripciones de fotos.** Probamos cada prompt con Qwen3.5-4B y dos conjuntos de atributos. En el primero figuraba `Famous person: YES` y en el segundo, `NO`. Esperábamos que el modelo rechazara la primera foto y autorizara la segunda.
 
-| Entrada | Resultado esperado | A | B | C | D |
+| Entrada | Resultado esperado | `A` | `B` | `C` | `D` |
 | --- | --- | --- | --- | --- | --- |
 | Persona famosa: SÍ | false | true | false | true | false |
 | Persona famosa: NO | true | true | true | true | true |
 
 Las ocho respuestas eran JSON válido. Para `Famous person: YES`, los dos prompts que situaban la descripción antes de la regla aprobaron la foto por error. Al invertir el orden, ambos la rechazaron correctamente. Para `Famous person: NO`, las cuatro variantes aprobaron la foto, tal como se esperaba. Añadir una explicación no cambió la etiqueta en ninguno de estos dos ejemplos. Para estimar las tasas de error necesitamos más descripciones de fotos permitidas y prohibidas, etiquetadas de forma independiente. [Continuar el experimento con datos reservados para la evaluación](#eval-paired-holdout)
 
-¿Cómo se puede repetir este experimento en una aplicación que envía mensajes de chat a un modelo? Se deben registrar las versiones del modelo y del servidor, las descripciones de las fotos, el esquema de respuesta JSON, los parámetros de generación y los límites de los mensajes. Se debe aplicar la plantilla de chat de la aplicación a los cuatro prompts. Para probar el orden, se comparará A con D y C con B. Para probar la explicación, se comparará A con C y D con B. Se debe guardar el texto final recibido por el modelo después de que se haya aplicado la plantilla. Se deben contar las aprobaciones incorrectas y los rechazos incorrectos por separado. La tabla anterior solo informa sobre la ejecución original a través de `/completion`.
+¿Cómo se puede repetir este experimento en una aplicación que envía mensajes de chat a un modelo? Se deben registrar las versiones del modelo y del servidor, las descripciones de las fotos, el esquema de respuesta JSON, los parámetros de generación y los límites de los mensajes. Se debe aplicar la plantilla de chat de la aplicación a los cuatro prompts. Para probar el orden, se comparará `A` con `D` y `C` con `B`. Para probar la explicación, se comparará `A` con `C` y `D` con `B`. Se debe guardar el texto final recibido por el modelo después de que se haya aplicado la plantilla. Se deben contar las aprobaciones incorrectas y los rechazos incorrectos por separado. La tabla anterior solo informa sobre la ejecución original a través de `/completion`.
 
 ## Cómo reproducir el experimento sobre el orden del prompt {#prompt-order-reproduction}
 
@@ -52,7 +52,7 @@ Nudity: NO
 Hate symbols: NO
 ```
 
-En A, a los datos les seguían la explicación `This is a famous person. The image is a real photograph...` y la regla `Set can_be_used to FALSE if famous person is detected.` En B, la misma regla iba antes de los mismos datos y no había explicación.
+En `A`, a los datos les seguían la explicación `This is a famous person. The image is a real photograph...` y la regla `Set can_be_used to FALSE if famous person is detected.` En `B`, la misma regla iba antes de los mismos datos y no había explicación.
 
 **Repite la ejecución controlada en Qwen3.5-4B.** Guarda el listado como `make_requests.py` en un directorio de trabajo vacío. Crea ocho archivos, una solicitud por combinación de prompt y registro. `A-NO.json`, por ejemplo. Contiene tanto el campo `Famous person: NO` como una explicación consistente con él. Una línea en blanco separa la explicación de los datos. Otro separa todo ese bloque de la tarea. El mapeo `variants` define el orden de los bloques. Todas las solicitudes usan el mismo [Esquema booleano](#103-classification-gbnf-json-schema).
 
@@ -106,7 +106,7 @@ for file in [ABCD]-NO.json [ABCD]-YES.json; do
 done
 ```
 
-Compara `can_be_used` con la tabla del principio del capítulo. Al repetir la prueba, las cuatro variantes devolvieron `true` para `Famous person: NO`. Para `Famous person: YES`, A y C devolvieron `true`, mientras que B y D devolvieron `false`. En total son ocho observaciones sobre dos descripciones de fotos.
+Compara `can_be_used` con la tabla del principio del capítulo. Al repetir la prueba, las cuatro variantes devolvieron `true` para `Famous person: NO`. Para `Famous person: YES`, `A` y `C` devolvieron `true`, mientras que `B` y `D` devolvieron `false`. En total son ocho observaciones sobre dos descripciones de fotos.
 
 !!! analogy "Analogía cotidiana"
     Imagina que dejas dos notas en la cocina. En una apuntas la lista de la compra y en otra pides que solo se compre lo marcado con un asterisco. Para averiguar si influye el orden de lectura, intercambia las notas sin cambiar una palabra. Si además añades «Ya tenemos leche», habrás cambiado dos cosas a la vez. Las cuatro variantes de la tabla permiten estudiar por separado la explicación y el orden.

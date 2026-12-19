@@ -18,8 +18,8 @@ Comienza con las recomendaciones para tu modelo. [Elige un punto de referencia p
 ## 13.3 Cómo comparar configuraciones de generación con las mismas entradas {#133-ab}
 
 1. Prepara el [conjunto de herramientas necesarias para la configuración y las pruebas individuales](#eval-paired-holdout). Incluye casos raros con altas tasas de error (por ejemplo, revisiones que contienen datos personales, los cuales no pueden ser publicados).
-2. Compara las configuraciones A y B en el mismo conjunto de solicitudes con el modelo. Por ejemplo, compáralas a partir de un conjunto de reseñas con soluciones conocidas proporcionadas por los moderadores. Cambia un parámetro, como la temperatura. Mantén la versión del modelo, el tiempo de ejecución y todas las demás configuraciones sin cambiarlas.
+2. Compara las configuraciones `A` y `B` con las mismas entradas, por ejemplo, un conjunto de reseñas que los moderadores ya hayan aprobado o rechazado. Cambia un solo parámetro, como la temperatura. Mantén la misma versión del modelo, el mismo motor de inferencia y los demás ajustes.
 3. Para evaluar la variabilidad en un muestreo aleatorio, utiliza el mismo conjunto de `seed` para ambas configuraciones en cada solicitud. Por ejemplo, si se seleccionan 40 reseñas de forma independiente y se utilizan tres valores de `seed`, se obtendrán 120 ejecuciones para cada configuración. El número de reseñas diferentes sigue siendo el mismo: 40.
-4. Para cada solicitud, compara las respuestas en las configuraciones A y B en términos de corrección, formato y longitud. Repite las mismas solicitudes individualmente para medir las variaciones entre las diferentes ejecuciones. Luego, evalúa las configuraciones que haya elegido en las solicitudes que no utilizó para el ajuste del sistema.
+4. Para cada solicitud, compara las respuestas en las configuraciones `A` y `B` en términos de corrección, formato y longitud. Repite las mismas solicitudes individualmente para medir las variaciones entre las diferentes ejecuciones. Luego, evalúa las configuraciones que haya elegido en las solicitudes que no utilizó para el ajuste del sistema.
 
 ---

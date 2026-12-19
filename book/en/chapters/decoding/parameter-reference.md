@@ -38,10 +38,10 @@ Here, we have gathered the parameters that may be useful for reproducing someone
 
 | Probabilities | Per token | Entropy |
 | --- | --- | --- |
-| P(A) = 1 | −log₂ 1 = 0 bits | 1 × 0 = 0 bits |
-| P(A) = ½, P(B) = ½ | −log₂ ½ = 1 bit | ½ × 1 + ½ × 1 = 1 bit |
+| `P(A) = 1` | −log₂ 1 = 0 bits | 1 × 0 = 0 bits |
+| `P(A) = ½`, `P(B) = ½` | −log₂ ½ = 1 bit | ½ × 1 + ½ × 1 = 1 bit |
 
-If the only token A has a probability of 1, then the next token is already known. If two tokens have equal probabilities, then one bit is sufficient to identify one of them. Even when the entropy is zero, the answer can still be incorrect. For example, the grammar might only allow for a single valid token.
+If the only token `A` has a probability of 1, then the next token is already known. If two tokens have equal probabilities, then one bit is sufficient to identify one of them. Even when the entropy is zero, the answer can still be incorrect. For example, the grammar might only allow for a single valid token.
 
 !!! analogy "Everyday analogy"
     Imagine that you randomly draw a ball from a bag. If all the balls are white, then the color is known in advance. If there are an equal number of white and blue balls, then one simple answer, either “yes” or “no”, is sufficient to determine the color of the ball. This distinction corresponds to 0 and 1 bits in the table.
@@ -86,18 +86,18 @@ A larger positive n lowers the threshold. For example, five identical logits hav
 
 Typical sampling compares each token’s **surprisal** with the [entropy of the distribution](#additional-samplers). It sorts tokens by the absolute difference, smallest first. Starting at the top of that list, the sampler adds probabilities until it reaches `typical_p`. With two equally likely tokens, each token’s surprisal equals the entropy. They are equally typical by this measure. [Implementation in llama.cpp](https://github.com/ggml-org/llama.cpp/blob/7de1119facdc7d8184594929e9182774beaf16c4/src/llama-sampler.cpp#L1917-L1965)
 
-**Can the second most likely token rank first by typicality?** Suppose A, B, C and D have probabilities ½, ¼, ⅛ and ⅛. For example, B has surprisal `−log₂(¼) = 2` bits. In order, the four tokens have surprisal values of 1, 2, 3 and 3 bits. Take the probability-weighted average.
+**Can the second most likely token rank first by typicality?** Suppose `A`, `B`, `C` and `D` have probabilities ½, ¼, ⅛ and ⅛. For example, `B` has surprisal `−log₂(¼) = 2` bits. In order, the four tokens have surprisal values of 1, 2, 3 and 3 bits. Take the probability-weighted average.
 
 `H = ½ × 1 + ¼ × 2 + ⅛ × 3 + ⅛ × 3 = 1.75` bits.
 
 | Token | Probability | Surprisal in bits | Distance from H in bits |
 | --- | ---: | ---: | ---: |
-| A | ½ | 1 | 0.75 |
-| B | ¼ | 2 | 0.25 |
-| C | ⅛ | 3 | 1.25 |
-| D | ⅛ | 3 | 1.25 |
+| `A` | ½ | 1 | 0.75 |
+| `B` | ¼ | 2 | 0.25 |
+| `C` | ⅛ | 3 | 1.25 |
+| `D` | ⅛ | 3 | 1.25 |
 
-Token B has the surprisal closest to the mean, so typical sampling considers it first. With `typical_p = 0.2`, its probability of 0.25 already reaches the threshold. If the settings permit a single candidate, selection stops there. The most probable token, A, never makes the shortlist.
+Token `B` has the surprisal closest to the mean, so typical sampling considers it first. With `typical_p = 0.2`, its probability of 0.25 already reaches the threshold. If the settings permit a single candidate, selection stops there. The most probable token, `A`, never makes the shortlist.
 
 !!! analogy "Everyday analogy"
     Suppose you record your commute for 10 days. It takes 20 minutes on 5 days, 30 minutes on 3 days and 55 minutes on 2 days. The most common trip takes 20 minutes, but the average is 30 minutes. Typical sampling follows a similar distinction. It ranks tokens by how close their surprisal is to the probability-weighted average surprisal.

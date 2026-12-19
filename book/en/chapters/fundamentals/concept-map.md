@@ -113,7 +113,7 @@ Select a term or an engineering task to open the corresponding section.
 
     !!! topic-column ""
         !!! topic-category "Defining and planning a task"
-            - [How an agent works in a repository](#agent-loop)
+            - [The model, tools and the agent loop](#agent-loop)
             - [Choosing an approach for an agent task](#agent-methods)
             - [Spec-driven development](#agent-spec)
             - [When to ask for a plan before the first edit](#agent-research-plan)
@@ -134,7 +134,7 @@ Select a term or an engineering task to open the corresponding section.
             - [Preparing a repository for an agent](#agent-harness)
             - [Where to put AGENTS.md and which rules to include](#agent-repo-instructions)
             - [Project structure and the artifacts an agent produces](#agent-project-records)
-            - [When to turn a check into an agent skill](#agent-skills)
+            - [When to use an agent skill and what to put in SKILL.md](#agent-skills)
             - [What to check before updating an agent skill](#agent-skill-provenance)
 
         !!! topic-category "Project documentation"

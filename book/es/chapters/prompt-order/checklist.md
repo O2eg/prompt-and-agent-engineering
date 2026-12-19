@@ -15,4 +15,4 @@
 
 <span id="16"></span>Si a la vez que cambias el orden de los bloques eliminas la explicación sobre la foto, ya no sabrás a cuál de los dos cambios atribuir la nueva etiqueta. Para separar ambos efectos, compara [las cuatro variantes del experimento](#2).
 
-<span id="17"></span>Guarda el prompt seleccionado, junto con las consultas de prueba, las respuestas esperadas y la configuración del modelo. Puede pasar a la [primera tarea del agente](#agent-development). Para analizar un caso en particular, existen [ejemplos de métodos de clasificación](#9_1) y [información sobre el formato de la solicitud](#appendix-a_1).
+<span id="17"></span>Guarda el prompt elegido junto con las consultas de prueba, las respuestas esperadas y la configuración del modelo. En la cuarta parte veremos [cómo funciona un agente de programación](#agent-development) y cómo comprobar que ha corregido el fallo que notificó el usuario. Para estudiar un caso concreto, consulta los [ejemplos de clasificación](#9_1) y la [referencia sobre el formato de la solicitud](#appendix-a_1).

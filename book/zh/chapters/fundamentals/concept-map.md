@@ -113,7 +113,7 @@
 
     !!! topic-column ""
         !!! topic-category "明确任务与制订计划"
-            - [智能体如何在代码仓库中工作](#agent-loop)
+            - [模型、工具与智能体循环](#agent-loop)
             - [如何为智能体任务选择合适的开发方法](#agent-methods)
             - [规格驱动开发](#agent-spec)
             - [何时应让智能体先制订计划再改代码](#agent-research-plan)
@@ -134,7 +134,7 @@
             - [如何为智能体准备代码仓库](#agent-harness)
             - [AGENTS.md 放在哪里，应写入哪些规则](#agent-repo-instructions)
             - [项目结构与智能体生成的工作成果](#agent-project-records)
-            - [何时把一项检查封装成智能体技能](#agent-skills)
+            - [何时需要智能体技能，SKILL.md 里该写什么](#agent-skills)
             - [更新智能体技能前应检查什么](#agent-skill-provenance)
 
         !!! topic-category "项目文档"

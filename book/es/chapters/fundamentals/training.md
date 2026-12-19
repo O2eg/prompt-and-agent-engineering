@@ -115,7 +115,7 @@ Compara la versión original con la versión cuantificada en algunos ejemplos. E
 En la destilación de conocimiento, un modelo «alumno» aprende a imitar a un modelo «profesor». En la versión clásica, el alumno aprende de las distribuciones de probabilidad del profesor. En la destilación a nivel de secuencia, aprende de los textos que genera el profesor. Para esta segunda variante basta con disponer de pares de solicitudes y respuestas. [Kim y Rush, Sequence-Level Knowledge Distillation](https://aclanthology.org/D16-1139/)
 
 !!! analogy "Analogía cotidiana"
-    Supongamos que el profesor elige la respuesta A. Solo basándose en esa elección, el estudiante no puede determinar cuán cerca estuvo B de ganar. Las distribuciones del 51 % y 49 %, o del 99 % y el 1 %, tienen el mismo ganador, pero asignan probabilidades muy diferentes a las alternativas.
+    Supongamos que el profesor elige la respuesta `A`. Solo basándose en esa elección, el estudiante no puede determinar cuán cerca estuvo `B` de ganar. Las distribuciones del 51 % y 49 %, o del 99 % y el 1 %, tienen el mismo ganador, pero asignan probabilidades muy diferentes a las alternativas.
 
 ---
 

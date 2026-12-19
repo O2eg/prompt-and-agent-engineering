@@ -19,11 +19,11 @@ Softmax converts finite [logits](#logits){.term-link} into positive **probabilit
 P(token_i) = exp(logit_i) / Σ exp(logit_j)
 ```
 
-The higher the logit, the higher the probability. To find out **how many times as likely** one candidate is as another, divide their probabilities. Every candidate has the same softmax denominator, so it cancels. Consider A and B with logits of 3 and 2 respectively.
+The higher the logit, the higher the probability. To find out **how many times as likely** one candidate is as another, divide their probabilities. Every candidate has the same softmax denominator, so it cancels. Consider `A` and `B` with logits of 3 and 2 respectively.
 
 `P(A) / P(B) = exp(3) / exp(2) = exp(3 − 2) = exp(1) ≈ 2.72`.
 
-Adding another candidate with a finite logit increases the denominator. The probabilities of A and B both fall, yet their ratio stays the same. It depends only on the difference between the two logits.
+Adding another candidate with a finite logit increases the denominator. The probabilities of `A` and `B` both fall, yet their ratio stays the same. It depends only on the difference between the two logits.
 
 Adding 7 to every logit multiplies the numerator and every term in the denominator by the same factor, `exp(7)`. The factor cancels, leaving the probabilities unchanged.
 

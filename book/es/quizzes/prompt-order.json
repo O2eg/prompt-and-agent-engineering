@@ -34,10 +34,10 @@
     ]
   },
   "factorial": {
-    "options": ["Comparar A con D","Comparar A con C","Comparar D con B","Comparar C con B","Comparar A con B"],
+    "options": ["Comparar `A` con `D`","Comparar `A` con `C`","Comparar `D` con `B`","Comparar `C` con `B`","Comparar `A` con `B`"],
     "questions": [
-      {"prompt":"Cuatro prompts varían de dos maneras. A pone los datos primero e incluye una explicación. B pone la regla primero y omite la explicación. C pone los datos primero sin una explicación. D pone la regla primero con una explicación. ¿Qué pares cambian solo el orden?","answers":[0,3],"explanation":"A y D incluyen ambas la explicación. Tanto C como B lo omiten. Dentro de cada par, solo cambia el orden."},
-      {"prompt":"En A, los datos vienen primero, junto con las explicaciones. En C, los datos vienen primero, pero sin ninguna explicación. En D, la regla viene primero, junto con las explicaciones. En B, la regla viene primero, pero sin ninguna explicación. ¿Qué pares permitirán determinar si la explicación tiene efecto cuando el orden de los bloques se mantiene sin cambios?","answers":[1,2],"explanation":"En A y C, los datos vienen primero. En D y B, la regla viene primero. En cada par, se puede probar el efecto de la explicación por separado."}
+      {"prompt":"Cuatro prompts varían de dos maneras. `A` pone los datos primero e incluye una explicación. `B` pone la regla primero y omite la explicación. `C` pone los datos primero sin una explicación. `D` pone la regla primero con una explicación. ¿Qué pares cambian solo el orden?","answers":[0,3],"explanation":"`A` y `D` incluyen ambas la explicación. Tanto `C` como `B` lo omiten. Dentro de cada par, solo cambia el orden."},
+      {"prompt":"En `A`, los datos vienen primero, junto con las explicaciones. En `C`, los datos vienen primero, pero sin ninguna explicación. En `D`, la regla viene primero, junto con las explicaciones. En `B`, la regla viene primero, pero sin ninguna explicación. ¿Qué pares permitirán determinar si la explicación tiene efecto cuando el orden de los bloques se mantiene sin cambios?","answers":[1,2],"explanation":"En `A` y `C`, los datos vienen primero. En `D` y `B`, la regla viene primero. En cada par, se puede probar el efecto de la explicación por separado."}
     ]
   },
   "reproduce": {
@@ -132,7 +132,7 @@
     ]
   },
   "transfer": {
-    "options": ["Probar ambos órdenes de los bloques con las mismas entradas en el modelo nuevo","Comparar A en el modelo anterior con B en el nuevo","Probar el modelo nuevo solo con los casos en que falló el anterior","Reutilizar las tasas de error anteriores sin repetir el experimento"],
+    "options": ["Probar ambos órdenes de los bloques con las mismas entradas en el modelo nuevo","Comparar `A` en el modelo anterior con `B` en el nuevo","Probar el modelo nuevo solo con los casos en que falló el anterior","Reutilizar las tasas de error anteriores sin repetir el experimento"],
     "questions": [
       {"prompt":"En el modelo anterior dio mejores resultados colocar la regla al principio. ¿Cómo comprobarías si ocurre lo mismo con otro modelo?","answers":[0],"explanation":"Al probar los dos órdenes con las mismas entradas en el modelo nuevo, mantienes constante la dificultad de las tareas.","revision":2},
       {"prompt":"¿Qué información es importante para reproducir los tokens de entrada, incluso cuando el texto visible se mantiene sin cambios?","answers":[1],"explanation":"La plantilla añade límites alrededor de los mensajes. El tokenizador convierte la cadena de texto recibida en un ID.","options":["Tamaño y velocidad de la ventana","Tokenizador y plantilla de chat","Presupuesto de la respuesta y valor inicial","Temperatura y orden de los filtros"],"revision":2}
@@ -225,7 +225,7 @@
   "factor-pair": {
     "options": ["Los datos son lo primero, sin ninguna explicación","La regla viene primero, con la misma explicación","Los datos son lo primero, con una nueva explicación","La regla viene primero, con un conjunto diferente de campos"],
     "questions": [
-      {"prompt":"En A, los datos son lo primero, y también hay una explicación. En B, la regla es lo primero, y no hay ninguna explicación en absoluto. ¿Qué se debe agregar a A y B para verificar solo el orden, manteniendo las mismas explicaciones?","answers":[1],"explanation":"Compara la nueva versión con la A. Ambas versiones contienen la misma explicación, pero difieren en la disposición de los bloques."}
+      {"prompt":"En `A`, los datos son lo primero, y también hay una explicación. En `B`, la regla es lo primero, y no hay ninguna explicación en absoluto. ¿Qué se debe agregar a `A` y `B` para verificar solo el orden, manteniendo las mismas explicaciones?","answers":[1],"explanation":"Compara la nueva versión con la `A`. Ambas versiones contienen la misma explicación, pero difieren en la disposición de los bloques."}
     ]
   },
   "parse-before-score": {
@@ -243,7 +243,7 @@
   "divergence-score": {
     "options": ["false, false","false, true","true, true","true, false"],
     "questions": [
-      {"prompt":"Después del prefijo compartido, los valores de logprobs para «true» y «false» son -1.470 y -1.953, respectivamente, en A; y -2.246 y -0.421, en D. ¿Qué etiqueta tiene la ventaja en cada ejecución?","answers":[3],"explanation":"El logprob más alto gana la comparación. En A, «true» tiene la ventaja con un valor de -1.470. En D, «false» tiene la ventaja con un valor de -0.421."}
+      {"prompt":"Después del prefijo compartido, los valores de logprobs para «true» y «false» son -1.470 y -1.953, respectivamente, en `A`; y -2.246 y -0.421, en `D`. ¿Qué etiqueta tiene la ventaja en cada ejecución?","answers":[3],"explanation":"El logprob más alto gana la comparación. En `A`, «true» tiene la ventaja con un valor de -1.470. En `D`, «false» tiene la ventaja con un valor de -0.421."}
     ]
   },
   "unknown-type": {

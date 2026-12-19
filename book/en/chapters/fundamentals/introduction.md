@@ -20,7 +20,9 @@ When we decide what to delegate to an agent, we usually start with what it can d
 
 **How to read this book**
 
-The first three parts explain how a language model builds a response, why rearranging instructions can change it and how to tell whether a new prompt works better. If you already write code with agents, you can jump to Part 4 to find out [which bugs an agent’s tests can miss](#agent-test-audit) and [how to keep track of a growing system](#agent-system-understanding).
+The first three parts explain how a language model builds a response, why rearranging instructions can change it and how to tell whether a new prompt works better.
+
+Part 4 covers software development with coding agents. We’ll investigate an app that keeps forgetting the user’s language preference to see [how a coding agent works and what you can control](#agent-development). If you already write code with agents, find out [which bugs an agent’s tests can miss](#agent-test-audit) and [how to keep track of a growing system](#agent-system-understanding).
 
 **New to machine learning?** Start with five short examples. All you need is the ability to read tables and JSON. The book provides the data. Try to predict each outcome before you read the explanation.
 
@@ -77,6 +79,6 @@ The first three parts explain how a language model builds a response, why rearra
 
 If you encounter an unfamiliar term, open the [concept map](#vi). Each term links to the section that explains it. Look up individual generation settings in the [decoding reference](#appendix-a).
 
-To practice with code, start with [order A-17](#agent-development). You’ll need Python 3 and an empty directory. For the [prompt order experiment](#prompt-order-reproduction), you can prepare the data without a model and then start a local server.
+For the exercise on looking up order A-17, you’ll need Python 3 and an empty directory. For the [prompt order experiment](#prompt-order-reproduction), you can prepare the data without a model and then start a local server.
 
 Throughout the book, phrases like “the model knows” and “the model chooses” describe observable behavior for a given input. The prompt experiments use the original English instructions. Translating an instruction changes the experiment. If your application uses instructions in another language, repeat the comparison in that language on the same records.

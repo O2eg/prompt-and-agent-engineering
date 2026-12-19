@@ -58,7 +58,7 @@ Distinguish the rate each client sees from the server’s total throughput. If f
 
 The **batch size** here refers to the number of requests that the server processes together at this step.
 
-In **continuous batching**, the server can accept a new request while still processing the other requests. Suppose there are two places available. Request A is completed after the second step. Request B takes five steps to complete, and Request C is waiting. The dot indicates a free spot.
+In **continuous batching**, the server can accept a new request while still processing the other requests. Suppose there are two places available. Request `A` is completed after the second step. Request `B` takes five steps to complete, and Request `C` is waiting. The dot indicates a free spot.
 
 ```{.text .ascii-diagram role="img" aria-label="In a fixed batch C waits until step six, after A and B finish. With continuous batching C takes the place of A at step three while B is still running."}
 Step          1 2 3 4 5 6 7 8
@@ -106,7 +106,7 @@ At each step, the model outputs [logits](#logits). To select the token with the 
 
 A **logprob** is the logarithm of a token’s conditional probability in a given context. With natural logarithms, `p = 10⁻⁶` gives `ln(p) ≈ −13.82`, and `10⁻⁷` gives roughly `−16.12`. With base 10, the corresponding values are −6 and −7. Check the base before comparing scores. Multiplying probabilities across successive steps is equivalent to adding their logarithms in log space.
 
-For a fixed pair of tokens A and B, the probability of starting the answer with this pair is `P(A | input) × P(B | input, A)`. To require EOS immediately after B, multiply by `P(EOS | input, A, B)`. The server stopping at a length limit is a different event.
+For a fixed pair of tokens `A` and `B`, the probability of starting the answer with this pair is `P(A | input) × P(B | input, A)`. To require EOS immediately after `B`, multiply by `P(EOS | input, A, B)`. The server stopping at a length limit is a different event.
 
 !!! analogy "Everyday analogy"
     The two maps show the same route in miles and kilometers. The numbers are different, but the order of the distances is preserved. The same applies to the bases of the logarithm. Within the same scale, the more likely token corresponds to a larger value.

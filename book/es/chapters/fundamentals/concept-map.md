@@ -113,7 +113,7 @@ Selecciona un término o una tarea de ingeniería para abrir la sección corresp
 
     !!! topic-column ""
         !!! topic-category "Cómo definir y planificar una tarea"
-            - [Cómo trabaja un agente en un repositorio](#agent-loop)
+            - [El modelo, las herramientas y el bucle del agente](#agent-loop)
             - [Cómo elegir un enfoque para una tarea con un agente](#agent-methods)
             - [Desarrollo basado en especificaciones](#agent-spec)
             - [Cuándo pedir un plan antes de modificar el código](#agent-research-plan)
@@ -134,7 +134,7 @@ Selecciona un término o una tarea de ingeniería para abrir la sección corresp
             - [Cómo preparar un repositorio para trabajar con un agente](#agent-harness)
             - [Dónde colocar AGENTS.md y qué reglas incluir](#agent-repo-instructions)
             - [Estructura del proyecto y archivos que genera el agente](#agent-project-records)
-            - [Cuándo convertir una comprobación en una habilidad del agente](#agent-skills)
+            - [Cuándo usar una habilidad del agente y qué incluir en SKILL.md](#agent-skills)
             - [Qué comprobar antes de actualizar una habilidad del agente](#agent-skill-provenance)
 
         !!! topic-category "Documentación del proyecto"

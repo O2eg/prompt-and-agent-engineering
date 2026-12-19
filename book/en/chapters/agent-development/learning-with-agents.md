@@ -42,7 +42,7 @@ Consider the solution that the developer proposed for previewing the data. The p
 
 > Verify my proposal according to the requirement: “Import only those data for which the user has already seen a preview.” First, find out who in the project can modify the file between two different openings. Propose the shortest sequence of actions that violates this requirement. For now, leave the implementation to me.
 
-The agent indicates that there is a background update to the export process. Check the notes on paper. At 10:00, the user saw a preview of file A. At 10:01, the background task replaced it with file B, which has the same name and number of lines. At 10:02, the user confirmed the import. The check for the number of lines will be performed, although file B will be stored in the database.
+The agent points out that a background job can refresh the export. Trace the events on paper. At 10:00, the user previews file `A`. At 10:01, the job replaces it with file `B`, which has the same name and row count. At 10:02, the user confirms the import. The row count check passes, even though the application imports the contents of file `B`.
 
 If the application already stores a separate, unmodifiable copy for each download, and always opens that same copy each time, then the proposed scenario for replacing it is not applicable. Show in the code how the copy is related to the user’s confirmation. If there is no such connection, then the snapshot can be saved and its identifier can be passed to both handlers. Discuss when the snapshot can be deleted.
 
@@ -106,4 +106,4 @@ The first line of output is `red` and the second is `['green', 'blue']`. Calling
 > Act as a mentor. Wait for my decision. If my decision is incorrect, provide me with the input data on which that decision is based, and ask me to predict the outcome. If my decision is correct, change one of the conditions and then ask me what needs to be re-evaluated. Do not send the corrected code to me until I have reviewed it.
 
 !!! result-check "How to verify the result"
-    If an event is received, save it for a later time when the format is determined. Then, pass it to the handler. After that, continue reading from the same stream. For an empty stream, the handler is not called. For events A, B, and C, expect calls in the order of A, B, C, each exactly once. Explain why creating a second name for the iterator will not return A.
+    If an event is received, save it for a later time when the format is determined. Then, pass it to the handler. After that, continue reading from the same stream. For an empty stream, the handler is not called. For events `A`, `B`, and `C`, expect calls in the order of `A`, `B`, `C`, each exactly once. Explain why creating a second name for the iterator will not return `A`.

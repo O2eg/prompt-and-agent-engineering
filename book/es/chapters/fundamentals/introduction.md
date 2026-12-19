@@ -20,7 +20,9 @@ Para decidir qué delegar en un agente solemos empezar por lo que sabe hacer hoy
 
 **Cómo leer este libro**
 
-Las tres primeras partes explican cómo genera una respuesta un modelo de lenguaje, por qué puede cambiar si reordenas las instrucciones y cómo averiguar si un prompt nuevo funciona mejor. Si ya programas con agentes, puedes ir a la parte 4 para ver [qué errores pueden pasar por alto las pruebas de un agente](#agent-test-audit) y [cómo seguir entendiendo el sistema a medida que crece](#agent-system-understanding).
+Las tres primeras partes explican cómo genera una respuesta un modelo de lenguaje, por qué puede cambiar si reordenas las instrucciones y cómo averiguar si un prompt nuevo funciona mejor.
+
+La cuarta parte trata del desarrollo de software con agentes. Veremos [cómo funciona un agente de programación y qué puedes controlar](#agent-development) al investigar por qué una aplicación pierde el idioma elegido por el usuario. Si ya programas con agentes, descubre [qué errores pueden pasar por alto las pruebas de un agente](#agent-test-audit) y [cómo seguir entendiendo el sistema a medida que crece](#agent-system-understanding).
 
 **¿Es tu primer contacto con el aprendizaje automático?** Empieza con cinco ejemplos breves. Basta con saber leer tablas y JSON. Encontrarás todos los datos en el libro. Intenta predecir el resultado antes de leer la explicación.
 
@@ -77,6 +79,6 @@ El **curso básico** reúne los capítulos del itinerario principal. Después de
 
 Si no conoces un término, abre el [mapa de conceptos](#vi). Cada término enlaza con la sección que lo explica. Para consultar parámetros concretos de generación, usa la [guía de decodificación](#appendix-a).
 
-Para practicar con código, empieza por [el pedido A-17](#agent-development). Necesitarás Python 3 y un directorio vacío. Para el [experimento sobre el orden del prompt](#prompt-order-reproduction), puedes preparar los datos sin un modelo y después iniciar un servidor local.
+Para el ejercicio de búsqueda del pedido A-17 necesitarás Python 3 y un directorio vacío. Para el [experimento sobre el orden del prompt](#prompt-order-reproduction), puedes preparar los datos sin un modelo y después iniciar un servidor local.
 
 En este libro, expresiones como «el modelo sabe» o «el modelo elige» describen el comportamiento que observamos con una entrada concreta. Los experimentos con prompts conservan las instrucciones originales en inglés. Traducir una instrucción cambia el experimento. Si tu aplicación usa otro idioma, repite la comparación en ese idioma con los mismos registros.

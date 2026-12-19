@@ -183,7 +183,7 @@
     "options": ["Add the conditional log probabilities of the tokens","Multiply the conditional probabilities of the tokens","Average raw logits across positions","Use only the probability of the last token","Add the token probabilities"],
     "questions": [
       {"prompt":"Given a prefix, how do you compute the log probability of a particular sequence of tokens that follows it?","answers":[0],"explanation":"The logarithm of a product is the sum of the logarithms. Each token probability is conditional on the prefix at that position."},
-      {"prompt":"You know the probability of A, then B given A, then C given AB. How do you find the probability that a response starts with the sequence A, B, C?","answers":[1],"explanation":"For the three tokens, the chain rule gives P(A) × P(B given A) × P(C given AB)."}
+      {"prompt":"You know the probability of `A`, then `B` given `A`, then `C` given `AB`. How do you find the probability that a response starts with the sequence `A`, `B`, `C`?","answers":[1],"explanation":"For the three tokens, the chain rule gives `P(A) × P(B given A) × P(C given AB)`."}
     ]
   },
   "sampling": {
@@ -266,9 +266,9 @@
     ]
   },
   "task": {
-    "options": ["Describe the expected response in a complete example","Provide a characteristic input with filled fields","Specify the behavior when a field is omitted","Indicate the number of examples for training purposes"],
+    "options": ["Describe the expected response for the complete example","Provide a typical input with every field filled in","Specify what happens when a field is missing","Give the number of training examples"],
     "questions": [
-      {"prompt":"You are writing the acceptance criteria for one normal case, where all data is filled in. What two things need to be specified so that the tester can make a decision?","answers":[0,1],"explanation":"A specific input sets the conditions for testing, while the expected result allows for making a decision.","revision":2},
+      {"prompt":"You’re writing acceptance criteria for a typical case with all fields filled in. Which two details does a reviewer need to decide whether the result is correct?","answers":[0,1],"explanation":"The input tells the reviewer what to test. The expected response gives them a way to judge the result.","revision":2},
       {"prompt":"“The courier was late. The box says ‘excellent sound’.” Which label describes the reviewer’s own opinion of the product?","answers":[2],"explanation":"The reviewer complains about delivery and quotes the box. They give no assessment of the product itself.","revision":3,"options":["negative","mixed","no_opinion","unknown"]}
     ]
   },
@@ -428,7 +428,7 @@
     ]
   },
   "paired": {
-    "options": ["Run both versions on each record","Split the records evenly between the two versions","Compare week A with week B","Give week B only the errors from week A"],
+    "options": ["Run both versions on each record","Split the records evenly between the two versions","Compare week `A` with week `B`","Run `B` only on the cases where `A` made a mistake"],
     "questions": [
       {"prompt":"How should you set up a paired comparison of prompts?","answers":[0],"explanation":"Each record yields a pair of results. This controls for differences in input difficulty when you compare prompts.","revision":2},
       {"prompt":"You revised a prompt several times in response to errors. Which data should you use to estimate how well the final version will handle new cases?","answers":[1],"explanation":"The errors you examined influenced the prompt you chose. A fresh set of records gives you an independent assessment.","options":["The cases you used to fix errors","Records you set aside before revising the prompt and left untouched until the final evaluation","The examples in the prompt","Paraphrases of the cases you used to fix errors"],"revision":2}
@@ -513,9 +513,9 @@
     ]
   },
   "bootstrap": {
-    "options": ["One entry can be selected multiple times","Entries of the same pair are considered together","Entries of different pairs are selected independently of each other","Each entry is selected exactly once"],
+    "options": ["A record can be sampled more than once","Both results for the same record stay together","The results of `A` and `B` for the same record are sampled independently","Each record is sampled exactly once"],
     "questions": [
-      {"prompt":"In the list of changes, there is one difference for each pair of entries from A and B. What are the two properties of a paired byte that are stored when calling rng.choices(changes, k=len(changes)?","answers":[0,1],"explanation":"The contribution of each pair has been recorded as either -1, 0, or +1. Selecting these numbers with a return value stores the pairs and allows for duplicate entries.","revision":3},
+      {"prompt":"The list `changes` holds one difference between the results of `A` and `B` for each record. Which two properties of a paired bootstrap does `rng.choices(changes, k=len(changes))` preserve?","answers":[0,1],"explanation":"Each value (−1, 0 or +1) represents both results for one record. Sampling these differences with replacement keeps each pair together and allows the same record to appear more than once.","revision":3},
       {"prompt":"In one evaluation, several dependent lines were included in the result. What should be chosen when using a subset to preserve this dependency?","answers":[2],"explanation":"The dependent lines form one group. Choosing the entire evaluation preserves their combined appearance.","options":["Individual lines, independent of each other","Only the first line of each evaluation","The entire evaluation with all lines","Pairs of random lines from different evaluations"],"revision":2}
     ]
   },
@@ -801,10 +801,10 @@
     ]
   },
   "tool-trace": {
-    "options": ["Suggested action:","Observed response from the service:","Authorization check performed by the application:","Successful entry into the database:","Independent decision regarding acceptance:"],
+    "options": ["The action the model proposed","The response the service returned","A permission check by the application","A successful write to the database","An independent decision to accept the work"],
     "questions": [
-      {"prompt":"The model has generated the arguments for the tool, but the client has not yet executed it. Does this currently confirm the path?","answers":[0],"explanation":"The arguments reflect the intention. To confirm the execution, a result from the call is required."},
-      {"prompt":"What does the client return to the model after a real search is performed, so that it can use the current data?","answers":[1],"explanation":"The next step of the model involves using the actual search results, including an error message."}
+      {"prompt":"The model has supplied the arguments for a tool call, but the client hasn’t run the tool yet. What does the trace confirm so far?","answers":[0],"explanation":"The arguments show what the model proposed. To confirm that the tool ran, look for the result of the call."},
+      {"prompt":"Once the search runs, what should the client pass back to the model so it can work with current data?","answers":[1],"explanation":"The model needs the actual search results for its next step. A response saying that nothing matched is also a result."}
     ]
   },
   "business-order": {
@@ -908,9 +908,9 @@
     ]
   },
   "mask-future": {
-    "options": ["Only A","Only D","Only B","A, B, D"],
+    "options": ["Only `A`","Only `D`","Only `B`","`A`, `B`, `D`"],
     "questions": [
-      {"prompt":"The causal decoder processes A, B, and C. Only the token C has been replaced. In which of the remaining positions-A, B, or D-might this lead to a change in representation?","answers":[1],"explanation":"When processing D, the model can already see the new C. Positions A and B precede C and cannot attend to it. The representation at C itself may also change.","revision":2}
+      {"prompt":"The causal decoder processes tokens `A`, `B`, `C` and `D` in order. Only token `C` is replaced. Which of the other positions (`A`, `B` or `D`) could have a different representation as a result?","answers":[1],"explanation":"When processing `D`, the model can already see the new `C`. Positions `A` and `B` precede `C` and cannot attend to it. The representation at `C` itself may also change.","revision":2}
     ]
   },
   "unfamiliar-word": {
@@ -946,7 +946,7 @@
   "sampling-outcomes": {
     "options": ["0.3","0.5","0.7","0"],
     "questions": [
-      {"prompt":"After filtering, only A remains with a probability of 0.7, and B remains with a probability of 0.3. In the first random selection, B was chosen. What is the probability of such a result before the selection was made?","answers":[0],"explanation":"B still has a probability of 30%. The presence of A, which has a higher probability, does not exclude the possibility of choosing B.","revision":2}
+      {"prompt":"Two tokens remain after filtering. `A` has probability 0.7 and `B` has probability 0.3. The first random draw selects `B`. Before the draw, what was the probability of that outcome?","answers":[0],"explanation":"The probability of drawing `B` was 0.3. One draw tells us which token was selected, not how likely it was.","revision":2}
     ]
   },
   "prompting-method-case": {
@@ -982,7 +982,7 @@
   "release-comparison": {
     "options": ["The costs for a single resolution, taking into account repetitions","The cost of the first request for each request","The average cost of one attempt","The total cost of the last successful attempts"],
     "questions": [
-      {"prompt":"Version B is cheaper than Version A for a single request. However, Version B sometimes provides incorrect responses, and the operator has to repeat the request. What should be considered to evaluate the costs associated with resolving each request?","answers":[0],"explanation":"Repetitive attempts also cost money. For comparison purposes, you need to have identical tasks and a common criterion for determining success.","revision":2}
+      {"prompt":"Version `B` is cheaper than Version `A` for a single request. However, Version `B` sometimes provides incorrect responses, and the operator has to repeat the request. What should be considered to evaluate the costs associated with resolving each request?","answers":[0],"explanation":"Repetitive attempts also cost money. For comparison purposes, you need to have identical tasks and a common criterion for determining success.","revision":2}
     ]
   },
   "embedding-index-case": {
@@ -1018,13 +1018,13 @@
   "logit-ratio": {
     "options": ["4/2","exp(2)","exp(4)/exp(5)","exp(−2)"],
     "questions": [
-      {"prompt":"The logits of A and B are 4 and 2, respectively. We have added C with a logit of 5. What is the value of the ratio P(A)/P(B) after applying softmax?","answers":[1],"explanation":"The overall denominator is being reduced. The probabilities for both candidates will decrease, but their ratio remains exp(4 − 2)."}
+      {"prompt":"Tokens `A` and `B` have logits of 4 and 2. We add token `C` with a logit of 5. What is `P(A)/P(B)` after softmax?","answers":[1],"explanation":"Adding `C` increases the common denominator, so both probabilities decrease. The denominator cancels when we divide `P(A)` by `P(B)`. The ratio is still exp(4 − 2)."}
     ]
   },
   "rank-cut": {
-    "options": ["A","B, C","A, B","A, B, C"],
+    "options": ["`A`","`B`, `C`","`A`, `B`","`A`, `B`, `C`"],
     "questions": [
-      {"prompt":"In A, B, and C, the probabilities are 0.45, 0.35, and 0.20, respectively. Only the top-K = 2 is included in the analysis. Which tokens could be selected in a random sample?","answers":[2],"explanation":"By rank, A and B are considered. Both have a positive weight, while C ranks third."}
+      {"prompt":"In `A`, `B`, and `C`, the probabilities are 0.45, 0.35, and 0.20, respectively. Only the top-K = 2 is included in the analysis. Which tokens could be selected in a random sample?","answers":[2],"explanation":"By rank, `A` and `B` are considered. Both have a positive weight, while `C` ranks third."}
     ]
   },
   "summary-state": {
@@ -1066,7 +1066,7 @@
   "reasoning-payoff": {
     "options": ["$0.10","$0.12","$0.15","$0.25"],
     "questions": [
-      {"prompt":"Both modes managed to solve the same 80 problems out of 100. Mode A cost $8, while mode B cost $12. How much does one attempt in mode B cost?","answers":[2],"explanation":"We divide the costs of mode B by the number of successes. $12 / 80 = $0.15. Dividing this by 100 gives the cost per attempt."}
+      {"prompt":"Modes `A` and `B` solved the same 80 problems out of 100. The 100 attempts cost $8 in mode `A` and $12 in mode `B`. What was the average cost per problem solved in mode `B`?","answers":[2],"explanation":"Include the cost of unsuccessful attempts. The cost per problem solved was $12 / 80 = $0.15. The cost per attempt was $12 / 100 = $0.12."}
     ]
   },
   "reasoning-room": {
@@ -1094,9 +1094,9 @@
     ]
   },
   "eligible-model": {
-    "options": ["A · 94% · 1 second","B · 98% · 3 seconds","C · 95% · 2 seconds","D · 93% · 2 seconds"],
+    "options": ["`A` · 94% · 1 second","`B` · 98% · 3 seconds","`C` · 95% · 2 seconds","`D` · 93% · 2 seconds"],
     "questions": [
-      {"prompt":"A model must answer at least 95% of requests correctly with latency at or below 2 seconds. Which model meets both thresholds?","answers":[2],"explanation":"Options A and D have less than 95% correct answers. Option B takes more than two seconds to respond. Option C meets both thresholds exactly at the boundary."}
+      {"prompt":"A model must answer at least 95% of requests correctly with latency at or below 2 seconds. Which model meets both thresholds?","answers":[2],"explanation":"Options `A` and `D` have less than 95% correct answers. Option `B` takes more than two seconds to respond. Option `C` meets both thresholds exactly at the boundary."}
     ]
   },
   "prompt-diff": {
@@ -1106,15 +1106,15 @@
     ]
   },
   "nearest-pair": {
-    "options": ["B, C","B, A","C, A","A, B"],
+    "options": ["`B`, `C`","`B`, `A`","`C`, `A`","`A`, `B`"],
     "questions": [
-      {"prompt":"In documents A, B, and C, the cosine similarities with the query are 0.4, 0.9, and -0.8, respectively. Which two documents will be returned by a precise search based on decreasing similarities?","answers":[1],"explanation":"We sort the values ourselves. 0.9 > 0.4 > -0.8. We cannot use negative scores as a criterion for sorting."}
+      {"prompt":"Documents `A`, `B` and `C` have cosine similarities of 0.4, 0.9 and −0.8 to the query. Which two documents does an exact search return, in descending order of similarity?","answers":[1],"explanation":"Sort the signed values in descending order. Since 0.9 > 0.4 > −0.8, `B` comes first and `A` second. Taking the absolute value of −0.8 would incorrectly put `C` ahead of `A`."}
     ]
   },
   "merge-hits": {
     "options": ["2","3","4","6"],
     "questions": [
-      {"prompt":"The lexical search returned A, B, and C. The vector search returned B, C, and D. We combine them by ID, without any elimination of duplicates. How many different candidates will the re-rancher have?","answers":[2],"explanation":"B and C appeared twice. After removing duplicates, we are left with A, B, C, and D."}
+      {"prompt":"Lexical search returns `A`, `B` and `C`. Vector search returns `B`, `C` and `D`. We merge the lists by ID, keeping each ID once and applying no cutoff. How many candidates reach the reranker?","answers":[2],"explanation":"Both lists contain `B` and `C`. Counting each ID once leaves four candidates, `A`, `B`, `C` and `D`."}
     ]
   }
 }

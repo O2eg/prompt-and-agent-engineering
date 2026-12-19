@@ -18,8 +18,8 @@ Start with the recommendations for your model. [Choose a baseline for your task]
 ## 13.3 Comparing generation settings on the same inputs {#133-ab}
 
 1. Prepare the [set of tools for configuration and individual testing](#eval-paired-holdout). Include rare cases with high error rates (for example, reviews containing personal data, which cannot be published).
-2. Compare configurations A and B on the same set of requests to the model. For example, compare them based on a set of reviews with known solutions provided by the moderators. Change one parameter, such as the temperature. Keep the version of the model, the runtime, and all other settings unchanged.
+2. Compare configurations `A` and `B` on the same inputs, such as a set of reviews that moderators have already approved or rejected. Change one parameter, such as temperature. Keep the model version, inference runtime and all other settings fixed.
 3. To evaluate the variability in a random sampling, use the same set of `seed` for both configurations in every request. For example, 40 independently selected reviews and three values of `seed` will result in 120 runs for each configuration. The number of different reviews remains the same, which is 40.
-4. For each request, compare the answers under settings A and B for correctness, format and length. Repeat individual requests to measure variation across runs. Then evaluate your chosen settings on held-out requests you didn’t use for tuning.
+4. For each request, compare the answers under settings `A` and `B` for correctness, format and length. Repeat individual requests to measure variation across runs. Then evaluate your chosen settings on held-out requests you didn’t use for tuning.
 
 ---

@@ -194,7 +194,7 @@ Para un proyecto específico, enumere las violaciones que impiden que se produzc
 **Si aún no se han comprobado las condiciones necesarias.** Identifica qué pruebas faltan. Por ejemplo, el conjunto de prueba contiene solo un subgrupo. Con tales datos, es imposible distinguir entre una muestra válida y un resultado propenso a errores. Agrega un segundo subgrupo y determina de antemano qué filas deben incluirse en el archivo. Esto se puede hacer utilizando datos ficticios.
 
 !!! result-check "Cómo comprobar el resultado"
-    La versión C cumple ambas condiciones en el diagrama. ¿Eso demuestra que cada cantidad se calculó correctamente? Para comprobar la aritmética se necesita un ejemplo independiente con un resultado conocido. Si los cálculos precisos son un requisito de liberación, la aceptación permanece abierta hasta que tenga esa evidencia.
+    La versión `C` cumple ambas condiciones en el diagrama. ¿Eso demuestra que cada cantidad se calculó correctamente? Para comprobar la aritmética se necesita un ejemplo independiente con un resultado conocido. Si los cálculos precisos son un requisito de liberación, la aceptación permanece abierta hasta que tenga esa evidencia.
 
 ## Cómo limitar el número de iteraciones y detener al agente a tiempo {#agent-iteration-budget}
 

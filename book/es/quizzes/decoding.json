@@ -4,7 +4,7 @@
     "questions": [
       {"prompt":"El token con mayor puntuación ya apareció en el paso anterior. El decodificador aplica una penalización por repetición antes de top_k = 1. ¿Qué puede ocurrir?","answers":[0],"explanation":"La penalización se aplica antes de ordenar los candidatos. Si el primer token baja al segundo puesto, top-K conservará el que ahora ocupa el primero.","revision":2},
       {"prompt":"La gramática prohíbe el token con mayor puntuación. ¿Cómo elige el siguiente token la decodificación voraz?","answers":[1],"explanation":"El decodificador excluye los tokens no válidos y elige el de mayor puntuación entre los permitidos.","options":["Se elige el token que tenía la puntuación más alta antes del filtrado","Se tomará el valor máximo entre las opciones permitidas","Se elegirá aleatoriamente una de las opciones permitidas","Se tomará el primer ID que cumpla con las reglas gramaticales"],"revision":2},
-      {"prompt":"Las probabilidades de A, B, C y D son, respectivamente, 0.48, 0.32, 0.15 y 0.05. Solo se incluyen aquellos con top-P = 0.55 y min-P = 0.50. Se puede mantener solo un token. ¿Qué quedará en el orden de top-P → min-P, y en el orden inverso?","answers":[1],"revision":2,"options":["En ambos órdenes, solo queda A","Primero, top-P - A y B. Primero, min-P - solo A","Primero, top-P - solo A. Primero, min-P - A y B","En ambos órdenes, queda A y B"],"explanation":"Cada filtro deja solo A y B. Después de la normalización, sus probabilidades son, respectivamente, 0.60 y 0.40. El segundo min-P mantiene a B cuando el umbral es 0.30. El segundo top-P requiere solo un A."}
+      {"prompt":"Las probabilidades de `A`, `B`, `C` y `D` son 0.48, 0.32, 0.15 y 0.05, respectivamente. Solo se aplican top-P = 0.55 y min-P = 0.50. El número mínimo de tokens que se deben conservar es uno. ¿Qué tokens quedan en cada orden de aplicación?","answers":[1],"revision":2,"options":["top-P → min-P: `A` · min-P → top-P: `A`","top-P → min-P: `A`, `B` · min-P → top-P: `A`","top-P → min-P: `A` · min-P → top-P: `A`, `B`","top-P → min-P: `A`, `B` · min-P → top-P: `A`, `B`"],"explanation":"Ambos filtros conservan `A` y `B` al aplicarse primero. Tras la renormalización, sus probabilidades son 0.60 y 0.40. Si min-P se aplica después, el umbral es 0.30 y pasan ambos. Si top-P se aplica después, basta con `A` para superar 0.55."}
     ]
   },
   "sampling-measurement": {
@@ -43,9 +43,9 @@
     ]
   },
   "nucleus": {
-    "options": ["Solo A","A y B","A, B y C","Los cuatro en total","Solo B y C"],
+    "options": ["Solo `A`","`A` y `B`","`A`, `B` y `C`","Los cuatro en total","Solo `B` y `C`"],
     "questions": [
-      {"prompt":"Cuatro tokens tienen probabilidades A = 0.50, B = 0.30, C = 0.15 y D = 0.05. ¿Cuál es el conjunto más pequeño de tokens mejor clasificados que alcanza top_p = 0.75?","answers":[1],"explanation":"A por sí solo representa un 0.50. Al añadir B, la probabilidad alcanza 0.80, superando así el umbral de 0.75."}
+      {"prompt":"Cuatro tokens tienen probabilidades `A` = 0.50, `B` = 0.30, `C` = 0.15 y `D` = 0.05. ¿Cuál es el conjunto más pequeño de tokens mejor clasificados que alcanza top_p = 0.75?","answers":[1],"explanation":"`A` por sí solo representa un 0.50. Al añadir `B`, la probabilidad alcanza 0.80, superando así el umbral de 0.75."}
     ]
   },
   "minp": {
@@ -253,14 +253,14 @@
     "options": ["Un token válido","El token con la puntuación más alta antes de aplicar la máscara","Un objeto completo y válido","Una decisión correcta en el mundo real","Un registro de fuente verificado"],
     "questions": [
       {"prompt":"Una gramática solo permite los términos «cat» y «car». El modelo ya ha emitido el prefijo «ca». ¿Cuál de estos fragmentos podría ser el siguiente?","answers":[0],"explanation":"Tanto «t» como «r» podrían seguir a «ca». Solo «t» aparece entre las opciones, completando así la palabra «cat».","options":["t","ca","ar","at"],"revision":2},
-      {"prompt":"A tiene la puntuación más alta, pero la gramática lo prohíbe. B y C están permitidos y B supera a C. ¿Qué token pierde el primer puesto al aplicar la máscara?","answers":[1],"options":["B","A","C","B, C"],"explanation":"A encabeza la lista antes de aplicar la máscara. La máscara excluye a A y deja a B como el token válido con mayor puntuación.","revision":2}
+      {"prompt":"`A` tiene la puntuación más alta, pero la gramática lo prohíbe. `B` y `C` están permitidos y `B` supera a `C`. ¿Qué token pierde el primer puesto al aplicar la máscara?","answers":[1],"options":["`B`","`A`","`C`","`B`, `C`"],"explanation":"`A` encabeza la lista antes de aplicar la máscara. La máscara excluye a `A` y deja a `B` como el token válido con mayor puntuación.","revision":2}
     ]
   },
   "filter-example": {
-    "options": ["Solo A","Solo B","A o B","Cualquier token del vocabulario original","Ningún token en absoluto"],
+    "options": ["Solo `A`","Solo `B`","`A` o `B`","Cualquier token del vocabulario original","Ningún token en absoluto"],
     "questions": [
-      {"prompt":"El filtro deja que tanto A como B tengan probabilidades positivas. ¿Qué se puede obtener mediante un muestreo normal?","answers":[2],"explanation":"Una probabilidad positiva significa que existe la posibilidad de que tanto A como B ocurran. Una prueba única resultará en uno de ellos."},
-      {"prompt":"Solo A y B sobreviven al proceso de filtrado. A tiene la puntuación más alta. ¿Qué token será seleccionado por el proceso de decodificación voraz?","answers":[0],"explanation":"El proceso de decodificación voraz selecciona al token que tenga la puntuación más alta, es decir, A."}
+      {"prompt":"El filtro deja que tanto `A` como `B` tengan probabilidades positivas. ¿Qué se puede obtener mediante un muestreo normal?","answers":[2],"explanation":"Una probabilidad positiva significa que existe la posibilidad de que tanto `A` como `B` ocurran. Una prueba única resultará en uno de ellos."},
+      {"prompt":"Solo `A` y `B` sobreviven al proceso de filtrado. `A` tiene la puntuación más alta. ¿Qué token será seleccionado por el proceso de decodificación voraz?","answers":[0],"explanation":"El proceso de decodificación voraz selecciona al token que tenga la puntuación más alta, es decir, `A`."}
     ]
   },
   "config-fit": {
@@ -320,9 +320,9 @@
     ]
   },
   "topk-after": {
-    "options": ["Solo B","A o C","Cualquiera de A, B y C, a altas temperaturas","A, si se cambia la semilla","C, si el token tenía una probabilidad distinta de cero antes del filtro"],
+    "options": ["Solo `B`","`A` o `C`","Cualquiera de `A`, `B` y `C`, a altas temperaturas","`A`, si se cambia la semilla","`C`, si el token tenía una probabilidad distinta de cero antes del filtro"],
     "questions": [
-      {"revision":2,"prompt":"Antes del filtro, había los tokens A, B y C. El filtro solo conservó el token B. ¿Qué token puede elegir el sampler final de los restantes tokens?","answers":[0],"explanation":"El sampler solo puede elegir entre los tokens que pasaron el filtro. En este caso, solo queda B."},
+      {"revision":2,"prompt":"Antes del filtro, había los tokens `A`, `B` y `C`. El filtro solo conservó el token `B`. ¿Qué token puede elegir el sampler final de los restantes tokens?","answers":[0],"explanation":"El sampler solo puede elegir entre los tokens que pasaron el filtro. En este caso, solo queda `B`."},
       {"prompt":"Un token nunca aparece en la salida. ¿Por qué comprobar a los candidatos después de cada filtro, antes de culpar al paso final de muestreo?","answers":[1],"explanation":"Una vez que un filtro inicial elimina un token, ningún otro filtro en esta cadena lo ve más.","options":["Cada filtro comienza con todo el vocabulario","Cada filtro solo ve aquellos candidatos que sobrevivieron al filtro anterior","La renormalización restaura a los candidatos que han superado el umbral","El último filtro anula cualquier exclusión anterior basada en el rango"],"revision":2}
     ]
   },
@@ -334,10 +334,10 @@
     ]
   },
   "xtc-candidates": {
-    "options": ["A, B, C y D","B, C y D","Solo B","C y D","A y B"],
+    "options": ["`A`, `B`, `C` y `D`","`B`, `C` y `D`","Solo `B`","`C` y `D`","`A` y `B`"],
     "questions": [
-      {"prompt":"Las probabilidades de que ocurran A, B, C y D son, respectivamente, 0.60, 0.25, 0.10 y 0.05. XTC opera a un umbral de 0.20. Esto excluye a aquellos con las mayores probabilidades de superar el umbral, dejando solo a uno de cada grupo. ¿Qué tokens quedan para selección?","answers":[1],"explanation":"A y B han superado el umbral. Entre ellos, XTC excluye a A (0.60), dejando solo a B (0.25). C y D están por debajo del umbral de exclusión, por lo que permanecen."},
-      {"prompt":"Las probabilidades de que aparezcan los tokens A, B, C y D son, respectivamente, 0.60, 0.25, 0.10 y 0.05. Solo el token A supera el umbral de XTC del 0.50. ¿Qué tokens quedan después de este proceso de filtrado?","answers":[0],"explanation":"En el grupo que supera el umbral, solo queda el token A. XTC elimina solo un token de ese grupo, mientras que los tokens B, C y D no son incluidos en el proceso de exclusión."}
+      {"prompt":"Las probabilidades de `A`, `B`, `C` y `D` son 0.60, 0.25, 0.10 y 0.05, respectivamente. XTC se activa con un umbral de 0.20. Del grupo de tokens que alcanzan el umbral, elimina los más probables hasta que queda uno solo en ese grupo. ¿Qué tokens quedan disponibles para el muestreo?","answers":[1],"explanation":"`A` y `B` han superado el umbral. Entre ellos, XTC excluye a `A` (0.60), dejando solo a `B` (0.25). `C` y `D` están por debajo del umbral de exclusión, por lo que permanecen."},
+      {"prompt":"Las probabilidades de `A`, `B`, `C` y `D` son 0.60, 0.25, 0.10 y 0.05, respectivamente. Solo `A` alcanza el umbral de XTC de 0.50. ¿Qué tokens quedan?","answers":[0],"explanation":"XTC conserva al menos un token del grupo que alcanza el umbral. Como solo `A` lo alcanza, se conserva. `B`, `C` y `D` están por debajo del umbral y también se mantienen."}
     ]
   },
   "decoding-stop-check": {
@@ -365,9 +365,9 @@
     ]
   },
   "masked-logits": {
-    "options": ["C","A","B","Cualquiera de B o C, con la misma probabilidad"],
+    "options": ["`C`","`A`","`B`","Cualquiera de `B` o `C`, con la misma probabilidad"],
     "questions": [
-      {"prompt":"En un solo paso, los logits finales para A, B y C son respectivamente 8, 3 y 5. La gramática solo permite valores para B y C. ¿Qué token será elegido por el método voraz?","answers":[0],"explanation":"Después de excluir A, el logit máximo permitido se convierte en 5."}
+      {"prompt":"En un solo paso, los logits finales para `A`, `B` y `C` son respectivamente 8, 3 y 5. La gramática solo permite valores para `B` y `C`. ¿Qué token será elegido por el método voraz?","answers":[0],"explanation":"Después de excluir `A`, el logit máximo permitido se convierte en 5."}
     ]
   },
   "temperature-gap": {
@@ -389,9 +389,9 @@
     ]
   },
   "greedy-local": {
-    "options": ["A tiene la puntuación más alta en el primer paso","La mejor secuencia completa empieza por A","Cualquier ruta que comience con A supera a las rutas que comienzan con B","La probabilidad de que una ruta comience con B es cero"],
+    "options": ["`A` tiene la puntuación más alta en el primer paso","La mejor secuencia completa empieza por `A`","Cualquier ruta que comience con `A` supera a las rutas que comienzan con `B`","La probabilidad de que una ruta comience con `B` es cero"],
     "questions": [
-      {"prompt":"En el primer paso, el modelo se distribuye de la siguiente manera: A con una probabilidad de 0.6 y B con una probabilidad de 0.4. Greedy eligió A. ¿Qué podemos concluir antes de calcular los siguientes pasos?","answers":[0],"explanation":"La probabilidad de una ruta depende también de los factores posteriores. La ventaja de 0.6 frente a 0.4 aplica tanto en el primer paso como en los siguientes.","revision":3}
+      {"prompt":"En el primer paso, el modelo asigna una probabilidad de 0.6 a `A` y de 0.4 a `B`. La decodificación voraz elige `A`. ¿Qué puedes concluir antes de calcular los pasos siguientes?","answers":[0],"explanation":"La ventaja de `A` sobre `B` solo está garantizada en el primer paso. La probabilidad de la secuencia completa también depende de las probabilidades condicionales de los tokens siguientes.","revision":3}
     ]
   },
   "greedy-versus-draw": {
@@ -425,9 +425,9 @@
     ]
   },
   "penalty-before-topk": {
-    "options": ["Solo B","Solo A","Ambos, con mismas posibilidades","Ninguno, porque el líder ha cambiado"],
+    "options": ["Solo `B`","Solo `A`","Ambos, con mismas posibilidades","Ninguno, porque el líder ha cambiado"],
     "questions": [
-      {"prompt":"Los logits de A y B son 4 y 3. Antes de aplicar top_k = 1, una penalización reduce el logit de A a 2 y deja intacto el de B. ¿Qué token se seleccionará?","answers":[0],"explanation":"Top-K ordena los candidatos por su puntuación tras la penalización. B tiene 3 y A tiene 2, así que solo queda B."}
+      {"prompt":"Los logits de `A` y `B` son 4 y 3. Antes de aplicar top_k = 1, una penalización reduce el logit de `A` a 2 y deja intacto el de `B`. ¿Qué token se seleccionará?","answers":[0],"explanation":"Top-K ordena los candidatos por su puntuación tras la penalización. `B` tiene 3 y `A` tiene 2, así que solo queda `B`."}
     ]
   },
   "json-output-case": {
@@ -461,27 +461,27 @@
     ]
   },
   "rank-first": {
-    "options": ["B","A, B","A","A, C"],
+    "options": ["`B`","`A`, `B`","`A`","`A`, `C`"],
     "questions": [
-      {"prompt":"A, B y C tienen puntuaciones de 5, 4 y 2. Primero se aplica top-K = 1 y luego se restan 3 puntos a A. ¿Qué candidatos quedan disponibles?","answers":[2],"explanation":"Después de excluir a B y C, solo queda A. Su puntuación ha disminuido a 2 después de excluir a B y C."}
+      {"prompt":"`A`, `B` y `C` tienen puntuaciones de 5, 4 y 2. Primero se aplica top-K = 1 y luego se restan 3 puntos a `A`. ¿Qué candidatos quedan disponibles?","answers":[2],"explanation":"Después de excluir a `B` y `C`, solo queda `A`. Su puntuación ha disminuido a 2 después de excluir a `B` y `C`."}
     ]
   },
   "mask-draw": {
-    "options": ["A, B","A, C","C, D","A, C, D"],
+    "options": ["`A`, `B`","`A`, `C`","`C`, `D`","`A`, `C`, `D`"],
     "questions": [
-      {"prompt":"Los logits de A, B, C y D son 6, 5, 4 y 3, respectivamente. Primero, la máscara excluye B. Después se aplica top-K con K = 2. ¿Entre qué candidatos se puede hacer el sorteo?","answers":[1],"explanation":"Después de aplicar la máscara, el orden se convierte en A, C, D. La selección basada en la clasificación solo deja las dos primeras opciones."}
+      {"prompt":"Los logits de `A`, `B`, `C` y `D` son 6, 5, 4 y 3, respectivamente. Primero, la máscara excluye `B`. Después se aplica top-K con K = 2. ¿Entre qué candidatos se puede hacer el sorteo?","answers":[1],"explanation":"Después de aplicar la máscara, el orden se convierte en `A`, `C`, `D`. La selección basada en la clasificación solo deja las dos primeras opciones."}
     ]
   },
   "temperature-negative": {
     "options": ["(−4, −12)","(−1, −3)","(0, −4)","(1, 3)"],
     "questions": [
-      {"prompt":"A y B tienen logit iguales a -2 y -6, respectivamente. ¿Qué par alcanza el estado softmax cuando T = 2?","answers":[1],"explanation":"Dividimos ambos valores por 2. El signo se mantiene igual, y A sigue siendo el líder."}
+      {"prompt":"`A` y `B` tienen logit iguales a -2 y -6, respectivamente. ¿Qué par alcanza el estado softmax cuando T = 2?","answers":[1],"explanation":"Dividimos ambos valores por 2. El signo se mantiene igual, y `A` sigue siendo el líder."}
     ]
   },
   "rank-mass": {
     "options": ["(1, 1)","(1, 2)","(2, 1)","(2, 2)"],
     "questions": [
-      {"prompt":"A, B y C tienen probabilidades de 0.8, 0.15 y 0.05. Si aplicas por separado top-K = 2 y top-P = 0.7, ¿cuántos candidatos conserva cada filtro, en ese orden?","answers":[2],"explanation":"Top-K conserva A y B. Para top-P basta con A, cuya probabilidad de 0.8 ya supera el umbral de 0.7."}
+      {"prompt":"`A`, `B` y `C` tienen probabilidades de 0.8, 0.15 y 0.05. Si aplicas por separado top-K = 2 y top-P = 0.7, ¿cuántos candidatos conserva cada filtro, en ese orden?","answers":[2],"explanation":"Top-K conserva `A` y `B`. Para top-P basta con `A`, cuya probabilidad de 0.8 ya supera el umbral de 0.7."}
     ]
   },
   "nucleus-tie": {
@@ -491,9 +491,9 @@
     ]
   },
   "minp-equality": {
-    "options": ["A","C","B","D"],
+    "options": ["`A`","`C`","`B`","`D`"],
     "questions": [
-      {"prompt":"Las probabilidades de los tokens A, B, C y D son 0.40, 0.30, 0.20 y 0.10, respectivamente. ¿Qué token será el último en pasar por el umbral de min-P = 0.5 cuando se establece el umbral?","answers":[1],"explanation":"El umbral es 0.40 × 0.5 = 0.20. C pasa a través del umbral exactamente en este punto. D se elimina primero, con una probabilidad de 0.10."}
+      {"prompt":"Las probabilidades de `A`, `B`, `C` y `D` son 0.40, 0.30, 0.20 y 0.10. Con min-P = 0.5 se conservan también los tokens cuya probabilidad coincide con el umbral. ¿Cuál de los tokens que pasan el filtro tiene la probabilidad más baja?","answers":[1],"explanation":"El umbral es 0.40 × 0.5 = 0.20. `C` se conserva porque alcanza exactamente el umbral. `D` queda por debajo con 0.10 y se elimina."}
     ]
   },
   "minp-flat": {
@@ -505,7 +505,7 @@
   "minp-tune": {
     "options": ["0.1","0.2","0.5","0.4"],
     "questions": [
-      {"prompt":"Las probabilidades de A, B y C son 0,60, 0,25 y 0,15, respectivamente. ¿Qué valor de min-P conserva A y B y excluye C?","answers":[3],"explanation":"El valor límite debe ser mayor que 0.15 y, a lo máximo, 0.25. De las opciones dadas, solo 0.4 × 0.6 = 0.24 es adecuado."}
+      {"prompt":"Las probabilidades de `A`, `B` y `C` son 0,60, 0,25 y 0,15, respectivamente. ¿Qué valor de min-P conserva `A` y `B` y excluye `C`?","answers":[3],"explanation":"El valor límite debe ser mayor que 0.15 y, a lo máximo, 0.25. De las opciones dadas, solo 0.4 × 0.6 = 0.24 es adecuado."}
     ]
   },
   "compare-deductions": {

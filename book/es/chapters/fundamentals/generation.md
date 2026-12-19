@@ -58,7 +58,7 @@ Distingue la tasa que cada cliente ve en comparación con el rendimiento total d
 
 El **tamaño del lote** se refiere al número de solicitudes que el servidor procesa juntos en este paso.
 
-En **el procesamiento continuo**, el servidor puede aceptar una nueva solicitud mientras sigue procesando las demás. Supongamos que hay dos lugares disponibles. La solicitud A se completa después del segundo paso. La solicitud B toma cinco pasos para completarse, y la solicitud C está en espera. El punto indica un lugar libre.
+En **el procesamiento continuo**, el servidor puede aceptar una nueva solicitud mientras sigue procesando las demás. Supongamos que hay dos lugares disponibles. La solicitud `A` se completa después del segundo paso. La solicitud `B` toma cinco pasos para completarse, y la solicitud `C` está en espera. El punto indica un lugar libre.
 
 ```{.text .ascii-diagram role="img" aria-label="En un lote fijo, C espera hasta el paso seis, después de que A y B hayan terminado. Con el lote continuo, C toma el lugar de A en el paso tres, mientras que B sigue en funcionamiento."}
 Paso          1 2 3 4 5 6 7 8
@@ -106,7 +106,7 @@ La **probabilidad de un token** es la probabilidad condicional de que aparezca a
 
 El logaritmo de la probabilidad condicional de un token se llama **logprob** (del inglés log-probability). Con logaritmos naturales, si `p = 10⁻⁶`, se obtiene `ln(p) ≈ −13.82`. Para `10⁻⁷`, el resultado es aproximadamente `−16.12`. En base 10, los valores correspondientes son −6 y −7. Comprueba la base antes de comparar los valores. Para calcular el logaritmo del producto de las probabilidades de varios pasos consecutivos, basta con sumar sus logaritmos.
 
-La probabilidad de que la respuesta empiece por el token A seguido del token B es `P(A | input) × P(B | input, A)`. Si además exigimos que el modelo genere el token de fin de secuencia (EOS) justo después de B, multiplicamos el resultado por `P(EOS | input, A, B)`. Que el servidor interrumpa la generación al alcanzar el límite de longitud es un suceso distinto.
+La probabilidad de que la respuesta empiece por el token `A` seguido del token `B` es `P(A | input) × P(B | input, A)`. Si además exigimos que el modelo genere el token de fin de secuencia (EOS) justo después de `B`, multiplicamos el resultado por `P(EOS | input, A, B)`. Que el servidor interrumpa la generación al alcanzar el límite de longitud es un suceso distinto.
 
 !!! analogy "Analogía cotidiana"
     Imagina dos mapas con las mismas rutas. Uno indica las distancias en millas y el otro en kilómetros. Las cifras cambian, pero la ruta más larga sigue siendo la misma. Con los logaritmos naturales y los de base 10 ocurre algo parecido. En ambas escalas, al token más probable le corresponde el valor más alto.

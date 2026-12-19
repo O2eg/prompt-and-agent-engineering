@@ -382,16 +382,22 @@
       {"prompt":"An agent in a fresh session needs to verify a change to the importer. What should the root AGENTS.md include so that the agent can run the check?","answers":[0],"explanation":"The new session requires a place to run, a command, and success criteria. This way, the results can be evaluated independently.","revision":3,"draftRevision":4}
     ]
   },
+  "profile-language": {
+    "options": ["Reopen profile settings and check the selected language","Sign out, sign back in to the same account and check the menu","Reload the page in the current session and check the menu","Fetch the profile from the server and check the language code"],
+    "questions": [
+      {"prompt":"On a device set to Spanish, a user selects English in their profile. A test confirms that the menu switches to English as soon as the user saves. Which step checks whether that choice still takes effect at the next sign-in?","answers":[1],"explanation":"The menu should still be in English after the user signs back in. Even if the server saved the preference, the app might apply the device language, Spanish, during sign-in."}
+    ]
+  },
   "store-fixture-design": {
     "options": ["Depot · K-8 · Shipped and Passage · K-9 · Shipped","Depot · K-8 · Ready for pickup and Depot · K-9 · Shipped","Depot · K-8 · Ready for pickup and Passage · K-8 · Shipped","Depot · K-8 · Ready for pickup and Passage · K-8 · Ready for pickup","Passage · K-8 · Ready for pickup and Passage · K-9 · Ready for pickup"],
     "questions": [
-      {"prompt":"A faulty lookup returns the first matching order number, ignoring the store. We look up K-8 in each store. Both lookups should return exit code 0. Which pair of records exposes the bug through the status text?","answers":[2],"explanation":"Both stores need a K-8 order for both lookups to succeed. Different statuses expose a store mix-up. Using different order numbers would test a different bug, returning another store’s order when the lookup should fail.","revision":2}
+      {"prompt":"A faulty lookup ignores the store and returns the status from the first row with a matching order number. You look up K-8 at each store. Both commands should exit with code 0 in the working version. Which pair of records exposes the bug in the status text?","answers":[2],"explanation":"Both stores need a K-8 order for both lookups to succeed. Different statuses expose a store mix-up. Using different order numbers would test a different bug, returning another store’s order when the lookup should fail.","revision":2}
     ]
   },
   "store-first-match": {
-    "options": ["“Collected”, then “Delivered”","“Delivered” in both cases","“Collected”, then “Order not found”","“Collected” in both cases","Both requests will result in an error due to duplicate entries"],
+    "options": ["“Packed”, then “Delivered”","“Delivered” both times","“Packed”, then “Order not found”","“Packed” both times","Both lookups fail with a duplicate record error"],
     "questions": [
-      {"prompt":"The first row for order R-6 in a test database says “Depot, collected” and the second says “Passage, delivered”. Someone removed the store filter. If the search returns the first matching order number, what will you see when you look up R-6 first at Depot and then at Passage?","answers":[3],"explanation":"With no store filter, both lookups stop at the first row for R-6, which belongs to Depot."}
+      {"prompt":"In the test data, the first row for R-6 says “Depot, packed” and the second says “Passage, delivered”. The store filter has been removed. If the lookup returns the first row with a matching order number, what will you see when you look up R-6 first at Depot and then at Passage?","answers":[3],"explanation":"With no store filter, both lookups stop at the first row for R-6, which belongs to Depot."}
     ]
   },
   "store-miss-exit": {
@@ -407,9 +413,9 @@
     ]
   },
   "agent-observed-command": {
-    "options": ["The task, input and expected status","Plans, examples of calls, and acceptable output codes","A list of corrections and the time it takes to complete the session","Commands with arguments, outputs, and output codes"],
+    "options": ["The task, input and expected status","The plan, sample commands and acceptable exit codes","A list of changes and the time the session ended","The command with its arguments, output and exit code"],
     "questions": [
-      {"prompt":"The agent wrote “I’ll test the lookup from the command line.” What evidence in the work log would tell you whether it ran the check and what happened?","answers":[3],"explanation":"Based on the commands and their results, you can reconstruct the process of the check. The commands and plans describe what still needs to be done.","revision":3}
+      {"prompt":"The agent wrote “I’ll test the lookup from the command line.” What would tell you whether it ran the check and what happened?","answers":[3],"explanation":"The command and its result let you reconstruct the check. The task description and the plan only tell you what the agent was supposed to do.","revision":3}
     ]
   },
   "method-unknown-case": {
@@ -481,7 +487,7 @@
   "form-boundary": {
     "options": ["In the selection of the store","In the form’s request","When the result is displayed","In the service’s response"],
     "questions": [
-      {"prompt":"Passage lists order A-17 as “Shipped”. The form sends Passage and A-17. The service returns “Shipped”, but the screen shows “Ready for pickup”. Where does the wrong status first appear?","answers":[2],"explanation":"The request contains the right store and order number. The service returns the recorded status. The discrepancy first appears on screen, so start by checking how the application handles the response.","draftRevision":2}
+      {"prompt":"The record for order A-17 at Passage says “Shipped”. The form sends the store code passage and the order number A-17. The service returns “Shipped”, but the screen shows “Ready for pickup”. Where does the wrong status first appear?","answers":[2],"explanation":"The request contains the right store and order number. The service returns the recorded status. The discrepancy first appears on screen, so start by checking how the application handles the response.","draftRevision":2}
     ]
   },
   "spike-outcome": {

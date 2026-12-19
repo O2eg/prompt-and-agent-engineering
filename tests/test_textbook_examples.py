@@ -217,6 +217,20 @@ class RussianTextbookExamples(unittest.TestCase):
         self.assertTrue(any(" a-17 " in option for option in answers))
         self.assertTrue(any(self.shipped in option and "0" in option for option in answers))
 
+    def test_fundamentals_quiz_expressions(self):
+        quizzes = json.loads((self.chapters.parent / "quizzes/fundamentals.json").read_text(encoding="utf-8"))
+        ratio = quizzes["logit-ratio"]
+        question, = ratio["questions"]
+        options = question.get("options", ratio["options"])
+        self.assertCountEqual(options, ["4/2", "exp(2)", "exp(4)/exp(5)", "exp(−2)"])
+        self.assertEqual(question["answers"], [options.index(f"exp({4 - 2})")])
+
+        costs = quizzes["reasoning-payoff"]
+        question, = costs["questions"]
+        options = [value.replace(",", ".") for value in question.get("options", costs["options"])]
+        self.assertIn(f"${12 / 100:.2f}", options)
+        self.assertEqual(question["answers"], [options.index(f"${12 / 80:.2f}")])
+
     def test_decoding_quizzes_match_the_examples(self):
         quizzes = json.loads((self.chapters.parent / "quizzes/decoding.json").read_text(encoding="utf-8"))
         chapter = self.chapters / "decoding"
@@ -591,6 +605,9 @@ print(len(first), offset, len(last), last[0][0], end)
         source, = listings(self.chapters / "fundamentals" / "evaluation-reference.md", "python")
         result = self.run_example(sys.executable, "-", input_text=source)
         self.assertEqual(result.stdout.strip(), "2.0 19.0")
+        quizzes = json.loads((self.chapters.parent / "quizzes/fundamentals.json").read_text(encoding="utf-8"))
+        sample, = re.findall(r"^\s*sample = (rng\.choices\(.*\))$", source, re.MULTILINE)
+        self.assertIn(f"`{sample}`", quizzes["bootstrap"]["questions"][0]["prompt"])
 
 
 class EnglishTextbookExamples(RussianTextbookExamples):

@@ -38,10 +38,10 @@ Aquí hemos recopilado los parámetros que podrían ser útiles para reproducir 
 
 | Probabilidades | Información por token | Entropía |
 | --- | --- | --- |
-| P(A) = 1 | −log₂ 1 = 0 bits | 1 × 0 = 0 bits |
-| P(A) = ½, P(B) = ½ | −log₂ ½ = 1 bit | ½ × 1 + ½ × 1 = 1 bit |
+| `P(A) = 1` | −log₂ 1 = 0 bits | 1 × 0 = 0 bits |
+| `P(A) = ½`, `P(B) = ½` | −log₂ ½ = 1 bit | ½ × 1 + ½ × 1 = 1 bit |
 
-Si A tiene probabilidad 1, ya sabes qué token aparecerá. Si hay dos tokens igual de probables, basta un bit para indicar cuál salió. Que la entropía sea cero no implica que la respuesta sea correcta. Puede ocurrir, por ejemplo, que la gramática solo permita un token en esa posición.
+Si `A` tiene probabilidad 1, ya sabes qué token aparecerá. Si hay dos tokens igual de probables, basta un bit para indicar cuál salió. Que la entropía sea cero no implica que la respuesta sea correcta. Puede ocurrir, por ejemplo, que la gramática solo permita un token en esa posición.
 
 !!! analogy "Analogía cotidiana"
     Imagina que sacas una bola de una bolsa sin mirar. Si todas son blancas, ya sabes el color y necesitas 0 bits de información. Si la mitad son blancas y la otra mitad azules, basta con preguntar «¿Es blanca?». Una respuesta de sí o no resuelve la duda y aporta 1 bit.
@@ -86,18 +86,18 @@ Un valor positivo más grande de n reduce el umbral. Por ejemplo, cinco logit id
 
 El muestreo típico compara la **información** de cada candidato con la [entropía de la distribución](#additional-samplers). Cuanto menor sea la diferencia absoluta, antes aparecerá el token en la lista. El muestreador sigue ese orden y acumula las probabilidades hasta alcanzar el umbral `typical_p`. En el ejemplo de dos tokens equiprobables, la información de cada uno coincide con la entropía de la distribución. Por eso los dos son igual de típicos. [Implementación en llama.cpp](https://github.com/ggml-org/llama.cpp/blob/7de1119facdc7d8184594929e9182774beaf16c4/src/llama-sampler.cpp#L1917-L1965)
 
-**¿Puede el segundo token más probable ser el más típico?** Supongamos que A, B, C y D tienen probabilidades de ½, ¼, ⅛ y ⅛. Por ejemplo, la información de B es `−log₂(¼) = 2` bits. La información de cada token, en ese orden, es de 1, 2, 3 y 3 bits. Calcula la media ponderada por las probabilidades.
+**¿Puede el segundo token más probable ser el más típico?** Supongamos que `A`, `B`, `C` y `D` tienen probabilidades de ½, ¼, ⅛ y ⅛. Por ejemplo, la información de `B` es `−log₂(¼) = 2` bits. La información de cada token, en ese orden, es de 1, 2, 3 y 3 bits. Calcula la media ponderada por las probabilidades.
 
 `H = ½ × 1 + ¼ × 2 + ⅛ × 3 + ⅛ × 3 = 1.75` bits.
 
 | Token | Probabilidad | Información en bits | Distancia a H en bits |
 | --- | ---: | ---: | ---: |
-| A | ½ | 1 | 0.75 |
-| B | ¼ | 2 | 0.25 |
-| C | ⅛ | 3 | 1.25 |
-| D | ⅛ | 3 | 1.25 |
+| `A` | ½ | 1 | 0.75 |
+| `B` | ¼ | 2 | 0.25 |
+| `C` | ⅛ | 3 | 1.25 |
+| `D` | ⅛ | 3 | 1.25 |
 
-El token B encabeza la lista porque su información, 2 bits, es la más cercana a la media de 1,75 bits. Con `typical_p = 0.2`, la probabilidad de B, 0,25, ya supera el umbral. Si se permite conservar un solo candidato, el filtrado termina ahí. A, el token más probable, queda fuera.
+El token `B` encabeza la lista porque su información, 2 bits, es la más cercana a la media de 1,75 bits. Con `typical_p = 0.2`, la probabilidad de `B`, 0,25, ya supera el umbral. Si se permite conservar un solo candidato, el filtrado termina ahí. `A`, el token más probable, queda fuera.
 
 !!! analogy "Analogía cotidiana"
     Imagina que anotas cuánto tardas en llegar al trabajo durante diez días. Cinco días tardas 20 minutos, tres días tardas 30 y dos días tardas 55. El tiempo más frecuente es de 20 minutos, pero la media es de 30. El muestreo típico también se guía por la media. Da prioridad a los tokens cuya cantidad de información se acerca más a la media ponderada por las probabilidades.

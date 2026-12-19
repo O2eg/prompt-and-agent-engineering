@@ -14,7 +14,7 @@ Imagina que tus usuarios conocen de memoria el cuadro de diálogo «Crear carpet
 <div role="img" aria-label="En «Crear carpeta», el título está a la izquierda y el error debajo del campo. Abajo a la derecha aparecen «Cancelar» y «Crear», con «Crear» resaltado. En «Crear grupo» el título está centrado, los botones aparecen a la izquierda en orden inverso, se resalta «Cancelar» y el error queda debajo de los botones.">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem;margin:1rem 0">
   <div style="display:grid;gap:.45rem">
-    <strong>A. Cuadro de diálogo aprobado</strong>
+    <strong><code>A</code>. Cuadro de diálogo aprobado</strong>
     <div style="background:var(--panel);border:1px solid var(--line-strong);border-radius:.5rem;padding:1.2rem">
       <div style="font-size:1.15em;font-weight:700;margin-bottom:1rem">Crear carpeta</div>
       <div style="font-size:.9em;color:var(--muted)">Nombre</div>
@@ -27,7 +27,7 @@ Imagina que tus usuarios conocen de memoria el cuadro de diálogo «Crear carpet
     </div>
   </div>
   <div style="display:grid;gap:.45rem">
-    <strong>B. Nuevo cuadro de diálogo</strong>
+    <strong><code>B</code>. Nuevo cuadro de diálogo</strong>
     <div style="background:var(--panel);border:1px solid var(--line-strong);border-radius:.5rem;padding:1.2rem">
       <div style="font-size:1.15em;font-weight:700;margin-bottom:1rem;text-align:center">Crear grupo</div>
       <div style="font-size:.9em;color:var(--muted)">Nombre</div>
@@ -42,7 +42,7 @@ Imagina que tus usuarios conocen de memoria el cuadro de diálogo «Crear carpet
 </div>
 </div>
 
-**¿Qué cambió en el diálogo B?** «Cancelar» pasó a la derecha de «Crear» y adoptó el color de la acción principal. Quien corrija el nombre y pulse por costumbre el botón resaltado puede perder lo que acaba de escribir. Además, los botones se desplazaron a la izquierda, el título quedó centrado y el mensaje de error aparece debajo de los botones, lejos del campo que hay que corregir.
+**¿Qué cambió en el diálogo `B`?** «Cancelar» pasó a la derecha de «Crear» y adoptó el color de la acción principal. Quien corrija el nombre y pulse por costumbre el botón resaltado puede perder lo que acaba de escribir. Además, los botones se desplazaron a la izquierda, el título quedó centrado y el mensaje de error aparece debajo de los botones, lejos del campo que hay que corregir.
 
 <details open>
   <summary style="cursor:pointer;color:var(--accent-fg);font-weight:700">Cuadro de diálogo «Crear grupo» tras la revisión</summary>
@@ -72,7 +72,7 @@ Ambos diálogos sirven para crear un objeto con solo escribir su nombre. Por eso
 La posición y los nombres de los elementos corresponden a esta aplicación. El orden puede cambiar según la plataforma y el sentido de escritura del idioma. Compara diálogos que cumplan la misma función en las mismas condiciones.
 
 !!! result-check "Cómo comprobar el resultado"
-    Supongamos que le pides al agente que sustituya todos los botones por los del kit de UI. ¿Arreglaría el diálogo B? Los botones ya son de la biblioteca. Restablece la acción principal, el orden de los botones y la posición del error. Después, comprueba qué sucede al corregir el nombre.
+    Supongamos que le pides al agente que sustituya todos los botones por los del kit de UI. ¿Arreglaría el diálogo `B`? Los botones ya son de la biblioteca. Restablece la acción principal, el orden de los botones y la posición del error. Después, comprueba qué sucede al corregir el nombre.
 
 ## Cómo pedir al agente un diálogo que encaje en tu aplicación {#agent-ui-brief}
 

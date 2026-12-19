@@ -1,6 +1,6 @@
 # Cómo puede cambiar la respuesta al variar el orden de las instrucciones y los datos {#3-llm}
 
-Compara [prompts A y D](#2) para la moderación de fotos. En el prompt A se indican primero los atributos de la foto y una explicación, seguidos de las reglas de publicación. En el prompt D, las mismas reglas se presentan antes de los datos correspondientes. Si quieres ir directamente a los números, un [logprob](#20-token-probability-log-probability) representa el logaritmo de la probabilidad del siguiente token, teniendo en cuenta el prefijo. Puedes leer la tabla sin tener que ejecutar un servidor.
+Compara [prompts `A` y `D`](#2) para la moderación de fotos. En el prompt `A` se indican primero los atributos de la foto y una explicación, seguidos de las reglas de publicación. En el prompt `D`, las mismas reglas se presentan antes de los datos correspondientes. Si quieres ir directamente a los números, un [logprob](#20-token-probability-log-probability) representa el logaritmo de la probabilidad del siguiente token, teniendo en cuenta el prefijo. Puedes leer la tabla sin tener que ejecutar un servidor.
 
 Antes de generar el primer token de la respuesta, el modelo ya ha recibido todo el prompt que cabe en la ventana de contexto. En un Transformer causal, cada posición puede utilizar información de las anteriores. Al reordenar dos bloques cambian tanto la posición de cada palabra como las palabras que la preceden. Aunque el vocabulario sea idéntico, las puntuaciones del siguiente token pueden variar.
 
@@ -60,26 +60,26 @@ Supongamos que la aplicación solicita un objeto que contenga solo un campo llam
 
 ### Paso 1. Coloca la descripción de la foto antes de la regla de publicación {#_12}
 
-En la variante A, coloca las características y la descripción de la foto antes de las reglas de publicación. Guarda el prompt tal como lo recibe el modelo y la respuesta original antes de que la procese la aplicación. Si el motor de inferencia devuelve logprobs, localiza el primer token en el que divergen las continuaciones válidas para `true` y `false`. Ten en cuenta el espacio después de los dos puntos y la forma en que el modelo divide el texto en tokens.
+En la variante `A`, coloca las características y la descripción de la foto antes de las reglas de publicación. Guarda el prompt tal como lo recibe el modelo y la respuesta original antes de que la procese la aplicación. Si el motor de inferencia devuelve logprobs, localiza el primer token en el que divergen las continuaciones válidas para `true` y `false`. Ten en cuenta el espacio después de los dos puntos y la forma en que el modelo divide el texto en tokens.
 
 ### Paso 2. Mueve la regla de publicación al inicio del prompt {#_13}
 
-En la opción D, mueva la regla de publicación antes de la descripción de la foto. Mantén las formulaciones y los ajustes utilizados para generar respuestas desde la opción A. En ambos casos, el modelo generará el inicio de la respuesta por sí mismo. La siguiente script identifica la primera posición en la que los IDs de los tokens en las respuestas difieren. En esta posición, se muestra cómo el modelo evalúa las posibles continuaciones después de la parte general de la respuesta.
+En la variante `D`, mueve la regla de publicación delante de la descripción de la foto. Conserva la redacción y los ajustes de generación de `A` y vuelve a ejecutar el modelo. En ambos casos, el propio modelo genera el inicio de la respuesta. El siguiente script localiza la primera posición en la que difieren los identificadores de los tokens de ambas respuestas. Ahí muestra cómo puntuó el modelo los posibles tokens que podían seguir al prefijo común.
 
-Miren qué partes del código se encuentran en esta posición. Supongamos que, en una respuesta, justo después de un punto, hay el token `␠true`. El símbolo ␠ representa un espacio que forma parte del token. En otra respuesta, el espacio y `true` están separados por dos tokens distintos. El orden de los tokens ha cambiado, aunque el valor del campo sigue siendo el mismo. Basándonos en esta diferencia, aún no podemos determinar qué opción elegir entre `true` y `false`.
+Fíjate en el texto que representan los tokens en esa posición. Supón que en una respuesta aparece el token `␠true` justo después de los dos puntos. El símbolo ␠ indica un espacio que forma parte del token. En la otra respuesta, el espacio y `true` son dos tokens distintos. Las secuencias de tokens ya difieren, aunque el valor del campo sea el mismo. Esa diferencia por sí sola no indica si el modelo prefiere `true` o `false`.
 
 Si necesitas estimar la probabilidad de una secuencia completa, para cada token, toma su probabilidad logarítmica, teniendo en cuenta todos los tokens anteriores también. La suma de estos números te dará la log-verosimilitud de toda la secuencia.
 
-**Dónde divergen A y D.** En el [experimento controlado](#2), ambos prompts contenían una explicación y el atributo `Famous person: YES`. La regla exigía `false`. Para esta medición repetimos las solicitudes con [el mismo modelo Qwen3.5-4B Q6_K y la misma compilación de llama.cpp, `8642541`](#prompt-order-reproduction). En las dos respuestas, los cinco primeros tokens formaban `{"can_be_used":`. La diferencia apareció en el sexto token.
+**Dónde divergen `A` y `D`.** En el [experimento controlado](#2), ambos prompts contenían una explicación y el atributo `Famous person: YES`. La regla exigía `false`. Para esta medición repetimos las solicitudes con [el mismo modelo Qwen3.5-4B Q6_K y la misma compilación de llama.cpp, `8642541`](#prompt-order-reproduction). En las dos respuestas, los cinco primeros tokens formaban `{"can_be_used":`. La diferencia apareció en el sexto token.
 
 La tabla muestra a dos candidatos de `completion_probabilities[5].top_logprobs`. Los valores se redondean a tres decimales.
 
 | Orden de los bloques | logprob `␠true` (ID 804) | logprob `␠false` (ID 867) | Resultado |
 | --- | --- | --- | --- |
-| A. Datos → regla | −1.470 | −1.953 | `true` (incorrecto) |
-| D. Regla → datos | −2.246 | −0.421 | `false` (correcto) |
+| `A`. Datos → regla | −1.470 | −1.953 | `true` (incorrecto) |
+| `D`. Regla → datos | −2.246 | −0.421 | `false` (correcto) |
 
-**Cómo leer los números.** Un logprob es el logaritmo natural de la probabilidad de que ocurra un próximo token. Cuanto más cerca esté el número de cero, mayor es la probabilidad de que ocurra ese token. En A, `␠true` fue el resultado. Después de reorganizar los bloques en D, `␠false` se convirtió en el resultado. Su probabilidad aumentó de `exp(−1.953) ≈ 14.2%` a `exp(−0.421) ≈ 65.6%`.
+**Cómo interpretar las cifras.** Aquí, el logprob de un token es el logaritmo natural de la probabilidad de que aparezca a continuación. Cuanto más cerca de cero esté, más probable es el token. En `A`, el token más probable era `␠true`. Al cambiar el orden de los bloques en `D`, pasó a serlo `␠false`. La probabilidad de este último subió de `exp(−1.953) ≈ 14.2%` a `exp(−0.421) ≈ 65.6%`.
 
 Las puntuaciones se miden **antes de la filtración**. Otros tokens, incluyendo las variantes de espacio en blanco, también tienen cierta probabilidad. Por lo tanto, estas dos probabilidades no necesitan sumar 100 %. Con una decodificación voraz, un 65.6 % no predice 66 rechazos en 100 ejecuciones. Es necesario verificar si un rechazo es correcto según las reglas de publicación.
 

@@ -34,10 +34,10 @@
     ]
   },
   "factorial": {
-    "options": ["Compare A to D","Compare A to C","Compare D to B","Compare C to B","Compare A to B"],
+    "options": ["Compare `A` to `D`","Compare `A` to `C`","Compare `D` to `B`","Compare `C` to `B`","Compare `A` to `B`"],
     "questions": [
-      {"prompt":"Four prompts vary in two ways. A puts data first and includes an explanation. B puts the rule first and omits the explanation. C puts data first without an explanation. D puts the rule first with an explanation. Which pairs change only the order?","answers":[0,3],"explanation":"A and D both include the explanation. C and B both omit it. Within each pair, only the order changes."},
-      {"prompt":"In A, the data comes first, along with explanations. In C, the data comes first, but without any explanations. In D, the rule comes first, along with explanations. In B, the rule comes first, but without any explanations. Which pairs will show whether the explanation has an effect when the order of the blocks remains unchanged?","answers":[1,2],"explanation":"In A and C, the data comes first. In D and B, the rule comes first. In each pair, you can test the effect of the explanation separately."}
+      {"prompt":"Four prompts vary in two ways. `A` puts data first and includes an explanation. `B` puts the rule first and omits the explanation. `C` puts data first without an explanation. `D` puts the rule first with an explanation. Which pairs change only the order?","answers":[0,3],"explanation":"`A` and `D` both include the explanation. `C` and `B` both omit it. Within each pair, only the order changes."},
+      {"prompt":"In `A`, the data comes first, along with explanations. In `C`, the data comes first, but without any explanations. In `D`, the rule comes first, along with explanations. In `B`, the rule comes first, but without any explanations. Which pairs will show whether the explanation has an effect when the order of the blocks remains unchanged?","answers":[1,2],"explanation":"In `A` and `C`, the data comes first. In `D` and `B`, the rule comes first. In each pair, you can test the effect of the explanation separately."}
     ]
   },
   "reproduce": {
@@ -132,7 +132,7 @@
     ]
   },
   "transfer": {
-    "options": ["Try both orders on the same inputs with the new model","Compare A and B on the old model","Test the new model only on cases the old one missed","Reuse the old error rates without repeating the experiment"],
+    "options": ["Try both orders on the same inputs with the new model","Compare `A` and `B` on the old model","Test the new model only on cases the old one missed","Reuse the old error rates without repeating the experiment"],
     "questions": [
       {"prompt":"The previous model worked best with the rule first. How can you tell whether that finding carries over to another model?","answers":[0],"explanation":"Using the same inputs for both orders on the new model keeps the difficulty of the tasks constant.","revision":2},
       {"prompt":"What information is important for reproducing the input tokens, even when the visible text remains unchanged?","answers":[1],"explanation":"The template adds boundaries around the messages. The tokenizer converts the received string into an ID.","options":["Window size and speed","Tokenizer and chat template","Budget of the response and seed value","Temperature and order of filters"],"revision":2}
@@ -225,7 +225,7 @@
   "factor-pair": {
     "options": ["Data comes first, without any explanations","The rule comes first, with the same explanation","Data comes first, with a new explanation","The rule comes first, with a different set of fields"],
     "questions": [
-      {"prompt":"In A, the data comes first, and there’s an explanation as well. In B, the rule comes first, and there’s no explanation at all. What should be added to A and B to check only the order, while keeping the explanations the same?","answers":[1],"explanation":"Compare the new version with A. Both versions contain the same explanation, but they differ in the arrangement of the blocks."}
+      {"prompt":"In `A`, the data comes first, and there’s an explanation as well. In `B`, the rule comes first, and there’s no explanation at all. What should be added to `A` and `B` to check only the order, while keeping the explanations the same?","answers":[1],"explanation":"Compare the new version with `A`. Both versions contain the same explanation, but they differ in the arrangement of the blocks."}
     ]
   },
   "parse-before-score": {
@@ -243,7 +243,7 @@
   "divergence-score": {
     "options": ["false, false","false, true","true, true","true, false"],
     "questions": [
-      {"prompt":"After the shared prefix, the logprobs for true and false are -1.470 and -1.953 in A, and -2.246 and -0.421 in D. Which label leads in each run?","answers":[3],"explanation":"The higher logprob wins the comparison. In A, true leads at -1.470. In D, false leads at -0.421."}
+      {"prompt":"After the shared prefix, the logprobs for true and false are -1.470 and -1.953 in `A`, and -2.246 and -0.421 in `D`. Which label leads in each run?","answers":[3],"explanation":"The higher logprob wins the comparison. In `A`, true leads at -1.470. In `D`, false leads at -0.421."}
     ]
   },
   "unknown-type": {

@@ -121,7 +121,7 @@ First, decide what constitutes the correct answer. For the label of a category, 
 
 | Type | Method | When to use it | Everyday example |
 | --- | --- | --- | --- |
-| **Exact Match** | The response matches the reference exactly | Classification and fact extraction | Multiple-choice question with B as the correct answer |
+| **Exact Match** | The response matches the reference exactly | Classification and fact extraction | Multiple-choice question with `B` as the correct answer |
 | **NLP metrics** (BLEU, ROUGE, token-level F1) | Compare words or sequences of tokens with the reference standard. | Summarization, translation and extraction | In the phrases “return allowed” and “return not allowed”, there are many words that have opposite meanings. |
 | **Code execution** | Run the code against a test suite | Code generation | The program must pass all unit tests |
 | **LLM-as-a-Judge** | Another model evaluates the response | Open-ended questions and writing quality | An editor reviews a reporter’s article |
@@ -372,7 +372,7 @@ User → Host (IDE or chat) ↔ model
          └── Client B ↔ Server B (calendar)
 ```
 
-For example, the model offers a calendar search function. The host checks the resolution, and then sends a request to the calendar server via Client B. The server responds to this request, and the host decides which part of the result should be sent to the model. In the revision of MCP dated July 28, 2026, the requests are self-contained. The server can inform its capabilities in advance by sending a request to `server/discover`. [MCP architecture in the current specification](https://modelcontextprotocol.io/specification/latest/architecture)
+Suppose the model proposes searching a calendar. The host checks permissions and sends the request to the calendar server through client `B`. When the server responds, the host decides which parts of the result to pass to the model. In the July 28, 2026 revision of MCP, each request is self-contained. The client can first send a `server/discover` request to learn which capabilities the server supports. The server lists them in its response. [MCP architecture in the current specification](https://modelcontextprotocol.io/specification/latest/architecture)
 
 **Why this matters for prompt engineering**
 

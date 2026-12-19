@@ -19,11 +19,11 @@ Softmax convierte los [logits](#logits){.term-link} finitos en **probabilidades*
 P(token_i) = exp(logit_i) / Σ exp(logit_j)
 ```
 
-Cuanto mayor sea el logit, mayor será la probabilidad. Para saber **cuántas veces más probable es que un candidato sea más probable que otro**, se divide la probabilidad de cada candidato entre sí. Cada candidato tiene el mismo denominador de softmax, por lo que esto se cancela. Consideremos A y B, con logits de 3 y 2 respectivamente.
+Cuanto mayor es el logit de un candidato, mayor es su probabilidad. Para saber **cuántas veces es más probable `A` que `B`**, divide `P(A)` entre `P(B)`. Las dos probabilidades tienen el mismo denominador en softmax, así que este se cancela al dividirlas. Supón que los logits de `A` y `B` son 3 y 2, respectivamente.
 
 `P(A) / P(B) = exp(3) / exp(2) = exp(3 − 2) = exp(1) ≈ 2.72`.
 
-Añadir otro candidato con un logit finito aumenta el denominador. Las probabilidades de que tanto A como B ocurran disminuyen, pero su relación permanece igual. Todo depende únicamente de la diferencia entre los dos logits.
+Añadir otro candidato con un logit finito aumenta el denominador. Las probabilidades de que tanto `A` como `B` ocurran disminuyen, pero su relación permanece igual. Todo depende únicamente de la diferencia entre los dos logits.
 
 Añadir 7 a cada logit multiplica el numerador y cada término del denominador por el mismo factor, `exp(7)`. Este factor se cancela, dejando las probabilidades sin cambios.
 

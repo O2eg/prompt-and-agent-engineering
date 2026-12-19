@@ -95,7 +95,7 @@ y revisión                           |
                          ¿Actualizar la imagen en pantalla?
 ```
 
-**Comprueba la parte más controvertida del diagrama.** Abre `preview.on_ready`. Supongamos que solo se compara el identificador del documento. En la historia de Git, existe una prueba para cambiar de documento A a B. Verifica si esta prueba verifica que, después de cambiar de pestaña, la respuesta retrasada para A no cambie la miniatura de B. No se menciona nada sobre dos cambios dentro de A.
+**Comprueba la parte más controvertida del diagrama.** Abre `preview.on_ready`. Supongamos que solo se compara el identificador del documento. En la historia de Git, existe una prueba para cambiar de documento `A` a `B`. Verifica si esta prueba verifica que, después de cambiar de pestaña, la respuesta retrasada para `A` no cambie la miniatura de `B`. No se menciona nada sobre dos cambios dentro de `A`.
 
 **Compara el código con lo que realmente se ejecuta.** En una construcción de prueba, registra el número de revisión al enviar la solicitud, recibir el resultado y mostrar la imagen. Si la aplicación recibe dos imágenes correctas y muestra la más antigua por última, empieza a decidir si se debe mostrar esa imagen. Si la respuesta para la revisión 8 ya contiene la imagen de la revisión 7, verifica el contenido de la solicitud y la búsqueda en la caché.
 
@@ -116,14 +116,14 @@ y revisión                           |
 3. Mantén el orden de ejecución igual, pero cambia solo el orden de finalización. Anota los estados esperados después de cada evento. Si el estado intermedio es visible para el usuario, no es suficiente comprobar solo uno de los resultados.
 4. Pídele al agente que fije el orden de las respuestas en la prueba. Por ejemplo, el entorno de pruebas (harness) puede retener la primera respuesta hasta que llegue la segunda. Con retardos aleatorios cuesta más reproducir el fallo.
 
-**Sigue it on paper.** Supongamos que un usuario edita el diagrama A dos veces. La cola contiene trabajos de previsualización para las revisiones 7 y 8. La revisión 8 está abierta, y el área de previsualización está en blanco. La especificación prohíbe mostrar imágenes ya vistas antes de su procesamiento. El agente propone mostrar cada previsualización tan pronto como esta llegue. Antes de leer la tabla, prediga qué verá el usuario en cada orden posible de finalización.
+**Repasa el caso en papel.** Supón que un usuario modifica dos veces el diagrama `A`. Quedan en cola dos tareas para generar las vistas previas de las revisiones 7 y 8. El usuario tiene abierta la revisión 8 y el área de vista previa está en blanco. La aplicación no debe mostrar imágenes de revisiones anteriores. El agente propone mostrar cada imagen en cuanto llegue. Antes de leer la tabla, predice qué verá el usuario en cada uno de los dos órdenes posibles de llegada.
 
 | Orden de las respuestas | Implementación propuesta | Lo que la pantalla debería mostrar: |
 | --- | --- | --- |
-| 7 primero, luego 8 | Aparece A7, seguido de A8. | Al principio, en blanco. Luego, A8. |
-| 8 primero, luego 7 | Aparece A8, seguido de A7. | A8 aparece y permanece en la pantalla. |
+| 7 primero, luego 8 | Aparece `A7`, seguido de `A8`. | Al principio, en blanco. Luego, `A8`. |
+| 8 primero, luego 7 | Aparece `A8`, seguido de `A7`. | `A8` aparece y permanece en la pantalla. |
 
-En el primer caso, si solo compruebas la imagen final, no verás que la versión A7 apareció un instante. El segundo caso explica por qué a veces la vista previa se queda desactualizada indefinidamente. Con un único documento abierto, compara el número de revisión de la respuesta con el de la versión actual justo antes de mostrar la imagen. Si lo compruebas al enviar la solicitud, no podrás tener en cuenta las modificaciones posteriores.
+En el primer caso, si solo compruebas la imagen final, no detectarás que se mostró `A7` durante un instante. En el segundo, la vista previa queda desactualizada. Si solo hay un documento abierto, compara el número de revisión de la respuesta con el de la revisión actual justo antes de mostrar la imagen. Si lo compruebas solo al enviar la tarea, no detectarás los cambios posteriores.
 
 !!! result-check "Cómo comprobar el resultado"
-    Supongamos que el agente añade una comprobación de revisión. El usuario cambia del documento A al documento B, el cual también está abierto en la revisión 8. ¿Qué vista previa caduca pasará esta comprobación? A8 tiene el número correcto de revisión, pero pertenece a un documento diferente. Comprueba tanto la identificación del documento como su revisión. Si el tema afecta la renderización, investigue cómo la aplicación maneja un cambio de tema.
+    Supón que el código del agente solo comprueba el número de revisión. El usuario pasa del documento `A` al `B`, que también está abierto en la revisión 8. ¿Qué respuesta tardía pasará la comprobación? El número de revisión de `A8` coincide, pero la imagen pertenece a otro documento. Comprueba tanto el identificador del documento como la revisión. Si la imagen depende del tema visual, averigua también cómo gestiona la aplicación un cambio de tema.

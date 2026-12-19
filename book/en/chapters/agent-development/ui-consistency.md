@@ -14,7 +14,7 @@ Suppose your users know the Create Folder dialog by heart. They know where to ty
 <div role="img" aria-label="In the approved Create folder dialog the title is on the left, the error is under the field and the lower right has Cancel followed by a highlighted Create button. The new Create group dialog centers the title, reverses the buttons on the left, highlights Cancel and puts the error below them.">
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem;margin:1rem 0">
   <div style="display:grid;gap:.45rem">
-    <strong>A. Approved dialog</strong>
+    <strong><code>A</code>. Approved dialog</strong>
     <div style="background:var(--panel);border:1px solid var(--line-strong);border-radius:.5rem;padding:1.2rem">
       <div style="font-size:1.15em;font-weight:700;margin-bottom:1rem">Create folder</div>
       <div style="font-size:.9em;color:var(--muted)">Name</div>
@@ -27,7 +27,7 @@ Suppose your users know the Create Folder dialog by heart. They know where to ty
     </div>
   </div>
   <div style="display:grid;gap:.45rem">
-    <strong>B. New dialog</strong>
+    <strong><code>B</code>. New dialog</strong>
     <div style="background:var(--panel);border:1px solid var(--line-strong);border-radius:.5rem;padding:1.2rem">
       <div style="font-size:1.15em;font-weight:700;margin-bottom:1rem;text-align:center">Create group</div>
       <div style="font-size:.9em;color:var(--muted)">Name</div>
@@ -42,7 +42,7 @@ Suppose your users know the Create Folder dialog by heart. They know where to ty
 </div>
 </div>
 
-**What changed in dialog B?** Cancel moved to the right of Create and took on the primary action color. A user who corrects the name and clicks the highlighted button out of habit risks losing their input. The button group moved to the left, the title moved to the center and the error message now appears below the buttons, far from the field that needs attention.
+**What changed in dialog `B`?** Cancel moved to the right of Create and took on the primary action color. A user who corrects the name and clicks the highlighted button out of habit risks losing their input. The button group moved to the left, the title moved to the center and the error message now appears below the buttons, far from the field that needs attention.
 
 <details open>
   <summary style="cursor:pointer;color:var(--accent-fg);font-weight:700">Revised Create group dialog</summary>
@@ -72,7 +72,7 @@ In this project, both windows create an object with a specific name. There’s a
 The names and positions of the elements in this example refer to one application. In projects for other platforms or languages with different writing styles, the order may vary. Compare windows with the same purpose under identical conditions.
 
 !!! result-check "How to verify the result"
-    Suppose a developer asks the agent to replace all the buttons with components from the UI kit. Would that fix dialog B? The buttons already come from the library. Restore the primary action, button order and error placement, then test what happens after the user corrects the name.
+    Suppose a developer asks the agent to replace all the buttons with components from the UI kit. Would that fix dialog `B`? The buttons already come from the library. Restore the primary action, button order and error placement, then test what happens after the user corrects the name.
 
 ## Asking an agent to create a dialog that fits your application {#agent-ui-brief}
 
