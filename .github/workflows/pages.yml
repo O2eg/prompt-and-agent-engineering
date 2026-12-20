@@ -24,6 +24,8 @@ jobs:
           persist-credentials: false
       - name: Run textbook examples and compare results with the tables
         run: python3 -m unittest discover -s tests -p test_textbook_examples.py -v
+      - name: Test IndexNow selection and submission offline
+        run: python3 -m unittest discover -s tests -p test_indexnow.py -v
 
   upload:
     needs: verify-examples
@@ -53,3 +55,24 @@ jobs:
       - name: Deploy textbook editions
         id: deployment
         uses: actions/deploy-pages@v5
+
+  indexnow:
+    needs: deploy
+    # A rerun may follow a lost response from IndexNow. Avoid replaying the POST.
+    if: >-
+      github.repository == 'O2eg/prompt-and-agent-engineering' &&
+      github.ref == 'refs/heads/main' && github.event_name == 'push' &&
+      github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the published editions and notify IndexNow
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python3 tools/indexnow.py --since "$BEFORE" --submit
