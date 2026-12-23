@@ -10,7 +10,10 @@ In [RAG](#40-rag-retrieval-augmented-generation), you can search for documents b
 
 The search embedding model teaches how to place similar queries and fragments together in a vector space. To do this, a separate model is often used.
 
-Having the same number of coordinates doesn’t mean that the requests and documents are encoded in compatible spaces. Imagine that the new encoder simply swapped the positions of the two axes. The same text now has the vector `(0, 1)` instead of `(1, 0)`. If this text is presented as a request, and the new vector is compared with the old vector of the document, the angle between them will be 90 degrees. The cosine similarity will be equal to zero.
+!!! misconception "Common misconception"
+    “The new embedding model has the same dimensions, so we can reuse the old index without testing.”
+
+    Suppose the old encoder mapped both a query and a relevant document to `(1, 0)`. The new encoder swaps the two axes. The query now maps to `(0, 1)`, while the index still stores `(1, 0)` for the document. The vectors are 90° apart, so their cosine similarity drops from 1 to 0.
 
 When changing the embedding model, make sure to check the compatibility of the request and document encoders. Also, measure the Recall@k for requests with known relevant fragments. The sizes are taken from the model cards dated December 10, 2026.
 
@@ -49,7 +52,11 @@ In the process of finding the nearest neighbors, the system compares vectors. Fo
 
 ## 41b. Reranking and hybrid search {#41b-reranking}
 
-If unnecessary fragments end up in the top positions, or if the search misses certain items, it’s worth comparing two changes: re-ranking the items and adding a word-based search function.
+Suppose a customer searches by part number. Check first whether the part appears among the top 50 matches, then whether it makes the five products the customer sees.
+
+!!! distinction "Commonly confused terms"
+    - **Hybrid retrieval** combines candidates from different methods. An exact part number match can add a product that semantic search missed.
+    - **Reranking** reorders retrieved candidates. It helps when similar models outrank the desired product.
 
 ### Reranking {#41b-reranking-detail}
 
@@ -85,6 +92,10 @@ Hybrid search combines the results of vector-based and lexical searches. For exa
 
 **A2A (Agent2Agent)** - An open protocol for interaction between agents. For example, a support agent can send a task to another agent to clarify the retention period of an order. In A2A 1.0, the `Agent Card` describes the capabilities and a list of `supportedInterfaces`. Each interface specifies its address, protocol version, and other relevant information. The application that sends the task selects a compatible interface from the agent’s card. Even if the signature on the card is verified, the service still checks separately whether the requesting party has access to the task for a specific store. [Changes in A2A 1.0](https://a2a-protocol.org/latest/whats-new-v1/)
 
+!!! distinction "Commonly confused terms"
+    - **MCP** lets an agent application call a tool, for example to look up a pickup date by order number.
+    - **A2A** lets you delegate a task to another agent. Ask the pickup point’s agent whether it can extend the holding period. It decides what information to request and may call a tool via MCP.
+
 To find out what tasks the agent can perform, look for the `skills` field in its `Agent Card`. To check whether it supports streaming responses, see if `capabilities.streaming = true` is set. [Fields of the Agent Card](https://a2a-protocol.org/latest/specification/)
 
 !!! analogy "Everyday analogy"
@@ -92,7 +103,11 @@ To find out what tasks the agent can perform, look for the `skills` field in its
 
 ## Tracing a model call with OpenTelemetry {#otel-reference}
 
-**How to read the agent’s trace in OpenTelemetry.** Find one operator request and follow the steps of the agent within that request, including the calls to models and tools.
+The pickup example showed how to assemble a trace with OpenTelemetry. Now open a trace for one operator request. Find an agent step and use span fields to distinguish model calls from tool calls.
+
+!!! use-cases "When this helps"
+    - Find every model and tool call for one customer request in a saved trace.
+    - Locate the delayed step and the call that triggered it.
 
 | Field | What to check |
 | --- | --- |

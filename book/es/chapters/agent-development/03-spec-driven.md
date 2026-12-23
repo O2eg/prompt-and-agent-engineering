@@ -7,7 +7,9 @@ En el *desarrollo basado en especificaciones* (SDD), el equipo mantiene una desc
 
 **¿Qué se incluye en una especificación técnica?** Empieza indicando quién va a utilizar la función y qué podrían lograr. Especifica las entradas, los resultados esperados, los errores y las restricciones. Indica qué no está dentro del alcance del trabajo. Por ejemplo, se podría implementar la importación de archivos individuales antes de agregar la importación automática de todos los archivos en un directorio.
 
-Un requisito funcional define lo que el sistema debe hacer. En el caso de una importación que valida todo el archivo, se podría especificar: «Si incluso una sola fila es inválida, la base de datos no debe contener ningún registro nuevo». Un requisito no funcional, por otro lado, define una propiedad medible. Para definir una importación rápida, se deben especificar el tamaño del archivo, el entorno, las medidas y los límites de tiempo. Por ejemplo, en un entorno de prueba acordado, la importación de un archivo con 50 000 filas debe tomar como máximo 30 segundos desde la primera lectura hasta la confirmación del proceso de commit de la base de datos. Estos números ilustran cómo hacer que el acuerdo sea testable.
+!!! distinction "Conceptos que suelen confundirse"
+    - Un **requisito funcional** indica qué hará el sistema. Por ejemplo, si alguna fila del archivo es inválida, la importación no debe añadir ningún registro a la base de datos.
+    - Un **requisito no funcional** define una propiedad del funcionamiento del sistema. Para el rendimiento, indica tamaño del archivo, entorno, método de medición y límite. Por ejemplo, en el entorno acordado, importar el archivo de 50 000 filas debe tardar como máximo 30 segundos desde la primera lectura hasta confirmar la transacción en la base de datos.
 
 ## Una especificación breve para la búsqueda de pedidos {#agent-spec-example}
 

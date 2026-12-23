@@ -16,6 +16,11 @@ GBNF는 유효한 문자열을 기술합니다. 디코더는 생성된 접두사
 
 llama.cpp는 지원되는 JSON 스키마 하위 집합을 문법으로 변환합니다. 일부 제약 조건이 생략될 수 있습니다. 완료된 객체를 스키마에 대한 전체 검증기로 검증하세요. [llama.cpp의 JSON 스키마 지원](https://github.com/ggml-org/llama.cpp/blob/7de1119facdc7d8184594929e9182774beaf16c4/grammars/README.md#json-schemas--gbnf)
 
+!!! misconception "흔한 오해"
+    “JSON Schema 검증을 통과하면 분류가 맞다.”
+
+    스키마가 `positive`, `negative`, `neutral`을 허용한다고 합시다. “제품이 고장 나서 바로 반품했어요”에 `positive`를 붙여도 허용값 검사를 통과합니다. 레이블을 리뷰 내용과 대조해야 오류를 찾을 수 있습니다.
+
 이 예시에서는 세 가지 가능한 감정 레이블인 `positive`, `negative`, `neutral`과, `confidence`라는 숫자 필드가 필요한 별도의 분류 작업을 생각해보겠습니다. 파트 1에서 다루는 다섯 가지 레이블의 작업은 `mixed`를 포함하므로, 별도의 스키마가 필요합니다.
 
 ```json

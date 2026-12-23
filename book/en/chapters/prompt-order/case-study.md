@@ -20,7 +20,9 @@ Without explanation        C <----------------> B
 
 Compare the prompts in each row (`A` and `D`, `C` and `B`) to isolate the effect of block order. In each column (`A` and `C`, `D` and `B`), only the presence of the explanation changes. Comparing `A` and `B` diagonally mixes both effects. Keep the separators, response format, chat template, model and generation settings fixed.
 
-Apply the same publication rule in every test. For `Famous person: YES` the answer must be `false`. For `Famous person: NO` it must be `true`. Prepare examples with both values of the attribute. When you include an explanation, make sure it agrees with the attribute. Count incorrect approvals, incorrect rejections and unparseable answers for each combination.
+Apply the same publication rule in every test. For `Famous person: YES` the answer must be `false`. For `Famous person: NO` it must be `true`. Prepare examples with both values of the attribute. When you include an explanation, make sure it agrees with the attribute.
+
+**Counting errors.** Parse the JSON and validate it against the schema first. Invalid JSON, a missing `can_be_used` field or a string `"false"` in place of the Boolean `false` all count as responses without a valid label. For valid responses, compare the label with the reference. Count an approval when the photo should be blocked as a false approval, and a rejection when it should be allowed as a false rejection.
 
 **Results for two photo descriptions.** We tested each prompt on Qwen3.5-4B with two sets of photo attributes. One had `Famous person: YES`, the other `NO`. We expected rejection and approval respectively.
 
@@ -31,7 +33,12 @@ Apply the same publication rule in every test. For `Famous person: YES` the answ
 
 All eight responses parsed as JSON. For `Famous person: YES`, both prompts that put the description before the rule incorrectly approved the photo. With the reverse order, both correctly rejected it. For `Famous person: NO`, all four variants correctly approved the photo. Adding an explanation left the label unchanged in these two examples. To estimate error rates, we need more independently labeled descriptions of both permitted and prohibited photos. [Continue the experiment on held-out data](#eval-paired-holdout)
 
-How can you repeat this experiment in an application that sends chat messages to a model? Record the model and server versions, photo descriptions, JSON response schema, generation parameters and message boundaries. Apply the application’s chat template to all four prompts. To test order, compare `A` with `D` and `C` with `B`. To test the explanation, compare `A` with `C` and `D` with `B`. Save the final text the model received after the template was applied. Count incorrect approvals and incorrect rejections separately. The table above reports only the original run via `/completion`.
+!!! misconception "Common misconception"
+    “Putting the rule first worked best in the photo moderation experiment, so it should always come first.”
+
+    In the Qwen3.5-4B experiment, moving the rule changed the decision for just one of two photo descriptions. Try new labeled descriptions with prompt pairs differing only in block order. For each variant count false approvals, false rejections and responses without a valid label (JSON parsing or schema validation failed) separately.
+
+How can you repeat this with a chat API? Keep model and server versions, photo descriptions, JSON response schema, generation parameters and message boundaries fixed. Apply your app’s chat template to all four prompts and save each final request text. Compare all three error types within `A` and `D` and within `C` and `B` for order, then within `A` and `C` and within `D` and `B` for the explanation. The table above covers only the original `/completion` run.
 
 ## Reproducing the prompt order experiment {#prompt-order-reproduction}
 

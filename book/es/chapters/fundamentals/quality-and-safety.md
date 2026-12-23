@@ -5,28 +5,39 @@
 Una alucinación es una afirmación plausible que contradice los hechos o que atribuye algo a una fuente que nunca lo dijo. Un tono confiado no revela mucho sobre si esa afirmación es verdadera o no.
 
 !!! analogy "Analogía cotidiana"
-    Imagina que una línea en el libro de recetas se haya desvanecido. Alguien que está copiando la receta de memoria podría insertar una cucharadita convencional de sal en lugar de eso. La oración sigue pareciendo correcta, aunque en la receta original se trata de una cucharadita entera de sal. Puede verificar la cantidad consultando la copia de la receta que aún existe.
+    Imagina que se ha borrado una línea de una receta. Al copiarla de memoria escribes «una cucharadita de sal». Suena natural, pero la receta original solo pedía una pizca. Puedes verificar la cantidad en otra copia que se conserva.
 
-**¿Por qué sucede esto?** El modelo evalúa las posibles continuaciones del texto. Entre estas continuaciones, algunas son realmente incorrectas. La continuación que se seleccionará también depende de la forma en que el texto se decodifica.
+Para verificar un plazo de devolución, contrasta cada condición con la política vigente de la tienda. Consulta [grounding](#39-grounding){.term-link} para vincular afirmaciones con fuentes y [RAG](#40-rag-retrieval-augmented-generation){.term-link} para buscar documentos pertinentes.
 
-**Conexión con [Grounding](#39-grounding){.term-link} y [RAG](#40-rag-retrieval-augmented-generation){.term-link}:** Los principales métodos para manejar las alucinaciones.
+!!! misconception "Error frecuente"
+    «Con temperatura cero el modelo deja de alucinar».
+
+    En la configuración habitual de llama.cpp, la temperatura cero activa la selección voraz. En cada paso se elige el token con mayor puntuación final. El modelo puede repetir «30 días» aunque la tienda solo conceda 14 para devoluciones.
 
 ---
 
 ## 39. Cómo fundamentar las respuestas en fuentes {#39-grounding}
 
-El grounding consiste en respaldar las afirmaciones del modelo con fuentes que puedas consultar, como las políticas de la tienda o los registros de pedidos. Incluso con el documento delante, el modelo puede interpretarlo mal o añadir detalles por su cuenta. Comprueba qué pasaje respalda cada afirmación importante.
+El grounding vincula las afirmaciones de la respuesta con fuentes verificables, como una cláusula de la tienda o un registro de pedido.
 
 !!! analogy "Analogía cotidiana"
     Supongamos que el horario indica que el tren sale a las 18:20. Esto confirma el horario según el plan. Para la frase «el tren salió a tiempo», es necesario tener registro del momento real de la partida del tren. La referencia puede apuntar al tren correcto, pero esto sigue dejando la afirmación sin ninguna confirmación real.
 
-**Conexión con [RAG](#40-rag-retrieval-augmented-generation){.term-link}:** RAG es un método automatizado para el procesamiento de datos.
+Incluso con el documento, el modelo puede interpretarlo mal o añadir detalles. Verifica que la fuente respalde cada afirmación importante.
+
+!!! distinction "Conceptos que suelen confundirse"
+    - **[RAG](#40-rag-retrieval-augmented-generation){.term-link}** describe cómo la aplicación recupera documentos y pasa fragmentos al modelo.
+    - El **respaldo documental** se comprueba en la propia respuesta. Puedes contrastarla con un documento adjuntado por el usuario incluso sin búsqueda automática.
 
 ---
 
 ## 40. Generación aumentada por recuperación (RAG) {#40-rag-retrieval-augmented-generation}
 
 En la generación aumentada por recuperación (RAG, Retrieval-Augmented Generation), el buscador selecciona los materiales pertinentes y el generador los utiliza como contexto adicional. La búsqueda puede estar a cargo de un componente independiente de la aplicación.
+
+!!! use-cases "Cuándo te será útil"
+    - Conectar el asistente a una base interna para localizar los apartados del manual que responden a preguntas del personal.
+    - Responder según políticas de tienda que cambian con más frecuencia que el modelo.
 
 Cómo funciona la recuperación
 
@@ -40,6 +51,11 @@ Cómo funciona la recuperación
 - Al buscar «embeddings», el índice de vectores identifica los vectores de documentos que están cercanos al vector de consulta.
 - La ventana de contexto limita el número de fragmentos que pueden ser enviados a los modelos.
 - El chunking determina cómo el sistema divide los documentos en secciones.
+
+!!! misconception "Error frecuente"
+    «Al conectar la base de conocimientos, el asistente siempre responderá bien».
+
+    La búsqueda puede omitir el documento, devolver una versión antigua o perder una excepción. Incluso con el texto completo, el modelo puede aplicar mal la regla. Sigue la cita desde el documento hasta la respuesta como en el ejemplo siguiente.
 
 ---
 
@@ -79,6 +95,10 @@ Si la respuesta omite una cita importante, verifica cómo el sistema [divide el 
 ## 41. Cómo dividir documentos en fragmentos para la búsqueda {#41-chunking}
 
 Segmentación - división de documentos largos en segmentos más pequeños para su almacenamiento y recuperación en el sistema RAG.
+
+!!! use-cases "Cuándo te será útil"
+    - Investigar por qué se recupera una condición de devolución y se pierde la excepción del párrafo siguiente.
+    - Dividir un manual largo para que cada paso llegue al prompt con su advertencia.
 
 Las estrategias típicas incluyen: por párrafos, por un número fijo de tokens, basadas en la similitud semántica, o con superposición para preservar el contexto en los límites.
 
@@ -120,6 +140,10 @@ Después de que alguien pierda el acceso a un documento o este sea eliminado, la
 
 Salida estructurada: genera datos en un formato bien definido (JSON, XML, CSV, etc.), en lugar de texto sin formato.
 
+!!! use-cases "Cuándo te será útil"
+    - Pasar el resultado a un programa que solo admite etiquetas predefinidas.
+    - Extraer de un correo el número de pedido, la fecha y el importe para un formulario con campos de distintos tipos.
+
 Una [gramática GBNF](#4-grammar-gbnf) especifica qué caracteres pueden seguir en una respuesta. Se puede generar una gramática a partir del [subconjunto compatible con JSON Schema](#42-json-schema), que describe campos, tipos y restricciones. Sin embargo, un límite de tokens puede hacer que la respuesta sea más breve.
 
 Veamos cómo la aplicación maneja la solicitud del cliente para el pedido A-17. La aplicación espera un objeto JSON con un campo de texto llamado `number`. Veamos en qué etapa se detectará cada error.
@@ -132,14 +156,19 @@ Veamos cómo la aplicación maneja la solicitud del cliente para el pedido A-17.
 
 La respuesta esperada `{"number":"A-17"}` pasa todas las comprobaciones. Ahora, la aplicación puede verificar si existe algún pedido similar en la tienda seleccionada.
 
+!!! distinction "Conceptos que suelen confundirse"
+    - La **salida estructurada** define la forma de la respuesta. Por ejemplo, la aplicación lee el pedido en `number` y coteja el número con el mensaje del cliente.
+    - Una **llamada a herramienta** permite obtener información nueva o actuar. El modelo puede proponer ese mismo número como argumento de búsqueda. El estado se conoce al consultar el sistema de pedidos.
+
 ---
 
 ## 43. Cómo procesa la aplicación las llamadas del modelo a herramientas (function calling) {#43-tool-use-function-calling}
 
 El modelo puede sugerir la llamada a funciones externas, como la búsqueda en una base de datos, la ejecución de código o el envío de un correo electrónico. La decisión de ejecutar estas acciones es tomada por la propia aplicación.
 
-!!! analogy "Analogía cotidiana"
-    Imagina que un empleado de la tienda rellena una solicitud de devolución. En caja comprueban el recibo y la autorización, procesan la devolución y entregan un justificante. La llamada a una herramienta que propone el modelo equivale a la solicitud ya rellenada. Para saber si se hizo el reembolso, consulta el resultado que devuelve el sistema de caja.
+!!! use-cases "Cuándo te será útil"
+    - Consultar el estado actual del pedido mientras hablas con el cliente.
+    - Investigar por qué el asistente dice haber creado un ticket que no figura en el sistema de soporte.
 
 **Cómo funciona una llamada de herramienta**
 
@@ -148,6 +177,9 @@ El modelo puede sugerir la llamada a funciones externas, como la búsqueda en un
 3. La aplicación verifica los argumentos y los permisos del usuario. Por ejemplo, comprueba si se ha especificado el número de pedido, y si el operador tiene derecho a leer los pedidos de esta tienda. Si la verificación tiene éxito, la aplicación llama a una función.
 4. La aplicación devuelve al modelo el resultado de la función [en un mensaje aparte](#35-multi-turn-single-turn){.term-link}.
 5. El modelo genera una respuesta para el usuario.
+
+!!! analogy "Analogía cotidiana"
+    Imagina que un dependiente rellena una solicitud de reembolso. El cajero comprueba el recibo y la autorización, tramita el reembolso y emite un justificante. La llamada propuesta por el modelo se parece a la solicitud rellenada. El resultado de caja confirma si se efectuó el reembolso.
 
 ---
 
@@ -240,10 +272,14 @@ El **scaffold** es el código de la aplicación que conecta el modelo, las herra
 
 **Guardrails** - Se trata de verificaciones basadas en software que una aplicación realiza antes de enviar una solicitud al modelo, o después de recibir su respuesta.
 
-- **Límites de entrada** - filtrado de las solicitudes recibidas (bloqueo de las instrucciones peligrosas).
-- **Límites de salida** - Esto implica la verificación de la salida generada. Por ejemplo, incluye la eliminación de datos personales o la identificación de cualquier afirmación que no esté fundamentada.
+- Los **controles de entrada** revisan los datos recibidos. Por ejemplo, la aplicación elimina el teléfono del cliente si el modelo no lo necesita.
+- Los **controles de salida** revisan la respuesta generada. Por ejemplo, la aplicación coteja el reembolso anunciado con el importe devuelto por el sistema contable.
 
-Al evaluar un filtro de moderación, cuenta por separado las infracciones que deja pasar y los bloqueos injustificados. Cada vez que se invoca una herramienta, la aplicación debe comprobar si el usuario tiene permiso para realizar esa acción.
+!!! use-cases "Cuándo te será útil"
+    - Usar una consulta ficticia para comprobar si el teléfono llega al modelo externo.
+    - Derivar al operador las respuestas que prometan más de lo aprobado antes de enviarlas al cliente.
+
+Prueba dos respuestas para una misma solicitud. Si el servicio aprobó 900 rublos, ofrecer 900 debe superar el control del importe y ofrecer 990 debe derivar la respuesta al operador. Comprueba que el cliente no reciba la segunda antes de la decisión. La aplicación verifica los permisos para efectuar la operación en cada llamada.
 
 ---
 
@@ -266,7 +302,12 @@ Bloquear una reseña legítima es un falso positivo (FP). Dejar pasar una infrac
 - **Exhaustividad (recall).** De todas las infracciones, ¿cuántas detectó el filtro? Mira la fila «Infracciones». Detectó 8 de 10. La exhaustividad es `8 / (8 + 2) = 80%`.
 - **Exactitud (accuracy).** ¿En qué proporción de las decisiones acertó el filtro? Suma los aciertos de la diagonal y divide por el número total de reseñas. El resultado es `(8 + 86) / 100 = 94%`.
 
-Si el filtro permitiese todas las reseñas, aún tendría una exactitud del 90 %, pero su exhaustividad sería cero. Cuando hay pocas infracciones, la exactitud por sí sola apenas indica si el filtro las detecta.
+!!! misconception "Error frecuente"
+    «Un filtro que acierta en el 90 % de las reseñas detecta casi todas las infracciones».
+
+    Supón que 90 de 100 reseñas cumplen las normas y 10 las infringen. Publicarlas todas da 90 aciertos y deja pasar las 10 infracciones. La exactitud es del 90 % y la exhaustividad (recall) es `0 / 10 = 0 %`.
+
+Cuenta aparte las infracciones omitidas y los bloqueos indebidos. El filtro de la tabla dejó pasar dos infracciones y bloqueó cuatro reseñas válidas. Permitirlo todo evita los bloqueos indebidos pero deja pasar ocho infracciones más.
 
 !!! analogy "Analogía cotidiana"
     Imagina un autobús con 100 pasajeros. Diez viajan sin billete. El revisor señala a 12 personas. Ocho viajan sin billete y cuatro sí tienen un billete válido. Otros dos pasajeros sin billete pasan inadvertidos.
@@ -300,9 +341,13 @@ Si se pide traducir «Fermez le ticket» al inglés, la respuesta correcta es «
 
 ## 50. Intentos de eludir las restricciones del modelo (jailbreaks) {#50-jailbreak}
 
-El «jailbreak» es un intento deliberado de evitar las restricciones impuestas al configurar el modelo a través de [Alignment](#46-alignment){.term-link}, o al verificar las solicitudes y respuestas utilizando [Guardrails](#47-guardrails){.term-link}. El objetivo es obtener una respuesta no autorizada.
+Un jailbreak intenta obtener una respuesta prohibida por las reglas del modelo. Las restricciones pueden establecerse mediante la [alineación](#46-alignment){.term-link} del modelo o los [controles](#47-guardrails){.term-link} que revisan solicitudes y respuestas.
 
-**¿Qué relación tiene con la inyección de prompts?** Un jailbreak puede recurrir a la inyección de instrucciones. Se distingue por su objetivo, que es eludir las restricciones de seguridad del modelo. Tanto el entrenamiento para alinear su comportamiento como los controles de la aplicación ayudan a reducir este riesgo.
+!!! distinction "Conceptos que suelen confundirse"
+    - La **inyección de prompts** describe cómo una instrucción ajena altera la tarea. Por ejemplo, el asistente cambia el idioma del informe por orden de una reseña que solo debía resumir.
+    - El **jailbreak** describe el objetivo de eludir una restricción. Por ejemplo, el usuario intenta obtener una respuesta prohibida por el servicio.
+
+Un caso encaja en ambas categorías si se usa una instrucción externa para eludir una restricción. Registra el origen de la instrucción, la regla afectada y qué hizo finalmente la aplicación.
 
 ---
 

@@ -6,7 +6,7 @@
 - ¿Se han conservado las reglas para la publicación en el «request», así como todos los campos que describen la foto, después de aplicar la plantilla de chat y cortar la longitud del contenido?
 - ¿Cuando cambiaste el orden de los bloques en el prompt, el texto de los bloques, los separadores, los roles de los mensajes y el formato de las respuestas seguían siendo los mismos?
 - ¿Se han conservado las versiones del modelo y los tiempos de ejecución? ¿Se han conservado también los parámetros de decodificación y el conjunto de semillas para el muestreo aleatorio?
-- ¿Se han tenido en cuenta las respuestas que no pudieron ser procesadas como JSON, los permisos falsos y las prohibiciones falsas?
+- ¿Has contado por separado las aprobaciones indebidas, los rechazos erróneos y las respuestas sin etiqueta válida? El último grupo incluye errores de sintaxis JSON e incumplimientos del esquema. Si el esquema admite `null`, esa etiqueta indica revisión manual.
 - ¿Cuántas veces autorizó el sistema la publicación cuando debía solicitar una revisión manual? ¿Cuántas veces devolvió `null` pese a tener datos suficientes para decidir?
 - ¿El conjunto de pruebas incluye fotografías con una única base para la prohibición, sin ninguna característica de bloqueo, y con datos incompletos?
 - ¿Se indica cuántos ejemplos se usaron y cuál es el denominador de cada métrica? Repetir la generación con distintas semillas y la misma descripción permite medir la variación de las respuestas para esa foto concreta.

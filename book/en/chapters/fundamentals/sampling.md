@@ -17,12 +17,13 @@ In **random sampling**, the probability of selecting a particular token is deter
 
 ## How filters affect token selection {#sampling_1}
 
-When choosing the next token, each filter operates only on candidates who have passed the previous filters. For example, if Top-K has already reduced the list to five tokens, the next Top-P will only select from these five tokens.
+When choosing the next token, each filter operates only on candidates that passed the previous filters. For example, if Top-K has already reduced the list to five tokens, the next Top-P will only select from these five tokens.
 
-- **[Temperature](#21-temperature){.term-link}** - regulates the “contrast” of the distribution. It determines how sharply the leader separates itself from the rest of the group.
-- **[Top-K](#22-top-k){.term-link}** - retains up to K tokens with the highest scores.
-- **[Top-P](#23-top-p-nucleus-sampling){.term-link}** starts with the list having the lowest probability. This continues until the total mass reaches the threshold p (for example, 0.95).
-- **[Min-P](#24-min-p){.term-link}** - removes tokens whose probability is too low compared to the leader.
-- **[Repeat Penalty](#51-repeat-penalty){.term-link}** - Imposes a penalty on tokens that have already been encountered.
+!!! distinction "Commonly confused terms"
+    - **[Temperature](#21-temperature){.term-link}** changes the relative probabilities of remaining candidates. Lowering a positive temperature increases the leader’s advantage.
+    - **[Top-K](#22-top-k){.term-link}** caps the number of highest-scoring candidates. With `top_k = 3`, three of ten remain.
+    - **[Top-P](#23-top-p-nucleus-sampling){.term-link}** takes tokens in descending probability order until the sum reaches or exceeds the threshold. At 0.9, a single token with probability 0.95 suffices. For ten equally likely tokens, nine remain (`9 × 0.1 = 0.9`).
+
+Other controls include [Min-P](#24-min-p){.term-link}, which filters low probabilities relative to the leader, and [Repeat Penalty](#51-repeat-penalty){.term-link}, which changes scores for previously seen tokens.
 
 Next, you can [compare two orders of filters](#91), or [proceed to create the prompt](#task-acceptance).

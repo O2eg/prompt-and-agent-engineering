@@ -2,7 +2,7 @@
 
 Una gramática GBNF restringe la forma de una respuesta. En cada paso, el decodificador solo considera aquellos tokens que pueden extender el prefijo existente, sin violar la gramática. Puedes trazar el diagrama en papel. Para ejecutar el experimento, necesitarás un [muestreo de solicitud y un servidor local](#104-json-gbnf).
 
-Supongamos que, de acuerdo con la gramática, `code` puede ser `red` o `blue`. La puntuación numérica de un token antes de que se convierta en una probabilidad se llama logit. Supongamos que el valor más alto de logit es para el token `green`. La gramática excluirá este token. Un algoritmo voraz elegirá el token con el valor logit más alto entre los tokens permitidos.
+Supongamos que la gramática solo admite `red` y `blue` como valores de `code`. La puntuación de un token antes de convertirla en probabilidad se llama logit. Si el token con el logit más alto inicia la palabra `green`, la gramática lo descarta. La decodificación voraz elige el token con el logit más alto entre los candidatos permitidos.
 
 ```text
 root ::= "{\"code\":\"" ("red" | "blue") "\"}"
@@ -10,7 +10,7 @@ root ::= "{\"code\":\"" ("red" | "blue") "\"}"
 
 Lee la regla `root` de izquierda a derecha. Primero, es necesario escribir `{"code":"`, luego elegir `red` o `blue`, y finalmente añadir `"}`. El símbolo `|` separa las opciones. Los caracteres `\"` dentro de la regla indican que el guion cerrado debe incluirse en el resultado. Por lo tanto, el resultado sería `{"code":"blue"}`.
 
-En una sola línea, se verifica la elegibilidad cada vez que se añade un token, teniendo en cuenta los símbolos ya asignados y los procesos de tokenización. La probabilidad de seleccionar una palabra completa puede depender de varios factores. Tanto la selección voraz como el muestreo aleatorio ordinario no examinan todo el árbol de respuestas posibles.
+Al generar una cadena de texto JSON, el decodificador comprueba si la gramática permite añadir cada nuevo token, teniendo en cuenta los caracteres ya emitidos y la división del texto en tokens. La probabilidad de una palabra completa puede depender de varios pasos. Ni la decodificación voraz ni el muestreo aleatorio ordinario exploran todo el árbol de continuaciones posibles.
 
 ```text
 salida hasta ahora: {"code":"

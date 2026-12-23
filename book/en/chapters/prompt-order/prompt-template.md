@@ -6,7 +6,7 @@ In the experiment with prompts `A` through `D`, permission to publish a photo de
 2. If there’s no known violation but a required attribute is unknown, return `null`. The application sends the photo and the available information to a moderator for review.
 3. If all required attributes are known and none rules out publication, return `true`.
 
-Update the response schema before trying the template. In the [two-input example](#103-classification-gbnf-json-schema), `can_be_used` has type `boolean`. That schema would rule out `null` even when the instructions call for human review.
+Update the response schema before trying the template. In the [example with two possible decisions](#103-classification-gbnf-json-schema), `can_be_used` has type `boolean`. That schema excludes `null` even when the instructions call for human review.
 
 ```text
 ## TASK

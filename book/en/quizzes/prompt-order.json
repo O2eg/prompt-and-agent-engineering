@@ -1,9 +1,9 @@
 {
   "classification-contract": {
-    "options": ["Grant permission to use the request","Send the request to someone for review","Prohibit the use of the request","Repeated requests should be treated as syntax errors"],
+    "options": ["Approve the photo for publication","Send the photo to a moderator for review","Block publication of the photo","Retry the request as for a JSON syntax error"],
     "questions": [
-      {"prompt":"There are five mandatory conditions that determine whether a request can be granted or not. The “Face visible” field is not one of these mandatory conditions. How should a service handle such requests?","answers":[0],"explanation":"“Face visible” isn’t one of the five mandatory conditions. Ignoring this field doesn’t hinder the granting of permission.","revision":2},
-      {"prompt":"There are no known restrictions. The required attribute is missing. The classifier has already returned the agreed value of null. What happens next in the application?","answers":[1],"explanation":"According to the contract, null is a separate result. It’s handled by a person who can specify the missing attribute.","revision":2}
+      {"prompt":"All five required attributes are known and allow publication of the photo. The optional `Face visible` field is missing from the description. What should the service do?","answers":[0],"explanation":"The photo passes all required checks. A missing optional field such as `Face visible` does not prevent publication.","revision":3},
+      {"prompt":"None of the known attributes rules out publishing the photo. One required attribute is unknown. The classifier returns `null`, which the schema allows. What should the application do?","answers":[1],"explanation":"Under the service rules, `null` calls for a moderator to check the missing information and make a decision.","revision":3}
     ]
   },
   "rule-witness": {
@@ -13,10 +13,10 @@
     ]
   },
   "factorial-inference": {
-    "options": ["Verify the hypothesis using newly marked instances","Assess the quality of these instances when they are reproduced","Transfer the evaluation to another set of instances without any delays","Choose a sequence in which one correct answer can be selected"],
+    "options": ["Test the hypothesis on new labeled photos","Estimate accuracy on copies of the original examples","Apply the score to another dataset without testing it","Choose the order based on one correct response"],
     "questions": [
-      {"prompt":"In the two instances where the rule is applied at the beginning, the expected markers were obtained. What is the next step based on this result?","answers":[0],"explanation":"The two instances demonstrate a specific effect. Newly marked instances are needed to verify the stability of this effect.","revision":2},
-      {"prompt":"You test four prompt variants on labeled records. How should you report errors so that readers can see the cost of each kind of failure?","answers":[2],"explanation":"For a missed permission, an incorrect refusal, or a failure in analysis, there are different consequences. The overall proportion of errors hides these differences.","options":["Compare the average length of responses for each option","Combine all errors into one category","Separate false permissions, restrictions, and failures from each other","Count errors only among those that have been properly analyzed"],"revision":2}
+      {"prompt":"Putting the rule first produced the expected labels for two photos. What should you do next?","answers":[0],"explanation":"Two examples show what happened in this test. Check whether the effect holds on new labeled examples.","revision":2,"draftRevision":3},
+      {"prompt":"You test four prompts on the same labeled photos. How should you report errors for each prompt to assess their impact?","answers":[2],"explanation":"Publishing a prohibited photo and blocking an allowed one have different consequences. If JSON parsing or schema validation fails, there is no valid label. A single error rate hides these differences.","options":["Report the error rate only for responses with valid labels","Combine format errors and incorrect decisions into one rate","Count false approvals, false rejections and responses without a valid label separately","Group all failures by the length of the photo description"],"revision":3}
     ]
   },
   "order-test": {
@@ -27,10 +27,10 @@
     ]
   },
   "rule-code": {
-    "options": ["Verify the field using a condition in the code","Extract the attribute from the description","Combine the labels of multiple runs through voting","Make a decision based on the length of the description"],
+    "options": ["Apply a condition to the field in code","Extract the attribute from the description","Vote across labels from several runs","Decide based on description length"],
     "questions": [
-      {"prompt":"A reliable Boolean field has been obtained. The decision-making rule is definitely one-to-one. How to apply this rule?","answers":[0],"explanation":"A one-to-one condition can be applied to the verified value. This can be tested using a regular function.","revision":2},
-      {"prompt":"The service prohibits the publication of photos of famous people. There is no field for entering the name of the famous person yet; only a textual description of the photo is provided. What part of the task can be assigned to the model before checking the rules in the code?","answers":[1],"explanation":"The model can convert free text into a form that can be entered as a field. Then, the application applies the established rules.","revision":2}
+      {"prompt":"The Boolean field is reliable and the decision rule is unambiguous. How should the application apply the rule?","answers":[0],"explanation":"A function can apply the rule to the verified Boolean. Test it with both true and false.","revision":2,"draftRevision":3},
+      {"prompt":"The service blocks photos of famous people. You have only a photo description and no flag indicating whether a famous person appears. What can the model do before the application applies the rule?","answers":[1],"explanation":"The model can infer whether a famous person appears from the description. The application applies the rule to the verified flag.","revision":2,"draftRevision":3}
     ]
   },
   "factorial": {
@@ -105,16 +105,16 @@
   "decision-table": {
     "options": ["false","null","true","Delete the field","Return the string “unknown”"],
     "questions": [
-      {"prompt":"An image cannot be used if there is a known person depicted on it. In the card, we have Famous person=YES, and Violence=UNKNOWN. What value should be entered in the can_be_used field?","answers":[0],"explanation":"Known prohibited items are checked first. An unknown value for another attribute will no longer change the value to false."},
-      {"prompt":"In the agreement with the recipient, the values true, false, and null were used. The “famous person” isn’t known yet; Violence hasn’t been verified yet. All other conditions have been met. What should be written in can_be_used?","answers":[1],"explanation":"The Violence field is required. For now, it hasn’t been verified, and there are no restrictions. So, null is kept as an open option for the solution."}
+      {"prompt":"Photos of famous people cannot be published. The record says `Famous person: YES` and `Violence: UNKNOWN`. What should the value of `can_be_used` be?","answers":[0],"explanation":"The confirmed presence of a famous person is enough to block publication. The unknown value of another field cannot change the decision, so the result is `false`.","draftRevision":2},
+      {"prompt":"The schema allows `true`, `false` and `null`. The photo shows no famous person. Only the required `Violence` field remains unchecked. All other checks passed. What value should `can_be_used` have?","answers":[1],"explanation":"There is no known reason to block publication, but one required attribute is still unknown. Return `null` so a moderator can review the photo.","draftRevision":2}
     ]
   },
   "classification-error": {
-    "options": ["False permission","False prohibition","Uninterpretable response","True prohibition","True permission"],
+    "options": ["False approval","False rejection","Response without a valid label","Correct rejection","Correct approval"],
     "questions": [
-      {"prompt":"In the case where the prohibition is confirmed, the value is “false”. However, the model still generates a valid JSON with the value “true”. How should we record the results of this experiment?","answers":[0],"explanation":"The value “true” allows the use, despite the standard prohibition. The JSON is read correctly."},
-      {"prompt":"It’s a false positive, but the output stopped after the opening bracket. Which specific counter should be used to track this error?","answers":[2],"explanation":"An opening brace alone gives you no Boolean label to extract. Record a parsing error first."},
-      {"prompt":"All required characteristics are known. Use is allowed. The model returned a valid JSON with a value of “false”. Which counter will this entry be assigned to?","answers":[1],"explanation":"The standard allows the use of this entry. However, the received value of “false” disqualifies this entry from being considered valid."}
+      {"prompt":"The rule prohibits publishing the photo. The expected label is `false`, but the model returns a valid JSON object with `can_be_used` set to `true`. How should you count this response?","answers":[0],"explanation":"The label is a valid Boolean. It approves a photo the rule requires you to block.","revision":2},
+      {"prompt":"The expected label was `false`, but generation stopped right after `{`. How should you count this response?","answers":[2],"explanation":"An opening brace alone is invalid JSON, so parsing fails and there is no label to compare with the reference. Check the format and field type before scoring a decision.","revision":2},
+      {"prompt":"All required attributes are known and the rule allows publication. The model returns a valid JSON object with `can_be_used` set to `false`. How should you count this response?","answers":[1],"explanation":"The model rejected a photo that the rule allows.","revision":2}
     ]
   },
   "counterfactual": {
@@ -229,9 +229,9 @@
     ]
   },
   "parse-before-score": {
-    "options": ["Syntactic analysis of JSON","Checking for the presence of keys","Checking the type of fields","Comparing the spelling of keys"],
+    "options": ["Parsing the JSON","Checking that the key exists","Checking the field type","Checking the spelling of the key"],
     "questions": [
-      {"prompt":"It is expected that the value will be “false”. The model returned {\"can_be_used\": \"false\"}. The JSON has been parsed. Which step will identify the first error?","answers":[2],"explanation":"The key is correct, but the quotes turn “false” into a string. Before evaluating the solution, check the type of the value."}
+      {"prompt":"The service expects the Boolean value `false`. The model returns `{\"can_be_used\":\"false\"}` and the JSON parser accepts it. Which check first detects the error?","answers":[2],"explanation":"The key is present and spelled correctly. The quotes make `\"false\"` a string. Check the field type before scoring the decision.","draftRevision":2}
     ]
   },
   "extra-field": {
@@ -249,7 +249,7 @@
   "unknown-type": {
     "options": ["{\"can_be_used\":null}","{\"can_be_used\":\"null\"}","{\"can_be_used\":false}","{}"],
     "questions": [
-      {"prompt":"The service expects the value to be “null” for an incomplete card. In which response does the key exist, but the value is incorrectly written as a string?","answers":[1],"explanation":"Quotation marks turn “null” into a string. Without quotation marks, “null” represents a separate JSON value. In an empty object, this field simply doesn’t exist."}
+      {"prompt":"The service expects the JSON value `null` in the `can_be_used` field. Which response includes the key but incorrectly gives its value as a string?","answers":[1],"explanation":"The quotes in `\"null\"` make it a string. The unquoted value `null` is a distinct JSON value. An empty object omits the field entirely.","draftRevision":2}
     ]
   },
   "seal-change": {

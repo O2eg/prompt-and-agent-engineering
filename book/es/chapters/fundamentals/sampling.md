@@ -19,10 +19,11 @@ En **muestreo aleatorio**, la probabilidad de seleccionar un determinado token s
 
 Al elegir el siguiente token, cada filtro solo opera sobre aquellos candidatos que hayan pasado los filtros anteriores. Por ejemplo, si Top-K ya ha reducido la lista a cinco tokens, el siguiente Top-P solo seleccionará de entre estos cinco tokens.
 
-- **[Temperatura](#21-temperature){.term-link}** - regula cuánto se concentra la probabilidad en los tokens con mayor puntuación.
-- **[Top-K](#22-top-k){.term-link}** - Retiene hasta K tokens con las puntuaciones más altas.
-- **[Top-P](#23-top-p-nucleus-sampling){.term-link}** - recorre los tokens de mayor a menor probabilidad y conserva los primeros hasta que su probabilidad acumulada alcanza o supera el umbral p (por ejemplo, 0.95).
-- **[Min-P](#24-min-p){.term-link}** - descarta los tokens cuya probabilidad queda por debajo de una fracción de la probabilidad máxima.
-- **[Penalización por repetición](#51-repeat-penalty){.term-link}** - reduce la puntuación de los tokens que ya han aparecido.
+!!! distinction "Conceptos que suelen confundirse"
+    - La **[temperatura](#21-temperature){.term-link}** cambia las probabilidades relativas de los candidatos restantes. Bajarla manteniéndola positiva amplía la ventaja del líder.
+    - **[Top-K](#22-top-k){.term-link}** limita el número de candidatos con mejor puntuación. Con `top_k = 3` quedan tres de diez.
+    - **[Top-P](#23-top-p-nucleus-sampling){.term-link}** toma los tokens en orden decreciente de probabilidad hasta alcanzar o superar el umbral. Con 0,9 basta uno de probabilidad 0,95. Si los diez son equiprobables quedan nueve (`9 × 0,1 = 0,9`).
+
+[Min-P](#24-min-p){.term-link} descarta tokens con poca probabilidad relativa al líder y [Repeat Penalty](#51-repeat-penalty){.term-link} modifica la puntuación de los tokens ya vistos.
 
 A continuación, puede [comparar dos tipos de filtros](#91), o [proceder a crear el prompt](#task-acceptance).

@@ -170,6 +170,29 @@ class KnowledgeChecks(unittest.TestCase):
                     scope = self.page.locator(f'[id="{section}"]').locator("..")
                     expect(scope.locator("mark.search-highlight").first).to_be_visible()
 
+    def test_search_keeps_experiment_conditions_and_tracing_guidance_reachable(self):
+        page = self.page
+        search = page.locator("#documentationSearch")
+        for language in ("ru", "en", "es", "ko", "zh"):
+            with self.subTest(language=language):
+                page.goto(f"{self.base}/{language}/book.html")
+                search.fill("can_be_used")
+                rule = page.locator('[id="1-llm"]').locator("..")
+                expect(rule.locator("mark.search-highlight").first).to_be_visible()
+                for value in ("YES", "NO", "True", "False"):
+                    self.assertIn(value, rule.inner_text())
+                search.fill("n_ctx_slot")
+                slots = page.locator('[id="81"]').locator("..")
+                expect(slots.locator("table mark.search-highlight")).to_be_visible()
+                self.assertIn("--ctx-size 8192 --parallel 2", slots.inner_text())
+                self.assertIn("8642541", slots.inner_text())
+                search.fill("OpenTelemetry")
+                trace = page.locator("#observability-trace").locator("..")
+                expect(trace.locator("mark.search-highlight").first).to_be_visible()
+                trace.locator('a[href="#langsmith-data"]').click()
+                for flag in ("LANGSMITH_HIDE_INPUTS=true", "LANGSMITH_HIDE_OUTPUTS=true"):
+                    expect(trace.get_by_text(flag, exact=True)).to_be_visible()
+
     def test_research_link_leaves_book_open_at_the_original_section(self):
         article = "https://aclanthology.org/2024.tacl-1.9/"
         self.page.context.route(article, lambda route: route.fulfill(body="Test article"))
@@ -304,6 +327,27 @@ class KnowledgeChecks(unittest.TestCase):
                            "agent-growth-migration"], routes)
         for edition in editions[1:]:
             self.assertEqual(edition, editions[0])
+
+    def test_agent_map_fills_available_width_in_all_editions(self):
+        page = self.page
+        for language in ("ru", "en", "es", "ko", "zh"):
+            page.goto(f"{self.base}/{language}/book.html#vi")
+            catalog = page.locator("#app .topic-catalog")
+            for width, stacked in ((1537, False), (320, True)):
+                with self.subTest(language=language, width=width):
+                    page.set_viewport_size({"width": width, "height": 900})
+                    first, second = catalog.locator(".topic-column").evaluate_all(
+                        "columns => columns.map(el => el.getBoundingClientRect().toJSON())"
+                    )
+                    self.assertAlmostEqual(first["width"], second["width"], delta=1)
+                    if stacked:
+                        self.assertGreaterEqual(second["top"], first["bottom"])
+                    else:
+                        self.assertAlmostEqual(first["top"], second["top"], delta=1)
+                    header = catalog.locator(":scope > .admonition-title").bounding_box()
+                    self.assertAlmostEqual(first["left"], header["x"], delta=1)
+                    self.assertAlmostEqual(second["right"], header["x"] + header["width"], delta=1)
+                    self.assertTrue(catalog.evaluate("el => el.scrollWidth <= el.clientWidth"))
 
     def test_agent_map_groups_keep_links_reachable_during_and_after_search(self):
         page = self.page
@@ -473,6 +517,76 @@ class KnowledgeChecks(unittest.TestCase):
             editions.append(sections)
         for edition in editions[1:]:
             self.assertEqual(edition, editions[0])
+
+    def test_topic_notes_keep_icons_and_explanations_during_search(self):
+        page = self.page
+        samples = {
+            "principle": "agent-repo-instructions",
+            "result-check": "agent-portable-workflow",
+            "analogy": "11-context-window",
+            "use-cases": "10-kv-cache",
+            "distinction": "37-prompt-caching",
+            "misconception": "38-hallucination",
+        }
+        titles = {
+            "ru": ("Инженерный принцип", "Как проверить результат", "Бытовая аналогия",
+                   "Когда вам это пригодится", "С чем легко перепутать", "Распространённое заблуждение"),
+            "en": ("Engineering principle", "How to verify the result", "Everyday analogy",
+                   "When this helps", "Commonly confused terms", "Common misconception"),
+            "es": ("Principio de ingeniería", "Cómo comprobar el resultado", "Analogía cotidiana",
+                   "Cuándo te será útil", "Conceptos que suelen confundirse", "Error frecuente"),
+            "ko": ("엔지니어링 원칙", "결과 확인 방법", "일상 속 비유",
+                   "이럴 때 유용합니다", "혼동하기 쉬운 개념", "흔한 오해"),
+            "zh": ("工程原则", "如何验证结果", "生活中的类比", "什么时候用得上", "容易混淆的概念", "常见误解"),
+        }
+        baseline = None
+        for language, labels in titles.items():
+            page.goto(f"{self.base}/{language}/book.html#10-kv-cache")
+            # Compare the section, kind, order and list length of every translated note.
+            layout = page.locator("#app .use-cases, #app .distinction, #app .misconception").evaluate_all(
+                """boxes => boxes.map(box => [
+                    box.parentElement.firstElementChild.id, box.className, box.querySelectorAll('li').length
+                ])"""
+            )
+            if baseline is None:
+                baseline = layout
+            self.assertEqual(layout, baseline, language)
+            search = page.locator("#documentationSearch")
+            icons = set()
+            for (kind, section), title in zip(samples.items(), labels, strict=True):
+                with self.subTest(language=language, kind=kind):
+                    boxes = page.locator(f"#app .admonition.{kind}")
+                    self.assertGreater(boxes.count(), 0)
+                    self.assertEqual(boxes.locator(".admonition-title").all_text_contents(),
+                                     [title] * boxes.count())
+                    has_list = kind in {"use-cases", "distinction"}
+                    body = "ul > li" if has_list else "p:not(.admonition-title)"
+                    counts = boxes.evaluate_all(
+                        "(boxes, selector) => boxes.map(box => box.querySelectorAll(selector).length)", body
+                    )
+                    if kind == "misconception":
+                        # Keep each quoted claim with a single explanation, even in search results.
+                        self.assertEqual(counts, [2] * len(counts))
+                    else:
+                        self.assertGreaterEqual(min(counts), 2 if has_list else 1)
+                    self.assertTrue(boxes.evaluate_all(
+                        "boxes => boxes.every(box => box.scrollWidth <= box.clientWidth)"
+                    ))
+                    sample = page.locator(f'[id="{section}"]').locator("..").locator(f".{kind}")
+                    search.fill(title)
+                    heading = sample.locator(".admonition-title")
+                    expect(heading.locator("mark.search-highlight")).to_be_visible()
+                    expect(sample.locator(body).last).to_be_visible()
+                    icon = heading.evaluate("el => getComputedStyle(el, '::before').maskImage")
+                    self.assertIn("data:image/svg+xml", icon)
+                    if kind == "result-check":
+                        self.assertTrue(heading.evaluate("""el =>
+                            getComputedStyle(el, '::before').backgroundColor ===
+                            getComputedStyle(el.parentElement).color"""))
+                    icons.add(icon)
+                    search.clear()
+                    expect(page.locator("body.search-active")).to_have_count(0)
+            self.assertEqual(len(icons), len(samples), language)
 
     def test_agent_principles_lead_to_practice_and_checks_in_all_editions(self):
         baseline = None
@@ -832,6 +946,35 @@ class KnowledgeChecks(unittest.TestCase):
         self.assertEqual(dialog.locator("input:checked").count(), 0)
         self.assertEqual(dialog.locator(".knowledge-result[data-result]").count(), 0)
         expect(page.locator("#mistakesTotal")).to_have_text("3")
+
+    def test_moderation_quizzes_keep_credit_and_ignore_old_label_choices(self):
+        page = self.page
+        page.goto(f"{self.base}/ru/book.html")
+        page.evaluate("""() => {
+            const prefix = 'prompt-and-agent-engineering:knowledge:v1:';
+            const save = (id, answers) => localStorage.setItem(prefix + id,
+                JSON.stringify({passed: true, answers}));
+            save('2', {'factor-pair.1': [1], 'factorial.2': [1, 2], 'classification-error.1': [0],
+                'factorial-inference.1-v2': [0], 'factorial-inference.2-v2': [2]});
+            save('6_1', {'classification-error.1': [0], 'classification-error.2': [2],
+                'parse-before-score.1': [2], 'classification-error.3': [1]});
+            save('11_1', {'decision-table.1': [0], 'unknown-type.1': [1],
+                'classification-contract.1-v2': [0], 'classification-contract.2-v2': [1]});
+            save('14-', {'reproduce.1-v2': [0, 1], 'release-checklist-case.1-v2': [0],
+                'classification-error.2': [2]});
+        }""")
+        for language in ("ru", "en", "es", "ko", "zh"):
+            page.goto(f"{self.base}/{language}/book.html")
+            for section in ("2", "6_1", "11_1", "14-"):
+                expect(page.locator(f'[id="{section}"].topic-learned')).to_have_count(1)
+        page.evaluate("""() => localStorage.setItem('prompt-and-agent-engineering:knowledge:v1:2',
+            JSON.stringify({answers: {'factorial-inference.2-v2': [2], 'factor-pair.1': [1]},
+                graded: ['factorial-inference.2-v2']}))""")
+        page.reload()
+        page.locator('[id="2"]').locator("..").locator(":scope > .knowledge-panel .knowledge-action").click()
+        dialog = page.locator("#knowledgeDialog")
+        expect(dialog.locator('[data-ref="factorial-inference.2-v3"] input:checked')).to_have_count(0)
+        expect(dialog.locator('[data-ref="factor-pair.1"] input:checked')).to_have_count(1)
 
     def test_local_quiz_revision_drops_old_drafts_and_shares_matching_editions(self):
         page = self.page

@@ -7,6 +7,10 @@ Supongamos que una aplicación móvil comienza a fallar en el proceso de compila
 
 Dale al agente el comando de compilación, la versión del compilador, el primer fragmento del registro que ayude a explicar el error y la ruta al registro completo. Indica también la última versión que compilaba sin errores. Los datos que conviene añadir dependen de la hipótesis. Si sospechas que dos dependencias son incompatibles, comparte los archivos con las versiones de los paquetes. Si el error está en el código generado, muestra el esquema de entrada y el comando que generó el código.
 
+!!! distinction "Conceptos que suelen confundirse"
+    - El **tamaño de la ventana de contexto** limita la información disponible en una llamada. Compáralo con la entrada actual más el espacio para responder.
+    - El **consumo de tokens por tarea** suma todas las llamadas. Enviar el mismo registro cinco veces puede caber en cada ventana y aun así elevar mucho el coste.
+
 ## Cómo calcular el presupuesto de tokens de una llamada al modelo {#agent-context-window}
 
 El agente cliente prepara una nueva entrada para cada llamada al modelo. Instrucciones, descripciones de herramientas, historial de conversaciones, archivos de origen y resultados de las herramientas pueden ocupar espacio en la ventana de contexto del modelo. Deja también espacio para la respuesta. En este ejemplo, el modelo tiene una ventana compartida de 16 384 tokens, y el cliente envía toda la información sin acortarla automáticamente.
@@ -46,6 +50,11 @@ Si la investigación se divide entre diferentes agentes, entonces cada agente de
     **Calcula cuánto espacio necesitará el siguiente paso y qué partes de la conversación aún importan.** Un buen momento para compactar es al final de una etapa, cuando puede resumir los hallazgos en unas pocas líneas y el siguiente paso traerá una gran cantidad de nuevo código o salida de prueba.
 
 Si el cliente del agente admite `/compact`, escribe el comando en el chat. El cliente resume el historial que enviará al modelo en las llamadas siguientes e intenta conservar los datos esenciales de la tarea en curso. Algunos clientes lo hacen automáticamente cuando la ventana de contexto está a punto de llenarse. Lo que se conserva depende del cliente. Anota de antemano las restricciones importantes en un archivo del proyecto.
+
+!!! use-cases "Cuándo te será útil"
+    - Hacer sitio para comparar dos versiones de una API conservando las conclusiones de un registro de compilación largo.
+    - Decidir si basta un resumen del chat cuando aún necesitas líneas exactas de dos registros para probar una hipótesis.
+    - Averiguar por qué tras cada compactación el agente vuelve a llenar la ventana con los mismos datos.
 
 **Ejemplo con el registro de construcción.** El agente ha determinado en qué etapa se detuvo la construcción de la biblioteca del cliente. Ahora, es necesario comparar dos versiones de la descripción de la API. Después de varias llamadas, el historial ha crecido hasta 8 000 tokens. Supongamos que, después de comprimir los datos, solo quedan 1 000 tokens. En este ejemplo educativo, las instrucciones y los fragmentos de código necesarios se mantienen intactos.
 

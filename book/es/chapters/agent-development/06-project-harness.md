@@ -5,6 +5,11 @@
 
 El entorno de trabajo del agente (*harness*) conecta el modelo con las herramientas y los resultados de sus operaciones. El cliente del agente envía instrucciones al modelo, proporciona acceso a los comandos disponibles, solicita permisos y devuelve los resultados. Desde la perspectiva del proyecto, uno determina dónde encontrar el código, cómo construir la aplicación, en qué datos se debe probarla, y cómo distinguir entre éxitos y fracasos.
 
+!!! use-cases "Cuándo te será útil"
+    - Preparar la primera ejecución de las comprobaciones en una copia de trabajo limpia.
+    - Averiguar por qué las pruebas pasan para el desarrollador y el agente se detiene antes de la primera.
+    - Permitir que el agente reproduzca un fallo con datos de prueba sin acceso a la base de producción.
+
 ```{.text .ascii-diagram role="img" aria-label="El cliente transmite la tarea, las reglas y la habilidad seleccionada al modelo. Las herramientas proporcionan acceso limitado a los archivos y a las órdenes."}
 Tarea      Reglas del proyecto   Habilidad elegida
    |              |                    |
@@ -84,9 +89,11 @@ En `src/importers/AGENTS.md`, se pueden especificar las reglas para un determina
 
 Si el agente considera constantemente que tu hipótesis es un requisito obligatorio, entonces añade [la regla para verificar las restricciones antes de la implementación](#agent-spec-challenge). Especifica [qué hacer en caso de que la solicitud se repita](#agent-design-evidence). Por ejemplo, si solicitas un nuevo análisis del archivo en el código relacionado con la ventana de importación, debes recordarle al agente que realice un análisis unificado en `src/importers/`. Además, determina qué datos faltan, para que puedan ser mostrados en la ventana.
 
-Las instrucciones largas son difíciles de mantener. Si la preparación de los datos de prueba requiere tiempo para ser explicada, y solo es importante para las comprobaciones de importación, entonces se debe vincular ese procedimiento desde el archivo raíz. Una procedimiento repetible, con condiciones claras sobre cuándo ejecutarla, es un buen candidato para ser considerado como una [habilidad](#agent-skills). Se deben incluir comprobaciones obligatorias antes de la fusión en el proceso de integración continua.
+!!! distinction "Conceptos que suelen confundirse"
+    - Una **regla de proyecto en `AGENTS.md`** fija un requisito para el repositorio o paquete. Por ejemplo, todos los importadores del editor deben usar el mismo analizador de formato.
+    - Una **[habilidad del agente](#agent-skills)** describe el procedimiento de una tarea. Al añadir un formato, el agente prepara un archivo dañado, comprueba el rechazo al leerlo y compara el documento abierto antes y después del intento de importación.
 
-Si cambias el comando de compilación, actualiza las instrucciones en el mismo cambio. Si el proyecto ya lo define en un script, enlaza ese script. Cuando se copian los pasos en varios sitios, las copias suelen acabar dando instrucciones distintas.
+Si preparar datos ocupa una página y solo sirve para comprobar la importación, enlaza el procedimiento desde las reglas del proyecto. Integra en CI las comprobaciones obligatorias antes de fusionar. Si el comando ya figura en un script, remite a él. Las copias mantenidas por separado acaban divergiendo.
 
 !!! result-check "Cómo comprobar el resultado"
     Abre una conversación nueva y pide al agente que encuentre el archivo dañado y te diga con qué comando comprobar la importación. Compara lo que encuentra al empezar desde la raíz del proyecto y desde el directorio del importador. En el ejercicio de pedidos puedes comprobar si localiza [el comando para reproducir el fallo](#agent-first-run) y [el que ejecuta las pruebas](#agent-script-parity).

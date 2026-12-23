@@ -1,15 +1,15 @@
 # Cómo medir la calidad de las respuestas en detalle {#eval-statistics}
 
-Utiliza esta sección para evaluar la fiabilidad de la comparación de prompts, elegir una métrica para la generación de códigos o decidir qué respuestas requieren revisión humana. En el [ejemplo con 100 incidencias](#eval-paired-holdout), el nuevo prompt corrigió 15 respuestas y introdujo 5 errores. La ganancia neta fue de 10 puntos porcentuales.
+Utiliza esta sección para evaluar la fiabilidad de una comparación de prompts, elegir una métrica para la generación de código o decidir qué respuestas requieren revisión humana. En el [ejemplo con 100 consultas](#eval-paired-holdout), el nuevo prompt corrigió 15 errores e introdujo 5. La exactitud subió 10 puntos porcentuales.
 
 **¿Qué tan estable es esa estimación?** Supongamos que probaste los nuevos y los antiguos prompts en los mismos 100 incidencias de clientes. Cada incidencia proporciona un par de resultados. ¿El modelo respondió correctamente con el prompt antiguo? ¿Respondió correctamente con el nuevo prompt?
 
-En el bootstrap pareado, elige una incidencia al azar, anota los resultados de ambos modelos para esa incidencia y devuélvela al conjunto antes de volver a elegir. Haz 100 extracciones. Una incidencia puede aparecer varias veces y otras pueden no aparecer. Calcula la diferencia de exactitud en esa muestra. El código siguiente repite el procedimiento 10 000 veces y estima un intervalo de confianza del 95 % a partir de los percentiles de las diferencias obtenidas.
+En el bootstrap pareado, elige una consulta al azar, anota los resultados de ambos prompts para esa consulta y devuélvela al conjunto antes de volver a elegir. Haz 100 extracciones. Una consulta puede aparecer varias veces y otras pueden no aparecer. Calcula la diferencia de exactitud en esa muestra. El código siguiente repite el procedimiento 10 000 veces y estima un intervalo de confianza del 95 % a partir de los percentiles de las diferencias obtenidas.
 
 !!! analogy "Analogía cotidiana"
     Imagina una caja con 100 cartas. Cada carta muestra dos puntuaciones para la misma obra, una según el sistema de puntuación antiguo y otra según el nuevo sistema. Saquen una carta, anoten ambas puntuaciones y vuelvan a colocarla en su lugar. Repitan este proceso hasta que hayan realizado 100 sacadas. Algunas cartas aparecerán varias veces, mientras que otras no aparecerán en absoluto. Las dos puntuaciones siempre permanecen juntas.
 
-**Para esta práctica**, utiliza la [tabla de comparación que contiene dos prompts, cada uno con 100 solicitudes](#eval-paired-holdout). En 70 solicitudes, ambos prompts dieron respuestas correctas. En otras 10 solicitudes, ambos prompts cometieron errores. Estas 80 solicitudes no contribuyeron en nada a la diferencia de resultados. En las 20 solicitudes restantes, el nuevo prompt corrigió 15 errores y añadió 5 respuestas correctas. Guarda el código como `bootstrap.py`, y ejecuta `python3 bootstrap.py`. Todos los datos ya están incluidos en el código; se utiliza la biblioteca estándar de Python 3.12.
+**Para esta práctica.** Usa la [comparación de dos prompts en las mismas 100 consultas](#eval-paired-holdout). Ambos acertaron en 70 y fallaron en 10. Esas 80 consultas aportan cero a la diferencia. En las otras 20, el prompt nuevo corrigió 15 errores y convirtió 5 aciertos en errores. Guarda el código como `bootstrap.py` y ejecuta `python3 bootstrap.py`. Incluye todos los datos y solo requiere la biblioteca estándar de Python 3.12.
 
 ```python
 from random import Random
@@ -120,6 +120,10 @@ Guarda [la versión en formato prompt](#58-prompt-versioning){.term-link} junto 
 ## Cómo comprobar la calibración del clasificador y decidir cuándo pedir ayuda a una persona {#calibration-abstention}
 
 Supongamos que un clasificador devuelve `{"label":"allow","confidence":0.95}`. El campo pasa la validación del esquema. ¿Qué significa 0.95? Antes de tratarlo como la probabilidad de una decisión correcta, compara las puntuaciones en ese rango con la fracción de decisiones correctas en un conjunto de datos etiquetado por separado. Esto comprueba **calibración**. También puede obtener una puntuación de la logprobs de las etiquetas. [Probabilidad de Next-Token](#20-token-probability-log-probability) te dice qué tan probable es una continuación. Para ver qué tan bien predice la puntuación la corrección, se necesita evidencia empírica.
+
+!!! use-cases "Cuándo te será útil"
+    - Medir cuántas veces acierta el clasificador cuando declara un 95 % de confianza.
+    - Fijar un umbral de derivación al operador y estimar el volumen de revisión manual.
 
 Imagina que clasificas 100 solicitudes. La tabla las agrupa según el valor de `confidence` que devuelve el modelo. A partir de estos resultados de ejemplo, vamos a elegir el umbral de confianza a partir del cual la aplicación aceptará una respuesta automáticamente.
 

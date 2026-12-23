@@ -6,6 +6,10 @@ En su primer paso, empieza por [Comparación de dos versiones de un prompt](#eva
 
 Un modelo de razonamiento puede utilizar tokens adicionales para los pasos intermedios antes de producir una respuesta final. Lo que la aplicación puede ver depende de la API del servicio. Por ejemplo, en modo de pensamiento, la API de DeepSeek devuelve `reasoning_content` y `content` por separado. Otras API pueden devolver solo la respuesta o incluir un breve resumen del razonamiento. [DeepSeek API modo de pensamiento](https://api-docs.deepseek.com/guides/thinking_mode/) y [razonamiento en la API de OpenAI](https://developers.openai.com/api/docs/guides/reasoning/).
 
+!!! use-cases "Cuándo te será útil"
+    - Averiguar por qué se cobraron más tokens de los que aparecen en una respuesta breve.
+    - Medir cuánto tarda en aparecer la respuesta visible si el servicio envía antes el razonamiento intermedio.
+
 Si la API devuelve resultados intermedios y la respuesta final en campos separados, lee el JSON del campo que contiene la respuesta final (por ejemplo, `content`). Para evaluar la latencia, mida el tiempo que el usuario tarda en esperar que se devuelva esa respuesta específica.
 
 ### Cómo fijar un presupuesto de tokens de razonamiento {#51-thinking-budget}
@@ -91,7 +95,7 @@ Agrupar las incidencias casi idénticas antes de dividir los datos
 Reserva --> comparar A y B con las mismas incidencias
 ```
 
-**Comparación de parejas.** Enviar la misma modelo para la solicitud de cada cliente dos veces: con las versiones antiguas y nuevas del prompt. Mantener las configuraciones del modelo iguales para ambas solicitudes. Para cada solicitud, comparar ambas respuestas con la referencia. Decidir de antemano cómo manejar las respuestas que el programa no pudo interpretar adecuadamente. En la tabla de entrenamiento, esto se considera un error. De 100 solicitudes independientes, cada solicitud se colocará en una sola fila de la tabla.
+**Comparación pareada.** Envía cada consulta al mismo modelo dos veces, una con el prompt anterior y otra con el nuevo. Mantén la misma configuración y compara cada respuesta con la referencia. Decide de antemano cómo puntuar las respuestas que el programa no pueda interpretar. En este ejemplo cuentan como errores. Cada una de las 100 consultas independientes se contabiliza en una sola fila de la tabla.
 
 | Resultados para dos preguntas relacionadas con la misma incidencia. | Número de incidencias | Cambio en las respuestas correctas |
 | --- | ---: | ---: |
@@ -100,7 +104,12 @@ Reserva --> comparar A y B con las mismas incidencias
 | El nuevo prompt corrigió un error. | 15 | +15 |
 | El nuevo «prompt» introdujo un error. | 5 | −5 |
 
-De las 100 solicitudes, el modelo que utilizó el antiguo prompt procesó correctamente `70 + 5 = 75`. Con el nuevo prompt, se obtuvo el resultado `70 + 15 = 85`. La tasa de exactitud aumentó del 75 % al 85 %, lo que significa un incremento de **10 puntos porcentuales**. Vale la pena discutir los cinco errores nuevos por separado. Incluso con este aumento en la exactitud, es posible que el número de respuestas incorrectas siga superando el límite establecido en los [criterios de aceptación](#task-acceptance).
+De 100 consultas, el prompt anterior acertó `70 + 5 = 75` y el nuevo `70 + 15 = 85`. La exactitud subió del 75 % al 85 %, una mejora de **10 puntos porcentuales**.
+
+!!! misconception "Error frecuente"
+    «Diez aciertos más significan que el nuevo prompt corrigió exactamente diez errores».
+
+    Supón que el nuevo prompt corrige 15 errores y añade 5 en las mismas 100 consultas. La ganancia neta es de `15 − 5 = 10` aciertos. Examina los cinco errores nuevos. En moderación, las aprobaciones indebidas podrían superar el límite del [criterio de aceptación](#task-acceptance).
 
 **Recorrido rápido · 2/5** · [Descubre dónde desapareció ese pasaje →](#rag-evidence)
 
@@ -131,6 +140,10 @@ Primero, decide qué constituye la respuesta correcta. Para la etiquetación de 
 
 Puedes pedirle a un modelo de lengua extranjera, como ChatGPT o Claude, que evalúe una respuesta. Dale al juez la pregunta original, la respuesta que se está revisando, los hechos relevantes y una escala de puntuación para la evaluación. Pídele que aplique esa escala y explica su veredicto. Esto te permite comparar las respuestas del mismo modelo bajo diferentes prompts.
 
+!!! use-cases "Cuándo te será útil"
+    - Comparar respuestas que admiten muchas formulaciones y para las que la coincidencia literal aporta poco.
+    - Enviar a revisión humana las respuestas en las que el juez detecte contradicciones entre lo prometido al cliente y el registro del pedido.
+
 **Fuentes de sesgo en la evaluación de respuestas**
 
 - **Parcialidad en la expresión de las respuestas.** Un juez puede preferir una respuesta más larga, incluso cuando esta no aporta ninguna información útil.
@@ -151,6 +164,10 @@ Puedes pedirle a un modelo de lengua extranjera, como ChatGPT o Claude, que eval
 ## 54. Cómo afecta la posición de los datos relevantes a la respuesta (Lost in the Middle) {#54-lost-in-middle}
 
 En el estudio *Lost in the Middle*, los investigadores cambiaron la posición del documento relevante en una tarea de preguntas y respuestas y la del par buscado en una tarea de consulta por clave. En varios modelos, situar la información en medio de una entrada larga redujo la exactitud. La magnitud del efecto dependía del modelo y de la tarea. Estas mediciones no bastan para atribuir el efecto a cabezas de atención concretas. [Liu et al., Lost in the Middle](https://aclanthology.org/2024.tacl-1.9/)
+
+!!! use-cases "Cuándo te será útil"
+    - Averiguar por qué el modelo acierta con un documento y falla al añadir otros.
+    - Probar si influye el orden de los fragmentos recuperados cuando todos caben en la solicitud.
 
 **Cómo probar su canal de procesamiento RAG.** Toma una pregunta con una respuesta conocida, junto con un conjunto de documentos, donde solo un documento contiene la respuesta. Coloca el documento que contiene la respuesta al principio, luego a media lista, y finalmente al final de la lista de documentos en el prompt. Mantén la pregunta en la misma posición relativa a la lista de documentos. Repite este proceso con varias preguntas y contextos diferentes. Verifica si cada opción encaja dentro del rango de respuestas posibles, y compara la proporción de respuestas correctas para cada posición. Para organizar las instrucciones en el clasificador, se necesita un [experimento separado](#2).
 
@@ -208,6 +225,10 @@ En un libro de gran tamaño, incluso los resúmenes de los capítulos pueden no 
 
 En esta aplicación, los costes dependen de la tarifa, la longitud de la entrada y la salida, el número de intentos en la caché, y el número de llamadas repetidas. Es conveniente comparar el coste de una sola tarea exitosa.
 
+!!! distinction "Conceptos que suelen confundirse"
+    - El **coste por llamada** incluye procesar una solicitud y generar la respuesta.
+    - El **coste por tarea resuelta** incluye los intentos fallidos. Repetir llamadas a un modelo barato puede encarecer la solución aceptada.
+
 ### Cómo reducir el coste de las llamadas al modelo {#56-cost-optimization}
 
 Considera la entrada y la salida por separado, según la tarifa elegida para el modelo. Si el proveedor considera la presencia de tokens de caché o tokens de razonamiento por separado, utiliza la información detallada sobre el consumo proporcionada en la respuesta de la API.
@@ -248,7 +269,12 @@ Compara los costes de resolver un problema utilizando los [modelos alternativos]
 
 ## 57. Cómo elegir un modelo para tu tarea {#57-model-selection}
 
-Uno de los errores más comunes que cometen los ingenieros de prompt es utilizar el modelo más potente para todas las tareas. Esto resulta costoso y lento, y a menudo no conduce a ninguna mejora en la calidad del resultado. Elegir un modelo es una decisión de ingeniería, y debe existir un claro equilibrio entre los pros y los contras.
+Antes de elegir modelo, define qué aceptarás en cada etapa. Para clasificar correos puede bastar con identificar el tema. Responder a una reclamación puede exigir además localizar la cláusula contractual y justificar la decisión.
+
+!!! misconception "Error frecuente"
+    «Conviene usar el modelo más potente en todas las etapas».
+
+    Supón que dos modelos clasifican el correo igual de bien y el más caro interpreta mejor los contratos. Prueba a usarlo solo para reclamaciones. Compara errores, tiempo de respuesta y coste en todo el correo.
 
 ### Cómo comparar modelos con tus propios datos {#57-decision-framework}
 
@@ -275,7 +301,11 @@ Empieza por abordar los requisitos necesarios de la aplicación. Por ejemplo, si
 
 Supongamos que el martes cambiaste las instrucciones del modelo. El viernes recibiste una queja relacionada con la respuesta dada el lunes. Basándose en el texto actual de las instrucciones, es difícil determinar qué regla se aplicó en el momento de la solicitud. Guarda cada versión revisada del prompt bajo un identificador separado y regístrala en el registro de llamadas. Así, podrás encontrar la versión anterior de las instrucciones, comparar las revisiones y, si es necesario, volver a la versión funcional.
 
-**La versión de la plantilla y la solicitud real.** Una sola plantilla con el campo `{question}` sirve para muchas preguntas. Para reproducir una solicitud concreta necesitas los valores que se insertaron, el texto utilizado, los fragmentos recuperados de los documentos y el modo en que se ensamblaron los mensajes. Decide de antemano qué datos se pueden guardar y cómo se restringirá el acceso. Si solo puedes guardar el identificador de la plantilla, indica qué parte de la solicitud has logrado reconstruir.
+!!! distinction "Conceptos que suelen confundirse"
+    - La **versión de la plantilla** identifica la instrucción vigente al enviar la solicitud. Una versión puede recibir miles de valores de `{question}`.
+    - La **solicitud real** incluye los valores sustituidos, el historial usado y los fragmentos recuperados. Para reproducirla también necesitas el orden de los mensajes.
+
+Define qué puedes guardar y cómo limitar el acceso. Si solo conservas el ID de plantilla, indica qué parte de la solicitud pudiste reconstruir.
 
 ### Registros de prompts y comprobaciones en CI/CD {#58-prompt-registry}
 
@@ -301,6 +331,10 @@ El nombre del modelo puede ser un alias que apunte a distintas versiones con el 
 ## 59. Cómo gestionar los fallos en llamadas al modelo y elegir una alternativa {#59-error-handling}
 
 Imagina que el comprador ve el mensaje «No se puede obtener el estado del pedido». Para elegir la siguiente acción, la aplicación necesita saber dónde falló la solicitud y si el servicio ya ha completado la operación.
+
+!!! distinction "Conceptos que suelen confundirse"
+    - Un **reintento** da otra oportunidad al mismo servicio. Por ejemplo, se vuelve a consultar el estado del pedido tras un corte breve.
+    - Una **alternativa (fallback)** cambia el procedimiento. Si falla la consulta del estado actual, la aplicación puede ofrecer contacto con un operador.
 
 ### Cuándo reintentar la solicitud y qué comunicar al usuario {#59-retry-patterns}
 
@@ -331,18 +365,32 @@ Supongamos que un cliente pregunta sobre el momento de recogida del producto, y 
 
 El elemento `s1` abarca toda la solicitud. Los tres elementos secundarios se refieren a él. El más largo, `s3`, tarda 310 milisegundos en completarse. Esos 310 milisegundos ya están incluidos en los 360 milisegundos totales de la solicitud. Para determinar la causa del resultado incorrecto, es necesario analizar cada uno de los elementos.
 
-- **s2. Obtención de las políticas de entrega y recogida.** La herramienta `lookup_policy` encontró `P1@v3` y `P2@v4` en el índice `i7`. Solo `P1@v3`, que se refería a la entrega por mensajero, quedó incluida en el prompt.
-- **s3. Generación.** La aplicación utilizó prompt `pickup-v3` y la revisión del modelo `m2`. La llamada utilizó 260 tokens de entrada y 18 tokens de salida. El primer token llegó después de 140 ms y la generación terminó normalmente.
+- **s2. Búsqueda de condiciones de entrega y recogida.** La herramienta `lookup_policy` encontró `P1@v3` y `P2@v4` en el índice `i7`.
+- **s3. Generación.** Solo llegó al modelo `P1@v3` sobre plazos de mensajería. Con el prompt `pickup-v3` y la revisión `m2` hubo 260 tokens de entrada y 18 de salida. El primero llegó en 140 ms y la generación terminó normalmente.
 - **s4. Verificación de la respuesta.** El JSON coincide con el esquema establecido, pero la fuente `P1@v3` cubre los aspectos relacionados con la entrega por mensajero, y el cliente preguntó sobre la recolección del producto. La aplicación envía la respuesta a un operador para que verifique el plazo límite para la recolección.
 
-El modelo terminó dentro del presupuesto de tokens. El buscador encontró en `P2@v4` el fragmento sobre el plazo de recogida del pedido, pero se descartó al preparar el contexto. Con esta traza puedes repetir la selección de documentos con un ejemplo sin datos identificativos y [comprobar la fuente](#rag-evidence). El código HTTP 200 por sí solo apenas te habría dado pistas. Si el sistema vuelve a intentar una llamada en producción, registra un identificador por intento. Guarda solo los atributos necesarios y define quién puede consultar esos registros y durante cuánto tiempo se conservarán. [Trazas, métricas y registros en OpenTelemetry](https://opentelemetry.io/docs/concepts/observability-primer/)
+El modelo terminó dentro del límite. La búsqueda encontró `P2@v4` sobre el plazo de conservación en el punto de recogida, pero se perdió al montar el contexto. La traza permite reproducir la selección con datos anonimizados y [contrastar la respuesta con la fuente](#rag-evidence). El estado HTTP 200 no basta para ello.
 
 **Qué medir en el conjunto de solicitudes.** Si sube el percentil 95 del tiempo hasta el primer token (p95 de TTFT), ha aumentado el tiempo de espera que marca el umbral del 5 % de las solicitudes más lentas. Si crece la proporción de respuestas truncadas, investiga por qué termina la generación. Si en una muestra etiquetada baja la proporción de respuestas respaldadas por las fuentes, ha empeorado la calidad. Cada indicador tiene su propio denominador y puede variar por razones distintas. Compara los valores anteriores y posteriores al lanzamiento, separando los resultados por modelo y por versión del prompt y del índice.
 
 !!! analogy "Analogía cotidiana"
     **Rastreo de un paquete.** Para un solo paquete, se puede saber qué almacén lo recibió, a dónde fue y dónde se confundió la dirección del destino. Eso es un rastro. En todos los paquetes, se pueden contar los envíos retrasados y aquellos que llegan a direcciones incorrectas. Si el camión llega a tiempo, pero a una dirección equivocada, un camión más rápido no ayudará en nada.
 
-Si tal rastro es recopilado por OpenTelemetry, [verifique que los campos del modelo y de la herramienta coincidan con los especificados en el acuerdo de GenAI](#otel-reference).
+**Cómo reunir spans de varios servicios en una traza.** Supón que un servicio busca documentos y otro llama al modelo. ¿Cómo saber qué llamadas corresponden a una misma solicitud del cliente?
+
+**OpenTelemetry (OTel)** es un conjunto abierto de especificaciones, bibliotecas y herramientas para recoger y transmitir datos sobre el funcionamiento de una aplicación. Esa telemetría incluye [trazas, métricas y registros](https://opentelemetry.io/docs/concepts/observability-primer/). Con OpenTelemetry puedes seguir una solicitud por ambos servicios.
+
+1. Integra las bibliotecas de OpenTelemetry en la aplicación y en ambos servicios. Propaga los ID de la traza y del span actual en las cabeceras HTTP para que cada servicio cree un span hijo en la misma traza.
+2. En la búsqueda, añade al span `s2` los ID recuperados (`P1@v3`, `P2@v4`). Al llamar al modelo, registra en `s3` los que entraron en el prompt (solo `P1@v3`). Las duraciones por sí solas no revelan la pérdida.
+3. Envía los spans a un sistema de almacenamiento y consulta de trazas como Jaeger. Abre la traza por `trace_id` y compara las listas. Puedes hacerlo sin textos de documentos ni datos del cliente.
+
+Registra también el ID de cada intento al reintentar. Limita el acceso a las trazas y define su plazo de conservación.
+
+**Por qué usamos OpenTelemetry.** Un servicio en Python y otro en Go pueden compartir reglas, incluidas las [convenciones para nombrar campos](#otel-reference) de llamadas al modelo y a herramientas. Si envías los spans a través de OpenTelemetry Collector, normalmente basta reconfigurar el Collector para cambiar de destino compatible sin tocar el código de los servicios.
+
+**Alternativas a OpenTelemetry para trazas.** Si ya usas Datadog, puedes integrar las bibliotecas de Datadog APM. Para seguir los pasos del agente en Python, aplica el decorador `@traceable` de LangSmith a las funciones de búsqueda y llamada al modelo. [Revisa qué registra el decorador](#langsmith-data) antes de usar datos reales.
+
+<span id="langsmith-data"></span>**Qué registra LangSmith.** Con las trazas activadas, `@traceable` puede guardar argumentos y resultados, incluida la pregunta del cliente y los documentos recuperados. Si solo necesitas los ID de fragmentos, configura `LANGSMITH_HIDE_INPUTS=true` y `LANGSMITH_HIDE_OUTPUTS=true` antes de arrancar la aplicación. Envía los ID permitidos aparte como metadatos. Prueba con un pedido ficticio. Verifica que la traza exportada incluya ambas listas de ID y omita la pregunta y los textos. Revisa también metadatos y mensajes de error.
 
 ### Cómo desplegar un asistente de IA y cuándo volver a la versión anterior {#production-rollout}
 
@@ -359,6 +407,10 @@ Un rollback afecta las llamadas futuras. Si el agente envió una solicitud de cr
 ## 60. Cómo conectar herramientas mediante el protocolo MCP (Model Context Protocol) {#60-mcp}
 
 MCP (Model Context Protocol) define el intercambio de mensajes entre aplicaciones y servidores. El cliente lee un **recurso** (por ejemplo, un documento), inserta parámetros en la **plantilla de prompt**, o llama a **herramientas** (por ejemplo, para buscar algo en un calendario).
+
+!!! use-cases "Cuándo te será útil"
+    - Conectar la búsqueda de documentación del proyecto a varios clientes de agentes compatibles con MCP.
+    - Decidir cómo dar acceso al agente a una referencia de comandos y a la ejecución de pruebas.
 
 ### Arquitectura de MCP {#60-mcp-architecture}
 

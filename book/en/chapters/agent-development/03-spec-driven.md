@@ -7,7 +7,9 @@ In *spec-driven development* (SDD), the team maintains a written description of 
 
 **What goes into a technical specification?** Start with who will use the feature and what they should be able to accomplish. Specify the inputs, expected result, errors and constraints. State what falls outside the scope of the task. For example, you could ship single-file import before adding automatic import of every file in a directory.
 
-A functional requirement defines what the system must do. For an import that validates the entire file, you might specify “If even one row is invalid, the database must contain no new records.” A nonfunctional requirement specifies a measurable property. To define a fast import, specify the file size, environment, measurement and time limit. For example, in an agreed test environment, importing a reference file with 50,000 rows must take at most 30 seconds from the first read to confirmation of the database commit. The numbers illustrate how to make the agreement testable.
+!!! distinction "Commonly confused terms"
+    - A **functional requirement** states what the system does. For example, if any row is invalid, importing the file must add no records to the database.
+    - A **nonfunctional requirement** defines a property of the system’s operation. For performance, specify file size, environment, timing method and limit. For example, in the agreed test environment, importing 50,000 reference rows must take at most 30 seconds from first read to confirmation of the database commit.
 
 ## A short specification for order lookup {#agent-spec-example}
 

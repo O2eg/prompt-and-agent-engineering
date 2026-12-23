@@ -1,5 +1,11 @@
 # 6. Límites de longitud y condiciones de parada {#6}
 
+La generación puede terminar al elegir el modelo un token de fin, detectar el servidor una cadena de parada o agotarse el límite de tokens nuevos. El motivo determina qué revisar primero.
+
+!!! use-cases "Cuándo te será útil"
+    - Averiguar por qué la generación de JSON se detuvo a mitad de una cadena.
+    - Evitar mostrar el siguiente turno del usuario si el modelo empieza a escribirlo.
+
 | Parámetro | Tipo | Finalidad |
 | --- | --- | --- |
 | `n_predict` | int | Número máximo de tokens que se generarán |
@@ -13,7 +19,9 @@ El servidor verifica si existe una secuencia de «stop» **después** de que gen
 
 **Cómo seleccionar la línea de parada.** Por ejemplo, `"\n\nUser:"` es adecuado si indica el inicio de la próxima repetición y no aparece en el contenido de la respuesta. Se pueden utilizar tres barras invertidas para terminar el proceso de generación tan pronto como se abra el bloque de código. Si quieres usar un marcador separado para indicar el final del bloque, selecciónelo por separado y prueba su funcionamiento con el código de ejemplo.
 
-El motor de inferencia reconoce los tokens especiales de fin de secuencia o de generación (EOS/EOG). Si incluyes la cadena `"</s>"` en la lista `stop`, el servidor busca esos caracteres literales en el texto.
+!!! distinction "Conceptos que suelen confundirse"
+    - El entorno de ejecución reconoce el **token de fin (EOS/EOG)** por su ID.
+    - El servidor busca la **cadena de parada** en el texto. Por ejemplo, `"</s>"` en `stop` indica esos cuatro caracteres, que pueden llegar en varios tokens.
 
 **¿Cómo podemos averiguar por qué el servidor dejó de generar respuestas?** En la respuesta proveniente del endpoint nativo `/completion`, busca el campo llamado `stop_type`.
 

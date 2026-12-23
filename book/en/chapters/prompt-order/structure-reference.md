@@ -32,7 +32,7 @@ The conditions “show all products available” and “hide products without a 
 
 The phrase “hide the product if possible without a certificate” leaves room for exceptions. If there are no exceptions in this case, then write the exact condition: “Return `display = false` when `Certification = NONE`.” Also, specify the behavior in cases where the status is unknown.
 
-In the instructions, it is possible for the developer to [make the opposite mistake](#agent-design-brief). “If there is no certificate, hide the product” defines the behavior of the program. “Add a certificate check to each screen” also specifies where to write the code. If the location for the check has not been selected yet, ask the agent to find a common rule for selecting products and determine which screens use this rule.
+When you give a coding agent instructions, you can also [specify the implementation too early](#agent-design-brief). “Hide products that lack a certificate” describes the required behavior. “Add a certificate check to every screen” also dictates where the code goes. If you have not decided where to run the check, ask the agent to find the shared product filter and identify which screens use it.
 
 ## Which decoding settings to compare after a classification error {#8-sampling}
 

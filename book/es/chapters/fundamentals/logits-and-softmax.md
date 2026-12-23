@@ -4,12 +4,16 @@
 
 Después de las [capas de atención](#8-attention-self-attention) y otras transformaciones, el modelo tiene una representación de la última posición. Utiliza esta representación para calcular los **logits**, que son puntuaciones numéricas para cada token del vocabulario.
 
-Con un vocabulario de 32 000 tokens, el modelo produce 32 000 logits en cada paso de generación. Los logits pueden ser negativos. Por ejemplo, dadas las puntuaciones de -1 y -4, el modelo favorece al primer token.
+Un modelo con 32 000 tokens en el vocabulario genera 32 000 logits en cada paso.
+
+!!! distinction "Conceptos que suelen confundirse"
+    - Un **logit** puntúa un candidato antes de calcular probabilidades. Puede ser negativo. Con −1 y −4 gana el primer token.
+    - La **probabilidad** depende también de los demás candidatos. Tras aplicar softmax, dos tokens con logits iguales reciben ½ cada uno. Si son cuatro, cada uno recibe ¼.
+
+[Softmax](#softmax) convierte logits finito en probabilidades que suman 1 y preserva la clasificación de los candidatos. Durante la generación, [temperatura](#21-temperature), [sesgo de logits](#71-logit-bias) y [Sanciones de repetición](#51-repeat-penalty) pueden cambiar el logits ellos mismos. La configuración determina [El orden de las operaciones](#12-sampler-chain).
 
 !!! analogy "Analogía cotidiana"
     Imagina un panel de jueces que anota puntuaciones de 9.5, 3.2 y -1.7. Ya se puede adivinar quién está por delante. Para elegir al ganador al azar, basándose en estas puntuaciones, primero es necesario convertir los mismos en probabilidades.
-
-[Softmax](#softmax) convierte logits finito en probabilidades que suman 1 y preserva la clasificación de los candidatos. Durante la generación, [temperatura](#21-temperature), [sesgo de logits](#71-logit-bias) y [Sanciones de repetición](#51-repeat-penalty) pueden cambiar el logits ellos mismos. La configuración determina [El orden de las operaciones](#12-sampler-chain).
 
 ## Cómo convierte softmax las puntuaciones de los tokens en probabilidades {#softmax}
 

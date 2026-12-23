@@ -7,6 +7,10 @@ Suppose a mobile application build starts failing in CI after a compiler upgrade
 
 Give the agent a command to execute, the version of the compiler, the first relevant piece of error information, and the path to the complete log file. Also, specify which versions of the build process were still carried out. The subsequent context depends on the hypothesis. For incompatible dependencies, files with the versions of the packages are needed. For errors in the generated code, it’s useful to see the input scheme and the command used for generation.
 
+!!! distinction "Commonly confused terms"
+    - **Context window size** limits the information available in one model call. Compare it with current input size plus room for the answer.
+    - **Token usage per task** adds up across calls. An agent sending the same log five times can stay within the window every time while driving up costs.
+
 ## Budgeting tokens for a single model call {#agent-context-window}
 
 The agent client assembles a new input for every model call. Instructions, tool descriptions, conversation history, source files and tool results can all occupy space in the model’s context window. Leave room for the response as well. In this example, the model has a shared window of 16,384 tokens and the client sends the full history without automatically shortening it.
@@ -46,6 +50,11 @@ If the research is divided among different agents, then each agent should be giv
     **Estimate how much room the next step will need and which parts of the conversation still matter.** A good time to compact is at the end of a stage, when you can summarize the findings in a few lines and the next step will bring in a lot of new code or test output.
 
 In agents that support the command `/compact`, this command is entered in the dialog with the agent. The client compresses the history for subsequent model calls, while preserving the essential information about the current task. In some clients, this happens automatically as the window is filled with data. The exact content of the saved history depends on the client. Important restrictions should be noted in the project file in advance.
+
+!!! use-cases "When this helps"
+    - Make space to compare two API versions while keeping findings from a long build log.
+    - Decide whether a summary can replace the chat when testing a hypothesis still requires exact lines from two logs.
+    - Find out why the agent refills the window with the same data after each compaction.
 
 **Example with the build log.** The agent has determined at which stage the client library stopped building. Now, you need to compare two versions of the API description. After several calls, the history has grown to 8,000 tokens. Suppose, after compacting, only 1,000 tokens remain. In this educational example, the instructions and necessary code snippets are preserved intact.
 

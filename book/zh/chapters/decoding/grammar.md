@@ -16,6 +16,11 @@ GBNF 描述了哪些字符串是有效的。解码器会记录生成的前缀与
 
 llama.cpp 能够将 JSON Schema 中的有效部分转换为语法结构。不过，在这个过程中可能会有一些限制被忽略。请使用 JSON Schema 提供的验证工具来确认生成的结果是否有效。[llama.cpp 对 JSON Schema 的支持](https://github.com/ggml-org/llama.cpp/blob/7de1119facdc7d8184594929e9182774beaf16c4/grammars/README.md#json-schemas--gbnf)
 
+!!! misconception "常见误解"
+    “通过 JSON Schema 校验就说明分类正确。”
+
+    假设模式允许 `positive`、`negative` 和 `neutral`。对“商品坏了，马上就退了”这条评论，`positive` 也能通过枚举值校验。要看出错误，必须对照评论内容核实标签。
+
 这里另举一个分类任务的例子。它只有三个可选的情感标签（`positive`、`negative` 和 `neutral`），还要求填写数值字段 `confidence`。第一部分的分类任务有五个标签，其中包括 `mixed`，需要另写一份模式定义。
 
 ```json

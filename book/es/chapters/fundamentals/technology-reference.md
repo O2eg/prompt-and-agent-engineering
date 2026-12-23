@@ -10,7 +10,10 @@ En un sistema de [RAG](#40-rag-retrieval-augmented-generation) se pueden buscar 
 
 Los modelos de embeddings para búsqueda se entrenan para situar cerca, en el espacio vectorial, las consultas y los fragmentos que responden a ellas. Es habitual utilizar un modelo específico para esta tarea.
 
-Tener el mismo número de coordenadas no significa que las solicitudes y los documentos estén codificados en espacios compatibles. Imagina que el nuevo codificador simplemente intercambia la posición de los dos ejes. El mismo texto ahora tendrá el vector `(0, 1)` en lugar de `(1, 0)`. Si este texto se presenta como una solicitud, y el nuevo vector se compara con el vector original del documento, el ángulo entre ellos será de 90 grados. La similitud del coseno será igual a cero.
+!!! misconception "Error frecuente"
+    «El nuevo modelo tiene la misma dimensión de embeddings, así que podemos reutilizar el índice sin comprobarlo».
+
+    Supón que el codificador anterior asignó el mismo vector `(1, 0)` a una consulta y a un documento pertinente. El nuevo codificador intercambia los dos ejes. La consulta pasa a tener el vector `(0, 1)` y el índice conserva `(1, 0)` para el documento. El ángulo entre ambos es de 90°, por lo que la similitud del coseno baja de 1 a 0.
 
 Si cambias de modelo de embeddings, comprueba que los codificadores de consultas y documentos sigan siendo compatibles. Mide también Recall@k con consultas para las que sepas qué fragmentos son pertinentes. Las dimensiones de la tabla proceden de las fichas de los modelos consultadas el 10 de diciembre de 2026.
 
@@ -49,7 +52,11 @@ En la búsqueda de vecinos más cercanos (nearest neighbor search), el sistema c
 
 ## 41b. Reordenación de resultados y búsqueda híbrida {#41b-reranking}
 
-Si los fragmentos irrelevantes aparecen en los primeros puestos o la búsqueda no encuentra ciertos datos, prueba por separado dos cambios. Puedes reordenar lo que ya se ha encontrado o incorporar una búsqueda por palabras clave para recuperar otros candidatos.
+Supón que un cliente busca una pieza por referencia. Comprueba primero si está entre los 50 primeros resultados y después si figura entre los cinco productos visibles.
+
+!!! distinction "Conceptos que suelen confundirse"
+    - La **búsqueda híbrida** combina candidatos de varios métodos. Una coincidencia exacta de referencia puede añadir un producto omitido por la búsqueda semántica.
+    - La **reordenación** cambia el orden de los candidatos ya recuperados. Ayuda cuando otros modelos similares desplazan al producto buscado.
 
 ### Reordenación de resultados (reranking) {#41b-reranking-detail}
 
@@ -85,6 +92,10 @@ La búsqueda híbrida combina los resultados de las búsquedas basadas en vector
 
 **A2A (Agent2Agent)** es un protocolo abierto de comunicación entre agentes. Por ejemplo, el agente de soporte puede pedir al del punto de recogida que averigüe hasta cuándo se guarda un pedido. En A2A 1.0, la ficha `Agent Card` describe las capacidades del agente y enumera sus interfaces en `supportedInterfaces`. Cada entrada indica la dirección, el protocolo de comunicación y la versión. La aplicación que envía la tarea elige una interfaz compatible. Aunque la firma de la ficha sea válida, el servicio debe comprobar por separado si el solicitante puede acceder a la tarea de esa tienda. [Cambios en A2A 1.0](https://a2a-protocol.org/latest/whats-new-v1/)
 
+!!! distinction "Conceptos que suelen confundirse"
+    - **MCP** permite que la aplicación del agente llame a una herramienta, por ejemplo, para consultar la fecha de recogida por número de pedido.
+    - **A2A** permite delegar una tarea en otro agente. Por ejemplo, el agente del punto de recogida puede averiguar si cabe ampliar el plazo. Decide qué datos pedir y puede usar una herramienta mediante MCP.
+
 Para saber qué tareas puede realizar el agente, busca el campo `skills` en su `Agent Card`. Para ver si admite la transmisión de respuestas en tiempo real, verifica si `capabilities.streaming = true` está configurado. [Campos de la Agent Card](https://a2a-protocol.org/latest/specification/)
 
 !!! analogy "Analogía cotidiana"
@@ -92,7 +103,11 @@ Para saber qué tareas puede realizar el agente, busca el campo `skills` en su `
 
 ## Cómo rastrear una llamada al modelo con OpenTelemetry {#otel-reference}
 
-**Cómo leer la «traza» del agente en OpenTelemetry.** Busca una solicitud de operador y sigue los pasos del agente dentro de esa solicitud, incluyendo las llamadas a los modelos y herramientas utilizados por el agente.
+En el ejemplo de recogida vimos cómo reunir una traza con OpenTelemetry. Abre ahora la de una solicitud de un operador. Localiza un paso del agente y distingue las llamadas al modelo y a herramientas por los campos de los spans.
+
+!!! use-cases "Cuándo te será útil"
+    - Localizar en una traza guardada las llamadas al modelo y a herramientas de una misma solicitud del cliente.
+    - Identificar el paso que causó la demora y la llamada que lo inició.
 
 | Campo | Qué comprobar |
 | --- | --- |

@@ -4,6 +4,11 @@ Supón que el informe de integración continua muestra que la cobertura del cód
 
 El informe de *cobertura de código* muestra qué partes del programa se ejecutaron durante la medición. Esto ayuda a identificar aquellos fragmentos de código que nunca fueron probados en las pruebas. Para juzgar la calidad de las pruebas, observa **qué era lo que esperaba cada prueba y qué errores podía detectar**.
 
+!!! misconception "Error frecuente"
+    «Si una prueba ejecuta todas las líneas de una función, detectará cualquier error en ella».
+
+    Supón que una prueba calcula el total y solo comprueba que no haya excepciones. Aunque se sume dos veces el envío, puede ejecutar todas las líneas y pasar. Compara el total con la suma calculada según las condiciones del pedido.
+
 ## Cómo interpretar los informes de cobertura de líneas y ramas {#agent-coverage-report}
 
 !!! principle "Principio de ingeniería"

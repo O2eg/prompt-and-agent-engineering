@@ -34,9 +34,11 @@ Que los dos evaluadores evalúen de forma independiente la opinión del autor re
 
 **Para esta práctica** solo necesitas Python 3. Guarda el ejemplo de Llama 3 en `template.py`, añade al final `print(repr(prompt))` y ejecuta `python3 template.py`. Fíjate en los espacios y los saltos de línea que separan los mensajes.
 
-**Plantilla de prompt.** Una plantilla contiene texto con campos que la aplicación sustituye por valores concretos. Por ejemplo, al rellenar `Find order {number} in store {store}` se obtiene «Find order A-17 in store Passage». La aplicación puede enviar ese texto en un mensaje con el rol `user`.
+!!! distinction "Conceptos que suelen confundirse"
+    - Una **plantilla de prompt** permite insertar datos en un texto. Al rellenar `Find order {number} in store {store}` se obtiene «Find order A-17 in store Passage», el contenido de un mensaje con rol `user`.
+    - Una **plantilla de chat** convierte los mensajes con roles en la secuencia que espera el modelo. Marca dónde empieza el turno del usuario y dónde debe comenzar la respuesta.
 
-La plantilla de chat convierte una serie de mensajes, cada uno con su rol, en la secuencia que espera el modelo. Varios modelos de una familia pueden compartir plantilla. Si ejecutas el modelo en tu equipo, comprueba la configuración del tokenizador. Si usas una API de chat, el propio servicio suele aplicar la plantilla.
+Los modelos de una familia pueden compartir plantilla de chat. En local, revisa la configuración del tokenizador. En una API de chat, el propio servicio suele aplicar la plantilla.
 
 Aquí hay un ejemplo en ChatML.
 
@@ -69,6 +71,11 @@ prompt = (
 Un sistema de prompts define el papel del modelo, el comportamiento que se espera y las limitaciones en las respuestas que puede dar. Este elemento se encuentra en el bloque `system` de la [plantilla de chat](#30-prompt-template-chat-template){.term-link}.
 
 La instrucción del sistema le indica al modelo cómo responder en esta conversación. El entrenamiento con preferencias influye en las respuestas que suele dar. Antes de ejecutar una herramienta, la aplicación comprueba los argumentos y los permisos del usuario. Prueba cada uno de estos tres mecanismos por separado.
+
+!!! misconception "Error frecuente"
+    «Si el prompt de sistema prohíbe reembolsos sin confirmar, la aplicación puede omitir esa comprobación».
+
+    El modelo aún puede proponer un reembolso sin confirmar. En pruebas, envía esa llamada directamente al controlador. Verifica que la aplicación la rechace antes de contactar con el servicio de pagos y que el importe reembolsado no cambie.
 
 ---
 
@@ -114,6 +121,10 @@ Puedes mostrar al modelo lo que esperas, incluyendo ejemplos en el prompt.
 
 **¿Cómo esto se relaciona con [aprendizaje en contexto](#33-in-context-learning-icl){.term-link}?** El modelo puede utilizar los ejemplos en el momento de la inferencia, sin tener que cambiar sus pesos.
 
+!!! use-cases "Cuándo te será útil"
+    - Mostrar cómo etiquetar una reseña que elogia el producto y critica la entrega.
+    - Probar si basta un ejemplo para que el modelo use tu formato de fecha.
+
 ---
 
 ## 33. Aprendizaje en contexto (ICL) {#33-in-context-learning-icl}
@@ -124,6 +135,10 @@ La capacidad del modelo para «aprender» de los ejemplos proporcionados en el p
     Imagina que, al empezar tu turno, encuentras sobre la mesa tres facturas ya rellenas. Con esos ejemplos a la vista es fácil preparar la cuarta. Quien llegue en el turno siguiente necesitará tenerlos delante también. Del mismo modo, los ejemplos de un prompt orientan la respuesta a esa solicitud.
 
 **¿Cuántos ejemplos caben en la [ventana de contexto](#11-context-window){.term-link}?** Cada ejemplo ocupa parte de la ventana. Si añades ejemplos al prompt, queda menos espacio para los documentos, la consulta del usuario y la respuesta.
+
+!!! distinction "Conceptos que suelen confundirse"
+    - **Ejemplos en el contexto.** El modelo puede usar los ejemplos de etiquetado del chat mientras se incluyan en la solicitud. Al abrir otro chat, verifica si el cliente los envió.
+    - **Ajuste fino (§23).** Los ejemplos etiquetados modifican los pesos del modelo o del adaptador. El cambio puede afectar incluso a solicitudes sin ejemplos.
 
 ---
 
@@ -155,6 +170,11 @@ Ejecutamos la misma tarea varias veces (cuando [temperatura](#21-temperature){.t
     Imagina que una persona calculó el monto de la compra cinco veces, utilizando diferentes métodos. Los resultados idénticos nos ayudan a detectar cualquier error aritmético ocasional. Si el precio original es incorrecto, entonces todas las cinco calculaciones podrían producir el mismo resultado incorrecto.
 
 **Cuándo aplicar la auto-coherencia.** Los resultados de varios intentos pueden compararse fácilmente cuando existe una respuesta verificable para la tarea en cuestión (por ejemplo, un número, una etiqueta de una clase o un número de pedido). Para diferentes variantes exitosas del texto creativo, tal votación no revela mucho sobre la calidad del trabajo.
+
+!!! misconception "Error frecuente"
+    «Si coinciden cuatro de cinco respuestas, la probabilidad de que la respuesta mayoritaria sea correcta es del 80 %».
+
+    Cuatro de cinco intentos dieron el mismo resultado. Si falta el coste del envío, el modelo puede repetir siempre el mismo total inferior al real. Contrástalo con el pedido completo.
 
 ### Cómo combina ReAct el razonamiento y la acción {#34a-react}
 
@@ -201,6 +221,10 @@ En cada paso, el modelo recibe el contexto que fue recopilado por el cliente o e
 
 En el [diálogo de múltiples pasos](#35-multi-turn-single-turn){.term-link}, 20 intercambios que involucran 500 tokens ocupan 10 000 tokens únicamente para los datos de historia. Los resultados de las llamadas a la herramienta también ocupan espacio, si se incluyen en la próxima solicitud.
 
+!!! use-cases "Cuándo te será útil"
+    - Acortar el historial sin perder los requisitos acordados ni las preguntas pendientes.
+    - Averiguar por qué el agente vuelve a pedir el número de pedido tras resumirse automáticamente el historial.
+
 **Estrategias principales:**
 
 | Estrategia | Cómo funciona | Qué se gana y qué se pierde |
@@ -246,6 +270,11 @@ Si le pide al agente que resuma la conversación, su respuesta puede simplemente
 ## 37. Caché de prompts {#37-prompt-caching}
 
 El servidor guarda el resultado de procesar la parte inicial del prompt que no cambia (fase de [prefill](#14-prefill-decode-phases){.term-link}) y lo reutiliza en solicitudes posteriores.
+
+!!! distinction "Conceptos que suelen confundirse"
+    - La **caché KV (§10)** guarda las claves y valores de tokens ya procesados. El modelo los usa para continuar el texto.
+    - La **caché de prompts** reutiliza los cálculos del prefijo común de distintas solicitudes. El servidor puede conservar parte de la caché KV para ello.
+    - La **caché de respuestas** permite devolver una respuesta guardada al repetirse la solicitud. Si se consulta el estado de un pedido, comprueba que siga vigente.
 
 Coloca las instrucciones generales y los ejemplos estables al principio, mientras que los datos variables se coloquen después de ellos. Cuando las solicitudes coincidan en el medio, se puede reutilizar un prefijo común previamente utilizado. La disponibilidad del registro, la longitud mínima del prefijo, el intervalo de conteo, el período de almacenamiento y la tarifa dependen del servicio. Los tokens en caché todavía ocupan espacio en la ventana de contexto.
 

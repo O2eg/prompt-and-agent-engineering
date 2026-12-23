@@ -23,6 +23,11 @@ logit[token_id] += bias_value
 
 El identificador que debes indicar en `logit_bias` depende del tokenizador del modelo. Por ejemplo, `"logit_bias": [[123, -2.0]]` reduce en dos puntos el logit del token 123. Una palabra puede dividirse en varios tokens o tener otro identificador si va precedida de un espacio. [Formato de los parámetros de llama-server](https://github.com/ggml-org/llama.cpp/blob/7de1119facdc7d8184594929e9182774beaf16c4/tools/server/README.md)
 
+!!! misconception "Error frecuente"
+    «Basta prohibir un ID de token para que una palabra no aparezca nunca».
+
+    La prohibición afecta a un ID concreto. Comprueba cómo se divide la palabra al inicio de línea, tras un espacio y tras un signo de puntuación. Si otros tokens permitidos pueden formarla, aún puede aparecer.
+
 ---
 
 ## 7.2 Cómo regula Mirostat la información media por token {#72-mirostat}
@@ -58,12 +63,14 @@ En el sampler común, cuando `mirostat = 1` o `2`, se crea una rama separada lla
 | `dry_penalty_last_n` | int | Ventana de retroceso |
 | `dry_sequence_breakers` | Arreglo de cadenas de texto | La coincidencia termina en el separador, por ejemplo, cuando se traduce una línea de texto. El separador puede ocupar varios tokens. |
 
-DRY identifica las **secuencias repetitivas** (n-gramas) y las penaliza de manera exponencial. A diferencia de [repeat_penalty](#51-repeat-penalty){.term-link}, DRY no funciona con tokens individuales, sino con **patrones repetitivos**.
+!!! distinction "Conceptos que suelen confundirse"
+    - **[Repeat Penalty](#51-repeat-penalty){.term-link}** modifica la puntuación de un token que ya apareció en la ventana de historial indicada.
+    - **DRY** detecta secuencias de tokens repetidas (n-gramas). Si `dry_base` supera 1, la penalización por continuar la coincidencia crece exponencialmente con su longitud.
+
+Prueba cada penalización por separado en una respuesta que deba repetir el nombre del producto y mostrar solo una vez el párrafo de envío. Cuenta las repeticiones del párrafo y comprueba el nombre exacto en cada aparición necesaria.
 
 !!! analogy "Analogía cotidiana"
     El editor nota que la palabra «why» aparece varias veces en la página. Puede ser apropiada en diferentes oraciones. Si el autor comienza una oración larga con «why exactly on this day», el editor notará la repetición de esta palabra a lo largo de toda la oración. Así, DRY tiene en cuenta la longitud de las secuencias repetidas.
-
-Verifica el texto de ejemplo para ver si la penalización reduce las repeticiones no deseadas y si preserva las citas necesarias y las expresiones consistentes.
 
 ---
 

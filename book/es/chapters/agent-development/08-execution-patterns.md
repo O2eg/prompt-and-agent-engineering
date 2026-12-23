@@ -5,18 +5,21 @@
 
 El cliente puede dejar de responder cuando se alcanza el límite, cuando el modelo deja de estar disponible o cuando la conexión se interrumpe. Si puedes esperar a que el servicio vuelva a funcionar, guarda una copia funcional de los datos y continúe en la misma ventana de diálogo. Si es necesario transferir el trabajo de inmediato, determina qué partes del sistema están indisponibles. Dos aplicaciones diferentes pueden utilizar el mismo proveedor de modelos o compartir el mismo límite de cuenta. En tales casos, cambiar a otra aplicación puede no resultar en ningún cambio.
 
-Distingue el estado del diálogo del estado del proyecto en sí. Por ejemplo, si un agente comienza a generar la biblioteca de clientes basándose en la descripción de la API, pero luego la respuesta deja de llegar, el proceso de generación puede continuar escribiendo los archivos. Si otro agente comienza a modificar los mismos archivos al mismo tiempo, uno de los procesos puede interferir con el trabajo del otro.
+!!! misconception "Error frecuente"
+    «Si el agente deja de responder, todos los comandos que inició se han detenido».
+
+    Supón que el agente inicia un generador de biblioteca cliente a partir de una descripción de API y se corta la conexión. El generador puede seguir escribiendo archivos. Comprueba el proceso antes de pasárselos a otro agente para evitar que uno sobrescriba el trabajo del otro.
 
 ## Qué guardar antes de interrumpir una sesión con un agente {#agent-handoff}
 
-Para continuar con la tarea en solitario, con otro agente, generalmente es suficiente tener una copia funcional del código original, una comprensión de los cambios que deben realizarse, y un equipo de personas que ya hayan probado los cambios. En las tareas que pueden ser realizadas por otra persona, es útil dividir la información relacionada con el lugar donde se realizará el trabajo.
+Para que otro agente retome una tarea breve puede bastar con la copia de trabajo del código, el objetivo y un comando ya probado. Decide dónde guardar cada dato para que quien continúe pueda encontrarlo.
 
-Durante las [tareas autónomas de larga duración](#agent-autonomy-run), guarda los resultados después de cada lote de cambios. Si el cliente del agente se desconecta, aquel que tome el control de la tarea todavía tendrá los editores, el informe y la identificación del último trabajo enviado.
+Durante las [tareas autónomas de larga duración](#agent-autonomy-run), guarda los resultados después de cada lote de cambios. Si el cliente del agente se desconecta, aquel que tome el control de la tarea conservará los cambios, el informe y el ID del último trabajo enviado.
 
 | ¿Qué se debe entregar? | ¿Por qué la conversación por sí sola no es suficiente? |
 | --- | --- |
 | Propósito, criterios de aceptación y el estado de la solución propuesta | Si el desarrollador solicita la adición de caché varias veces durante el proceso de comunicación, el siguiente agente podría considerar la [hipótesis relacionada con la razón del retraso](#agent-design-brief) como una decisión acordada. Indica qué ha sido medido hasta ahora, y qué aún necesita ser verificado. |
-| Revisiónes, cambios locales, nuevos archivos y datos para verificación. | El nombre de una rama no indica ningún cambio o archivo que aún esté disponible en Git. |
+| Revisión, cambios locales, archivos nuevos y datos de prueba | El nombre de la rama no incluye los cambios sin confirmar ni los archivos que Git todavía no rastrea. |
 | Entorno y comando exacto | En el otro terminal, donde se encuentra el directorio de trabajo, la versión del programa y los servicios disponibles pueden ser diferentes. |
 | Los resultados finales y las preguntas abiertas | La frase «Comenzaré las pruebas ahora» indica una cierta intención. No demuestra que las comprobaciones se hayan realizado con éxito. |
 | Ejecución de procesos y operaciones externas pendientes | Un nuevo intento podría causar que los archivos se sobreescriban, o que las acciones externas se repitan. |

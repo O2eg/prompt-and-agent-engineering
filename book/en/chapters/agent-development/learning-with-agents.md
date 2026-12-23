@@ -4,6 +4,10 @@ Suppose you have to fix a failure when importing large files. To get the service
 
 **Why is it useful to separate the process of obtaining results from the process of learning?** When an agent simultaneously chooses an approach, writes code, and explains the answer, the reader is left to determine whether the explanation is understandable. In the next task, there is still no ready explanation. The developer himself must identify a relevant condition, choose a hypothesis, and find observations that can test that hypothesis. It’s these actions that should be left for the developer to handle when learning the technology.
 
+!!! use-cases "When this helps"
+    - Explore an unfamiliar module with hints from an agent while choosing your own hypothesis and test.
+    - After working through a bug with an agent, see whether you can find a similar one in another module unaided.
+
 ## When to ask an agent for an implementation and when to ask for a hint {#agent-learning-roles}
 
 !!! principle "Engineering principle"

@@ -4,7 +4,12 @@ Consider two tasks you might give an agent overnight. The first is to check whet
 
 **What kind of solution is needed by the agent at three o’clock in the morning, when you aren’t there to assist?** If it’s sufficient to compare the results with the agreed standard for the next step, then the work can continue. However, if you need to decide which custom documents can be discontinued, then the boundary of the task should be determined earlier.
 
-An autonomous agent can work through several steps without waiting for the developer to reply after each one. The duration of a task and the permissions it requires are separate decisions. An agent can spend hours analyzing logs with read-only access. A single short command with write access can irreversibly change shared data.
+Here, autonomous work means completing several steps without waiting for a developer’s reply after each one.
+
+!!! misconception "Common misconception"
+    “An agent needs full project permissions to work overnight.”
+
+    An agent can analyze logs for hours with read-only access. A single short command can irreversibly change shared data. Grant permissions based on the actions the task requires.
 
 ## Which tasks can an agent handle without constant supervision? {#agent-autonomy-fit}
 

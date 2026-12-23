@@ -5,18 +5,21 @@
 
 The client may stop responding when the limit is reached, the model becomes unavailable, or the connection is severed. If you can wait for the service to be restored, save a working copy of the data and continue in the same dialog window. If you need to transfer the work immediately, determine which parts of the system are unavailable. Two different applications can use the same model provider or share the same account limit. Switching to another application in such cases may not result in any changes.
 
-Distinguish the state of the dialog from the state of the project itself. For example, if an agent starts generating the client library based on the API description, but then the response stops coming in, the generator process can still continue to write files. If another agent starts modifying the same files at the same time, one process may interfere with the work of the other.
+!!! misconception "Common misconception"
+    “When an agent stops responding, every command it started has stopped too.”
+
+    Suppose an agent starts generating a client library from an API description and then loses its connection. The generator may still be writing files. Check the process before handing files to another agent to avoid overwriting someone else’s work.
 
 ## What to save before pausing an agent session {#agent-handoff}
 
-To continue the short task with another agent, it’s usually sufficient to have a working copy of the original code, an understanding of the changes that need to be made, and a team of people who have already tested the changes. For tasks that can be continued by another person, it’s useful to divide the information related to where the work will be done.
+For a short handoff, the next agent may only need a working copy of the source, the goal and one command you have verified. For longer tasks, decide where to store each piece of information so the next person can find it.
 
 During [long autonomous tasks](#agent-autonomy-run), save the results after each batch of changes. If the agent client disconnects, whoever picks up the task will still have the edits, the report and the ID of the last job submitted.
 
 | What to hand over | Why the conversation alone isn’t enough |
 | --- | --- |
 | Purpose, acceptance criteria, and the status of the proposed solution | If the developer requests cache addition several times in the communication process, the next agent may consider the [hypothesis regarding the reason for the delay](#agent-design-brief) as an agreed decision. Indicate what has been measured so far, and what still needs to be verified. |
-| Revisions, local changes, new files, and data for verification | The name of a branch does not indicate any uncommitted changes or files that still exist in Git. |
+| Revision, local changes, new files and test data | The branch name alone omits uncommitted changes and files Git does not yet track. |
 | Environment and exact command | In the other terminal, the working directory, the version of the program, and the available services may differ. |
 | The final actual results and open questions | The phrase “I’ll start the tests now” indicates a certain intention. It doesn’t prove that the checks were carried out successfully. |
 | Running processes and pending external operations | A new attempt may result in the files being overwritten or the external actions being repeated. |

@@ -9,7 +9,7 @@ In a paired bootstrap, pick a ticket at random, record both results for that tic
 !!! analogy "Everyday analogy"
     Imagine a box of 100 cards. Each card shows two scores for the same piece of work, one under the old scoring system and one under the new one. Draw a card, write down both scores and put it back. Repeat until you’ve made 100 draws. Some cards will come up several times and others won’t come up at all. The two scores always stay together.
 
-**For this exercise.** Take [the comparison table for two prompts with 100 requests each](#eval-paired-holdout). On 70 requests, both prompts gave correct answers. On another 10 requests, both prompts made mistakes. These 80 requests contributed nothing to the difference in results. On the remaining 20 requests, the new prompt corrected 15 mistakes and added 5 correct answers. Save the code as `bootstrap.py`, and run `python3 bootstrap.py`. All the data is already included within the code; it uses standard Python 3.12 libraries.
+**For this exercise.** Use the [comparison of two prompts on the same 100 tickets](#eval-paired-holdout). Both versions were right on 70 tickets and wrong on 10. Those 80 contribute zero to the difference. On the other 20, the new prompt fixed 15 errors and turned 5 correct answers into errors. Save the code as `bootstrap.py` and run `python3 bootstrap.py`. It includes all the data and uses only the Python 3.12 standard library.
 
 ```python
 from random import Random
@@ -120,6 +120,10 @@ Keep [the prompt version](#58-prompt-versioning){.term-link} along with the eval
 ## Checking classifier calibration and deciding when to ask a human {#calibration-abstention}
 
 Suppose a classifier returns `{"label":"allow","confidence":0.95}`. The field passes schema validation. What does 0.95 mean? Before you treat it as the probability of a correct decision, compare scores in that range with the fraction of correct decisions on a separate labeled dataset. This checks **calibration**. You could also derive a score from the logprobs of the labels. [Next-token probability](#20-token-probability-log-probability) tells you how likely a continuation is. To see how well the score predicts correctness, you need empirical evidence.
+
+!!! use-cases "When this helps"
+    - Measure how often the classifier is correct when it reports 95% confidence on a ticket.
+    - Choose a threshold for escalating tickets and estimate the human review workload.
 
 The table shows the conditional results of the classification of 100 requests. The requests are grouped according to the value of `confidence` returned by the model. Based on this information, we will determine the threshold of confidence at which the application will automatically accept a response.
 

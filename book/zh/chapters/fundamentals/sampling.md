@@ -19,10 +19,11 @@
 
 在选择下一个词元时，每个过滤器只针对已经通过之前过滤条件的候选者操作。例如，如果 Top-K 已经将列表缩减到五个词元，下一个 Top-P 将只从这五个词元中选择元素。
 
-- **[温度](#21-temperature){.term-link}** - 调节概率向高分词元集中的程度。
-- **[Top-K](#22-top-k){.term-link}** - 保留得分最高的 K 个词元。
-- **[Top-P](#23-top-p-nucleus-sampling){.term-link}** - 按概率从高到低依次保留词元，直到累计概率达到或超过阈值 p（例如 0.95）。
-- **[Min-P](#24-min-p){.term-link}** - 用最高概率乘以一个设定的比例，过滤掉概率低于这个阈值的词元。
-- **[重复惩罚](#51-repeat-penalty){.term-link}** - 降低已经出现过的词元的得分。
+!!! distinction "容易混淆的概念"
+    - **[温度（Temperature）](#21-temperature){.term-link}**改变剩余候选的相对概率。温度保持为正时，降低温度会扩大领先者的优势。
+    - **[Top-K](#22-top-k){.term-link}** 限制保留的高分候选数量。设 `top_k = 3`，十个候选中留下三个。
+    - **[Top-P](#23-top-p-nucleus-sampling){.term-link}** 按概率从高到低选取词元，直到总和达到或超过阈值。阈值为 0.9 时，一个概率为 0.95 的词元就够了。十个词元等概率时保留九个（`9 × 0.1 = 0.9`）。
+
+[Min-P](#24-min-p){.term-link} 过滤相对最高概率过低的词元，[Repeat Penalty](#51-repeat-penalty){.term-link} 调整已出现词元的分数。
 
 接着，你可以[比较两种过滤器的设置](#91)，或者[继续创建提示词](#task-acceptance)。

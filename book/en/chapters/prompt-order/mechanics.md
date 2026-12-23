@@ -12,7 +12,10 @@ If the model allowed the publication of the photo despite the prohibition, then 
 
 When calculating the attention for a given token, each “attention head” distributes weights among the positions that are available to it. After softmax normalization, the sum of weights for the selected position (one row of the attention matrix) equals one. Another “head”, “layer”, or position will have its own distribution of weights. The weights are recalculated for each request, including the positions where responses are generated.
 
-Therefore, the metaphor “data was exhausted before the model could read the rule” is misleading. The real hard limit is the length of the available context. If the early block is removed during truncation, the model will indeed not be able to see it. Write down the final prompt after templating, and check the number of tokens before interpreting the result. [Scaled dot-product attention](https://arxiv.org/abs/1706.03762)
+!!! misconception "Common misconception"
+    “Reading the photo description used up the model’s entire attention budget on the data.”
+
+    At each new position an attention head redistributes weights over accessible positions. Reading a description doesn’t use up attention for later words. Truncating a long input can, however, remove the publication rule. Check that the rule survived templating and truncation to the token limit. [How attention weights are computed](https://arxiv.org/abs/1706.03762)
 
 ## Tracing an incorrect photo publication decision {#6_1}
 
@@ -31,7 +34,7 @@ Value of can_be_used
   +--> false --> correct label, check the application code
 ```
 
-A valid JSON allows both the string `"false"` and the logical value `false`. Check the type of the `can_be_used` field. If the model returns the expected logical value `false`, verify how the application processes the response and outputs a solution. If the model returns a logical `true` for the removal of a known person, despite the prohibition on publication, check whether the error occurs repeatedly in pairs where only the blocking feature changes.
+Both the string `"false"` and the Boolean `false` are valid JSON values. Check the type of `can_be_used`. If the model returned the expected Boolean `false`, trace how the application parsed the response and displayed the decision. If it returned `true` for a prohibited photo of a famous person, repeat the test on labeled pairs that differ only in whether a famous person appears.
 
 It’s not possible to determine the cause of the error based on just one response. When comparing the requests, check what else has changed along with the order of the blocks.
 
@@ -122,4 +125,4 @@ To see the number of positions, add `print(len(a), len(d))` before the loop. If 
 
 It’s impossible to predict, based on the number of parameters in the model, where it’s better to place the classification rule - before or after the description of the object. The results are influenced by various factors, including the training for following instructions, the chat template, the tokenizer, the length of the input, and the way it’s decoded. For models that combine experts, it’s also important to distinguish between the total number of parameters and the number of active parameters per token.
 
-When transferring the prompt to another model, repeat the comparison of the two orders of blocks using the same descriptions of photographs with known solutions provided by the modulators. Save the results in a Markdown protocol file, for example, `md_protocols/20261210T093000Z-prompt-order-eval.md`. Write down the exact name and revision of the model, the method of quantization, the message template, and the parameters for generation. Compare the false permissions and false restrictions separately. The rule for choosing the order can be formulated for the tested models and the conditions of this test.
+When you try the prompt with another model, test both block orders on the same photo descriptions with known decisions from human moderators. Save the results in a Markdown file such as `md_protocols/20261210T093000Z-prompt-order-eval.md`. Record the exact model name and revision, quantization method, chat template and generation settings. For each order, count false approvals, false rejections and responses without a valid label separately. Limit your conclusions about block order to the models and conditions you tested.

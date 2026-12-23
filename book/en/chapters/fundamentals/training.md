@@ -4,7 +4,13 @@ On a first pass, focus on [what a model learns during pretraining](#pretraining-
 
 ## How a model learns to predict the next token {#pretraining-next-token}
 
-In autoregressive **pretraining**, the model learns to continue text. The text itself supplies the target tokens. This way of deriving training examples from the data is called *self-supervised learning*. Suppose “Snow falls tonight” splits into exactly three tokens. To compute the loss, we use the first two tokens (“Snow”, “falls”) as **inputs** and the next tokens (“falls”, “tonight”) as **targets**. The probabilities in the table are illustrative.
+In autoregressive **pretraining**, the model learns to continue text. The text itself supplies the target tokens. This way of deriving training examples from the data is called *self-supervised learning*.
+
+!!! use-cases "When this helps"
+    - Prepare instruction and reference answer pairs for fine-tuning and decide which tokens contribute to the loss.
+    - Check that the code pairs each input position with the next token.
+
+Suppose “Snow falls tonight” splits into exactly three tokens. To compute the loss, we use the first two tokens (“Snow”, “falls”) as **inputs** and the next tokens (“falls”, “tonight”) as **targets**. The probabilities in the table are illustrative.
 
 | Visible prefix | Actual next token | Probability assigned to it | Loss in bits |
 | --- | --- | --- | --- |
@@ -17,7 +23,9 @@ With a single target token at each position in the training text, the loss at th
 
 **How does loss drive learning?** Model weights are adjustable numbers, such as the coefficients that transform an input vector into a query Q. The gradient tells us how small changes in those numbers would affect the loss. The optimizer uses the gradient to calculate weight updates intended to reduce the loss.
 
-It helps to distinguish two meanings of “weight”. The coefficients used to compute Q are stored in the trained model. The model computes attention weights, such as 3/4 and 1/4 in §8, afresh for each input.
+!!! distinction "Commonly confused terms"
+    - **Model weights**, such as the coefficients that map an input vector to a query Q, change during training and are saved with the model.
+    - The model recomputes **attention weights** (such as ¾ and ¼ in §8) for each input.
 
 **From loss to [perplexity](#12-perplexity).** Using base-2 logarithms, the average loss in the table is `(1 + 3) / 2 = 2` bits. Raising 2 to this power gives 4. With natural logarithms, the average loss is `ln 4` nats. The inverse operation gives the same value, `exp(ln 4) = 4`. [Causal language modeling](https://huggingface.co/docs/transformers/tasks/language_modeling) and [perplexity](https://huggingface.co/docs/transformers/perplexity)
 
@@ -40,11 +48,21 @@ loss            −log₂ P(falls)      −log₂ P(tonight)   (given each prefi
 
 A base model learns to continue text. Given a question, it might answer it, add another question to the list or produce some other plausible continuation. **Instruction tuning** gives the model additional training in following instructions.
 
+!!! use-cases "When this helps"
+    - Choose between the base and chat versions of a model for a support assistant.
+    - Find out why a local model adds questions to a list instead of answering the first one.
+
 **Connection to prompt engineering:** For models that are configured for dialogues, reproduce the message format used during their training. [How to apply the chat template](#30-prompt-template-chat-template)
 
 ---
 
 ## 22. Learning from human preferences (RLHF, DPO, and PPO) {#22-rlhf-dpo-ppo}
+
+In human preference training, the model learns which of several answers a reviewer prefers.
+
+!!! use-cases "When this helps"
+    - Use support agents’ saved choices between pairs of answers for fine-tuning.
+    - Decide whether you need to train a separate model to score answers.
 
 Suppose a reviewer compares two answers to the same question and prefers the one that accurately describes the return policy. There are several ways to train a model using that pair.
 
@@ -61,6 +79,11 @@ Preference training influences the answers a model tends to give and the request
 ## 23. Fine-tuning and adapters (LoRA and QLoRA) {#23-fine-tuning-lora-qlora}
 
 **Fine-tuning** adapts a pretrained model by training it further on a specialized dataset.
+
+!!! use-cases "When this helps"
+    - Teach the model to distinguish ticket categories it still confuses after clearer instructions and examples.
+    - See whether GPU memory allows full fine-tuning or an adapter is worth trying.
+    - Prepare interchangeable adapters for several tasks on one base model.
 
 - **Full fine-tuning** updates all the base model’s weights. It takes memory to store the weights, gradients, optimizer state and intermediate results. You may be able to fine-tune a small model on one device. For larger models, the number of devices depends on the model size, numerical precision, sequence length and memory available.
 - **LoRA (Low-Rank Adaptation)** teaches low-rank matrices how to make corrections to the selected layers, while keeping the frozen base weights unchanged. The size of the adapter depends on the rank, the number of layers, and the dimensions of the matrices.
@@ -81,6 +104,16 @@ Input x -+                                 +--> (+) --> output
 
 The adapter has just `100 × 4 + 4 × 100 = 800` trainable parameters. The intermediate dimension of 4 limits the rank of the update. The layer still uses all 10,000 base weights to compute its output, but training the adapter leaves those weights unchanged.
 
+**Estimating fine-tuning memory.** Suppose a model has 4 billion parameters and an adapter has 10 million. One GPU holds the weights and everything needed to update them. Each trainable parameter here needs four 4-byte FP32 numbers (weight, gradient and two Adam state values), or `4 × 4 = 16` bytes. For frozen parameters, count only the weights. Here 1 GB is one billion bytes.
+
+| Training method | Frozen weights | Trainable parameters, gradients and Adam state | Total |
+| --- | --- | --- | --- |
+| Full FP32 fine-tuning | None | 4 billion × 16 bytes | 64 GB |
+| LoRA, FP16 base | 4 billion × 2 bytes = 8 GB | 10 million × 16 bytes = 0.16 GB | 8.16 GB |
+| QLoRA, 4-bit base | 4 billion × 4 bits / 8 = 2 GB | 10 million × 16 bytes = 0.16 GB | 2.16 GB |
+
+With 8 GB free, only QLoRA is a candidate for a trial here. The table excludes quantization scales, layers at other precisions, intermediate results and buffers. Run several training steps including weight updates on a copy of the adapter. Check peak memory on the longest example at your chosen batch size. Recalculate bytes per trainable parameter if you change precision or optimizer.
+
 !!! analogy "Everyday analogy"
     Imagine that a transparent layer has been applied to the paper map of the city, with temporary detours indicated on it. The route to the train station has changed, although nothing has been erased from the map itself. An outdated detour can even prolong the journey. Similarly, a separate LoRA adapter can worsen the results of a problem where the underlying weights remain unchanged.
 
@@ -91,6 +124,10 @@ Before further training the model, prepare the test questions and expected respo
 ## 24. Weight quantization, GGUF, GPTQ, AWQ, and EXL2 {#24-quantization-gguf-gptq-awq-exl2}
 
 Quantization reduces the numerical precision of model weights to save memory and potentially speed up inference.
+
+!!! use-cases "When this helps"
+    - Pick a model variant that fits on your GPU alongside its KV cache.
+    - Decide whether saving memory is worthwhile when copying order numbers from text into JSON must be error-free.
 
 | Format or method | Purpose |
 | --- | --- |
@@ -103,19 +140,30 @@ Quantization reduces the numerical precision of model weights to save memory and
 
 The notations Q8, Q5, or Q4 describe families of algorithms with varying levels of precision. The actual size and speed also depend on various operational coefficients, the combination of tensor types, and the support provided by the computational cores.
 
+**Will the model fit during generation?** Suppose 8 GiB of GPU memory is free. A trial log shows 4.5 GiB for quantized weights. Reserve 1 GiB for buffers and overhead. That leaves `8 − 4.5 − 1 = 2.5 GiB` for KV. With an FP16 cache using 1 GiB per 8192-position conversation (§10), two fit with 0.5 GiB to spare. Three would require 8.5 GiB total. Weight precision alone doesn’t determine cache precision.
+
 !!! analogy "Everyday analogy"
     If the dimensions of the boards are stored with rounding to the nearest centimeter, the documentation becomes simpler. For a shelf, such precision may be sufficient. However, the joint between two components won’t be perfectly aligned. Check the specific task for which the measurements are required.
 
-Compare the original version with the quantized version on some examples. This is especially important for the code and tasks that require precise values. Also, measure the memory usage and latency on the target hardware.
+Give both original and quantized models the same emails containing order numbers. Parse the JSON and compare each number character by character with the reference, including hyphens and leading zeros. Count parse failures separately. If no number may be lost, investigate even a single failure. Measure peak memory and latency with two concurrent long requests.
 
 ---
 
 ## 25. Knowledge distillation {#25-distillation}
 
-In knowledge distillation, a student model learns to imitate a teacher model. In classic distillation, the student learns from the teacher’s probability distributions. In sequence-level distillation, the student learns from text the teacher generates. For the latter, you only need input-output pairs. [Kim and Rush, Sequence-Level Knowledge Distillation](https://aclanthology.org/D16-1139/)
+In distillation a student model learns to imitate a teacher model. For example, a small model can learn how a large one classifies support tickets by topic.
+
+!!! use-cases "When this helps"
+    - Cut bulk classification costs when a large model works well but each call is expensive.
+    - Transfer document field extraction to a small model you can run locally.
+    - Test whether a smaller model answers typical requests faster at the required accuracy.
+
+In classical distillation the student learns from the teacher’s probability distribution. In sequence-level distillation the student learns from answers the teacher generates. Prompt and answer pairs suffice for the latter. [Kim and Rush, Sequence-Level Knowledge Distillation](https://aclanthology.org/D16-1139/)
 
 !!! analogy "Everyday analogy"
-    Suppose the teacher picks answer `A`. From that letter alone, the student cannot tell how close `B` came to winning. The distributions 51% and 49%, or 99% and 1%, have the same winner but assign very different probabilities to the alternative.
+    Suppose the teacher chooses `A`. Seeing only that letter, the student cannot tell whether the teacher assigned probabilities of 51% and 49% to `A` and `B`, or 99% and 1%. Both favor `A`, but only the first puts `B` close behind.
+
+Before training the student, hold out tickets with known categories. Compare both models on errors, response time and processing cost. Examine separately where the student repeated the teacher’s mistakes.
 
 ---
 
@@ -128,11 +176,21 @@ A mixture of experts (MoE) consists of several subnetworks called experts. In a 
 
 In each MoE layer of Mixtral 8×7B, a router selects two of eight experts for each token. The shared layers also do work. The number of active parameters, the memory needed to store all the weights and the latency a user experiences measure different things. [Mixtral architecture](https://arxiv.org/abs/2401.04088)
 
+!!! misconception "Common misconception"
+    “If two of eight experts are active, a quarter of the memory will hold all the model weights.”
+
+    The router may pick a different pair for the next token. Count every expert and the shared layers when sizing storage for all weights. The active count helps estimate computation per step.
+
 ---
 
 ## 27. Catastrophic forgetting during fine-tuning {#27-catastrophic-forgetting}
 
-During [fine-tuning](#23-fine-tuning-lora-qlora){.term-link}, a model can **lose skills** it previously performed well. A severe loss of earlier capabilities is called catastrophic forgetting.
+Catastrophic forgetting occurs when [fine-tuning](#23-fine-tuning-lora-qlora){.term-link} on new data substantially degrades performance on tasks the model previously handled well.
+
+!!! use-cases "When this helps"
+    - Identify skills you must retain before fine-tuning.
+    - Investigate why an adapter improves topic classification but drops more order numbers.
+    - Decide whether to deploy the updated model across all support tasks.
 
 **What changes with [LoRA](#23-fine-tuning-lora-qlora)?** The base weights stay fixed during adapter training, but an active adapter changes the output of the layers it modifies. That can hurt performance on earlier tasks. If you store the adapter separately and leave the base model intact, you can disable the adapter to return to the original model. [Evidence from LoRA experiments](https://arxiv.org/abs/2405.09673)
 
@@ -142,8 +200,14 @@ Compare the same model with the adapter on and off, using two validation sets. O
 
 ## 28. Overfitting and underfitting {#28-overfitting-underfitting}
 
-- **Overfitting.** The model performs well on the training data but substantially worse on new examples drawn from the same distribution.
-- **Underfitting.** The model has learned too little of the underlying pattern to perform well even on the training examples.
+Suppose a classifier makes more mistakes after fine-tuning. Compare training examples, new tickets of the same kind and the previous task. Each check answers a different question.
+
+!!! distinction "Commonly confused terms"
+    - **Overfitting.** The model performs well on training examples but much worse on fresh examples from the same distribution.
+    - **Underfitting.** The model has learned the patterns poorly and struggles even on training examples.
+    - **Catastrophic forgetting (§27).** The model gets worse at a previous task. Compare it on identical examples of that task before and after fine-tuning.
+
+**One task.** Correctly classifying 99 of 100 training tickets and only 68 of 100 new ones of the same kind gives a 31 percentage point gap. Diagnosing forgetting still requires before-and-after scores on the previous task.
 
 !!! analogy "Everyday analogy"
     Imagine a student who can solve familiar practice problems but gets stuck whenever an examiner rephrases one. That gap resembles overfitting. A student who struggles even with the familiar problems may still need to learn the underlying method.
@@ -165,7 +229,10 @@ Standardized tests of model capabilities
 | ARC | Scientific reasoning |
 | TruthfulQA | Resistance to hallucinations |
 
-**For the prompt engineer:** Benchmarks show the “average” performance of the model, but they don’t tell us how well the model will perform on *your* specific task. A model with a higher MMLU score may have worse performance when generating JSON output. Always test the model using your own data.
+!!! misconception "Common misconception"
+    “The leaderboard winner will also perform best on our task.”
+
+    Suppose you need to extract invoice details. A high MMLU score reflects performance on questions across many subjects. Compare candidates on identical invoices by the fraction of JSON fields filled correctly.
 
 **Modern benchmarks (2024–2025):**
 
@@ -188,6 +255,10 @@ Standardized tests of model capabilities
 ## 29a. How training data affects model behavior {#29a-training-data data-toc-label="29a. Training data"}
 
 Training data affects the languages, facts, methods of solution, and assumptions that the model tends to reproduce more often. The architecture, training objectives, preferences, available context, and decoding also influence the specific responses produced by the model.
+
+!!! use-cases "When this helps"
+    - Find out why processing support requests costs more in a different language.
+    - Check whether copies of evaluation examples leaked into training.
 
 **Key concepts:**
 

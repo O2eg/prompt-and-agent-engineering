@@ -7,6 +7,10 @@ Imagine that, at your request, the agent added a page-by-page display of the bui
 
 Give the second agent the original requirement: “When iterating through the unchanged history, each completed build should be encountered exactly once.” Let the review agent choose the data to be used for the verification process. This can be done by opening a new session in the usual client, or using another tool like [Kimi Code CLI](https://github.com/MoonshotAI/kimi-code). The independence of the results depends on whether the second agent can verify the results without any hints from the author regarding which cases should be considered sufficient.
 
+!!! distinction "Commonly confused terms"
+    - **Rerunning the author’s test** checks reproducibility. If it only counts rows on two pages of five builds each, it still counts ten when one build appears twice and another is missing.
+    - **Checking the requirement independently** can reveal a blind spot. A reviewer can compare build IDs across both pages with the original list and count how often each occurs.
+
 If you insist on sorting builds by time alone, then the request “Confirm that sorting by time is sufficient” suggests the desired outcome to the reviewer. [Leave the controversial decision open for verification](#agent-design-evidence). Ask for an explanation of when a build might disappear between pages, and compare this scenario with the limitations of the database.
 
 ## What to give a review agent {#agent-review-input}
@@ -37,7 +41,7 @@ When reviewing a new dialog, ask the agent to [compare it with an approved dialo
 !!! principle "Engineering principle"
     Several agents may notice different manifestations of the same error. **Group the observations by the confirmed causes, while preserving all ways in which the error can be reproduced.** Check each of them after correcting the issue. One of the clients may continue to use the old implementation.
 
-An example of a task for verifying the correctness of the API in the test environment of the project.
+Find out which cases each agent checked independently. For example, give a reviewer the following task to test pagination in a test environment.
 
 ```text
 Check whether you can page through the full build history without gaps or duplicates.
@@ -48,7 +52,12 @@ Report any scenarios you could not verify.
 Save the report in md_reviews/build-history-pages.md. Leave the implementation unchanged.
 ```
 
-This is how a report snippet might look. In this example, the API sorts the builds based on the time they were created. If there are multiple builds with the same time, it sorts them based on their IDs. The value returned by the cursor refers to the information that the client sends to the server to obtain the next page of data.
+!!! misconception "Common misconception"
+    “If two agents approved pagination, the list can’t be missing any items.”
+
+    Both agents may have used builds with distinct completion times. Ask one to page through three builds with identical timestamps, two per page. Compare all three IDs with the original list and verify that each appears exactly once.
+
+Here is a sample review report. The API sorts builds by completion time, newest first. For ties, the higher build number comes first. The client sends the cursor returned in the response to request the next page.
 
 ```markdown
 # Build history review
@@ -63,19 +72,19 @@ In history.py, list_builds discarded all three rows with finished_at < cursor_ti
 Verified via the API. I did not run the report export.
 ```
 
-If the second agent reports that a line is missing from the export, check whether the export uses the same function `list_builds`. For common reasons, add another way of reproducing the issue to the description for R1. If the export loses a line when saving the file, note this separately.
+If another agent reports a missing row in an export, check whether the export also uses `list_builds`. If both failures share a cause, add the second way to reproduce it to R1. If the row disappears while writing the file, open a separate finding.
 
 !!! analogy "Everyday analogy"
-    Imagine that the lights in two rooms went out at the same time. If only one of the automats was activated, then after removing the cause of the problem, the lights are checked in both rooms. It’s possible that the light in the second room also went out at the same time.
+    Imagine the lights go out in two rooms at once. Even if one circuit breaker tripped, check the lights in both rooms after the fault is fixed. A bulb in the second room may also have burned out.
 
 | Situation | Decision before merging |
 | --- | --- |
-| The reviewer sees a missing item, but the author gets the full list. | Verify the commits, local changes, time-stamped data, commands, and environment. Rerun the requests for the same set of data. |
-| The agents agree on what to do when a new build appears during the inspection process. | Find the requirement regarding the changing story. If such a requirement does not exist, discuss the expected behavior with the function’s owner, and document the boundaries of the current release. |
-| A mandatory criterion failed | Give the author a failing example. After the fix, ask the reviewer to rerun it on the new revision and check a related case. |
-| A simplification that can wait | Write down the consequences of delaying the process, the responsibilities involved, and the conditions for returning to the original situation. For any comments that are delayed, also include the rationale behind those comments. |
+| The reviewer sees a gap, but the author gets the full list. | Compare commits, local changes, timestamp precision, data, commands and environments. Repeat the requests on identical data. |
+| Reviewers disagree about a build added during pagination. | Look up the requirement for a changing build history. If none exists, agree on the expected behavior with the feature owner and document the scope of this release. |
+| A mandatory criterion failed. | Give the author a failing example. After the fix, ask the reviewer to rerun it on the new revision and check a related case. |
+| A suggested simplification can wait. | Record the consequences of deferral, who owns the follow-up and when to revisit it. For rejected findings, record the reason. |
 
-For the unchanged history, you can write the cursor in time and the unique number of the last build from the page. In our example, after build 42, there remains a build 41 with the same timestamp. If the order is chosen correctly, the next page will show earlier builds and builds with the same timestamp but a smaller number. Test this case with three identical timestamps, then add an earlier build and repeat the process. This way, you will test both parts of the condition.
+For a fixed build history, put the completion time and unique build number of the page’s last entry in the cursor. Build 41 follows build 42 even though both finished at the same time. The next page includes earlier builds and those with the same timestamp but smaller numbers. Test with three equal timestamps, then add an earlier build and repeat to exercise both parts of the condition.
 
 Under the [project’s recordkeeping rules](#agent-project-records), the implementing agent saves commands and results in `md_protocols/`. The reviewing agent records the follow-up check in a new file under `md_reviews/`, citing the original finding and the revision containing the fix. Links to those files are enough in the specification.
 

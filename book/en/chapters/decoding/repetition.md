@@ -2,6 +2,10 @@
 
 Repetition penalties (`repeat_penalty`, `presence_penalty` and `frequency_penalty`) depend on which tokens have appeared recently. If a penalty changes the ranking before the decoder chooses the highest score, it can change the outcome even with greedy decoding.
 
+!!! use-cases "When this helps"
+    - Check whether you can reduce repeated paragraphs in a long answer.
+    - Find out why a stronger penalty makes the model rename variables on subsequent references.
+
 ## 5.1 Penalizing repeated tokens (repeat penalty) {#51-repeat-penalty}
 
 **For this exercise.** Below is a snippet of the calculation. To execute it in Python 3, enter `token, recent_tokens, logit, penalty = 7, [7, 9], -3, 1.2` before the calculation. Then, after the calculation, type `print(logit)`. Next, replace 7 in the list with 8, and check whether the penalty is still valid.

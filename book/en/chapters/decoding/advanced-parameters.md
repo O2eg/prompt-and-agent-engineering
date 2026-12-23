@@ -23,6 +23,11 @@ logit[token_id] += bias_value
 
 The numerical identifier of the token for setting `logit_bias` depends on the tokenizer used in the model. For example, `"logit_bias": [[123, -2.0]]` reduces the score of the token 123. The same word can be represented by multiple tokens, or it can have a variant with a space at the beginning. [Parameter format in llama-server](https://github.com/ggml-org/llama.cpp/blob/7de1119facdc7d8184594929e9182774beaf16c4/tools/server/README.md)
 
+!!! misconception "Common misconception"
+    “Banning one token ID makes a word impossible to generate.”
+
+    The ban covers one ID. Check how the tokenizer splits the word at the start of a line, after a space and after punctuation. If other allowed tokens can spell it, the word can still appear.
+
 ---
 
 ## 7.2 How Mirostat controls average token surprisal {#72-mirostat}
@@ -58,12 +63,14 @@ In the common sampler, when `mirostat = 1` or `2`, a separate branch is created 
 | `dry_penalty_last_n` | int | Lookback window |
 | `dry_sequence_breakers` | Array of strings | The coincidence ends at the separator, for example, when translating a line of text. The separator can occupy several tokens. |
 
-DRY identifies **repeating sequences**(n-grams) and penalizes them exponentially. Unlike [repeat_penalty](#51-repeat-penalty){.term-link}, DRY works not with individual tokens, but with **repeating patterns**.
+!!! distinction "Commonly confused terms"
+    - **[Repeat Penalty](#51-repeat-penalty){.term-link}** adjusts a single token’s score if it appeared in the specified history window.
+    - **DRY** detects repeated token sequences (n-grams). With `dry_base` above one, the penalty for extending a match grows exponentially with its length.
+
+Test each penalty separately on an answer that needs the product name several times but the shipping terms paragraph only once. Count paragraph repetitions and check that every required mention preserves the exact product name.
 
 !!! analogy "Everyday analogy"
     The editor notices the word “why” appearing several times on the page. It can be appropriate in various sentences. If the author starts a long sentence with “why exactly on this day”, the editor will notice the repetition of this word throughout the sentence. In this way, DRY takes into account the length of repeated sequences.
-
-Check the sample text to see if the penalty reduces unwanted repetitions and preserves the necessary quotes and consistent expressions.
 
 ---
 

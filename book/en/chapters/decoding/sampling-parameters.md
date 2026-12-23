@@ -6,6 +6,10 @@
 | --- | --- | --- | --- |
 | `temperature` | float | 0.0 – 2.0+ | It scales [logits](#logits){.term-link} before choosing a token. |
 
+!!! use-cases "When this helps"
+    - Generate several headlines for one article and compare the variety of phrasing.
+    - Measure how often a classifier changes its label when given the same review again.
+
 ### How temperature changes logits {#_2}
 
 For a positive temperature `T`, the decoder divides each token’s logit by `T` before computing probabilities. In the formula, `logits[i]` is the score of the token at index `i`, and `temperature` is the value of `T`.
@@ -79,6 +83,11 @@ When top_p = 0.9, a leader has a probability of 0.95 of being able to cover the 
 | `min_p` | float (0–1) | 0.05 | 0.0 |
 
 Min-P works with candidates that remain after the previous filters. Tokens whose probability is not less than `min_p` × the probability of being a leader in this set are retained.
+
+!!! misconception "Common misconception"
+    “With `min_p = 0.1`, the decoder drops every token below 10% probability.”
+
+    The threshold depends on the leader. If its probability is 0.6, the cutoff is `0.1 × 0.6 = 0.06`. A candidate at 0.08 passes.
 
 ### Calculating the min-P threshold {#_4}
 

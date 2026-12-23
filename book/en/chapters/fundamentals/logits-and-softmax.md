@@ -4,12 +4,16 @@
 
 After the [attention layers](#8-attention-self-attention) and other transformations, the model has a representation of the last position. It uses this representation to compute **logits**, one numerical score for every token in the vocabulary.
 
-With a vocabulary of 32,000 tokens, the model produces 32,000 logits at each generation step. Logits can be negative. For example, given scores of −1 and −4, the model favors the first token.
+A model with a vocabulary of 32,000 tokens produces 32,000 logits at each generation step.
+
+!!! distinction "Commonly confused terms"
+    - A **logit** is a candidate’s score before conversion to a probability. It can be negative. With scores of −1 and −4, the first token leads.
+    - **Probability** also depends on the competition. After softmax, two equally scored tokens get ½ each. Four equal candidates get ¼ each.
+
+[Softmax](#softmax) converts finite logits into probabilities that sum to 1 and preserves the ranking of candidates. During generation, [temperature](#21-temperature), [logit bias](#71-logit-bias) and [repetition penalties](#51-repeat-penalty) can change the logits themselves. The configuration determines [the order of operations](#12-sampler-chain).
 
 !!! analogy "Everyday analogy"
     Imagine a panel of judges writing down scores of 9.5, 3.2 and −1.7. You can already tell who is ahead. To draw a winner at random with chances based on these scores, you first need to convert the scores into probabilities.
-
-[Softmax](#softmax) converts finite logits into probabilities that sum to 1 and preserves the ranking of candidates. During generation, [temperature](#21-temperature), [logit bias](#71-logit-bias) and [repetition penalties](#51-repeat-penalty) can change the logits themselves. The configuration determines [the order of operations](#12-sampler-chain).
 
 ## How softmax turns token scores into probabilities {#softmax}
 

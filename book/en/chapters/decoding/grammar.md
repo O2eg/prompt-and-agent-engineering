@@ -16,6 +16,11 @@ The way in which the response scheme is transmitted depends on which API endpoin
 
 llama.cpp converts the supported portion of JSON Schema into a grammar. However, some limitations may be lost in this process. Verify that the resulting object is valid using the validation tools provided by your schema. [Support for JSON Schema in llama.cpp](https://github.com/ggml-org/llama.cpp/blob/7de1119facdc7d8184594929e9182774beaf16c4/grammars/README.md#json-schemas--gbnf)
 
+!!! misconception "Common misconception"
+    “Passing JSON Schema validation means the classification is correct.”
+
+    Suppose the schema permits `positive`, `negative` and `neutral`. For “It was broken, so I returned it immediately”, `positive` passes the allowed-value check. Compare the label with the review to catch the error.
+
 For this example, consider a separate classification task with three possible sentiment labels (`positive`, `negative` and `neutral`) and a required numeric field called `confidence`. The five-label task in Part 1, which includes `mixed`, needs its own schema.
 
 ```json

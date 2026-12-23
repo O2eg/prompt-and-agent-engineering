@@ -5,6 +5,11 @@
 
 The working environment of the agent (*harness*) connects the model with the tools and the results of their operations. The agent client sends instructions to the model, provides access to available commands, requests permissions, and returns the results. From the project’s perspective, you determine where to find the code, how to build the application, on what data it should be tested, and how to distinguish between successes and failures.
 
+!!! use-cases "When this helps"
+    - Prepare a clean checkout for its first round of checks.
+    - Find out why tests pass for a developer while the agent stops before running a single test.
+    - Let an agent reproduce a bug with sample data and no production database access.
+
 ```{.text .ascii-diagram role="img" aria-label="The client passes the task, rules and selected skill to the model. Tools provide limited access to files and commands."}
 Task       Project rules         Selected skill
    |              |                    |
@@ -85,9 +90,11 @@ In `src/importers/AGENTS.md`, you can specify the rules for one package. For exa
 
 If the agent consistently regards your hypothesis as a mandatory requirement, then add [the rule for checking constraints before implementation](#agent-spec-challenge). Specify [what to do in case the request is repeated](#agent-design-evidence). For example, if you request a re-analysis of the file in the code for the import window, you should remind the agent to perform a unified analysis in `src/importers/`. Also, determine which data is missing, so that it can be displayed in the window.
 
-Long instructions are hard to maintain. If preparing test data takes a page to explain and only matters for import checks, link to that procedure from the root file. A repeatable procedure with clear conditions for when to run it is a good candidate for a [skill](#agent-skills). Put mandatory pre-merge checks in CI.
+!!! distinction "Commonly confused terms"
+    - A **project rule in `AGENTS.md`** sets a requirement for a repository or package. For example, all importers in an editor must use the shared parser.
+    - An **[agent skill](#agent-skills)** describes a procedure for a specific task. When adding a format, the agent might prepare a corrupt file, verify that reading fails and compare the open document before and after the import attempt.
 
-When changing the build command, update the instructions in the same edit window. If the command is already defined in the project’s script, refer to that script instead. Over time, several independently written versions of the command can become inconsistent.
+If a page of data setup applies only to import checks, link to that procedure from the project rules. Run mandatory pre-merge checks in CI. When a project script already defines the command, refer to it. Independently maintained copies drift apart.
 
 !!! result-check "How to verify the result"
     Ask the agent in the new dialog to specify the command for checking the import process, and to find the corrupted file. Compare the results when running from the root directory and from the importer’s directory. In the practice exercise, you can also check whether the agent has found the [replay command](#agent-first-run) and the [test execution command](#agent-script-parity).

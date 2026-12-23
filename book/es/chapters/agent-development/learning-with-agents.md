@@ -4,6 +4,10 @@ Supongamos que tienes que solucionar un problema al importar archivos de gran ta
 
 **¿Por qué conviene separar la entrega de un resultado del aprendizaje?** Si el agente elige el enfoque, escribe el código y explica la solución, al lector solo le queda decidir si entiende la explicación. En la tarea siguiente aún no habrá una respuesta que leer. El desarrollador tendrá que identificar una condición relevante, formular una hipótesis y decidir qué observaciones permitirían ponerla a prueba. Cuando estés aprendiendo una tecnología, reserva esas decisiones para ti.
 
+!!! use-cases "Cuándo te será útil"
+    - Explorar un módulo desconocido con pistas del agente y elegir tú la hipótesis y cómo comprobarla.
+    - Tras analizar un fallo con el agente, comprobar si puedes detectar otro parecido en otro módulo sin ayuda.
+
 ## Cuándo pedir una implementación al agente y cuándo pedir una pista {#agent-learning-roles}
 
 !!! principle "Principio de ingeniería"

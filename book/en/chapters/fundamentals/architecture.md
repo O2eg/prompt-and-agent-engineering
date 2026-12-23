@@ -56,10 +56,17 @@ Each token in the vocabulary has a numerical ID. Each occurrence of a token take
 
 A **tokenizer** converts text into a sequence of token IDs. Several models can share a tokenizer. A different vocabulary or set of rules can give a different split for the same text.
 
-!!! analogy "Everyday analogy"
-    Suppose two printers use stamps to print the word “steamboat”. One has stamps for “steam” and “boat”, the other for “ste” and “amboat”. The word looks the same on paper, but the lists of stamps differ. A tokenizer splits a string according to its vocabulary and rules. It can even split a word in the middle of a root.
+!!! use-cases "When this helps"
+    - Estimate the cost of processing 1,000 reviews in several languages.
+    - Find out why a request no longer fits the context window after a model switch.
+    - Check whether each class label is a single token before comparing label probabilities.
 
 To compare two tokenizers, give them exactly the same string, including spaces and punctuation. Check where each token starts and ends in the original string. Even when the boundaries match, the two vocabularies may assign different IDs to the same text. To measure a prompt’s length, use the tokenizer for the model that will receive it.
+
+To estimate the cost of processing 1,000 reviews, sample 100 typical reviews per language. Average the token counts for requests including instructions and for responses separately. Multiply both averages by the expected review count for that language and apply the respective input and output rates (§56). When comparing labels, tokenize each where it would appear in the response, including any leading space.
+
+!!! analogy "Everyday analogy"
+    Suppose two printers use stamps to print the word “steamboat”. One has stamps for “steam” and “boat”, the other for “ste” and “amboat”. The word looks the same on paper, but the lists of stamps differ. A tokenizer splits a string according to its vocabulary and rules. It can even split a word in the middle of a root.
 
 ---
 
@@ -84,11 +91,20 @@ Special tokens
 
 The set of special tokens depends on the tokenizer and the dialog template. Even without EOS, the generation process may end due to a limit on the number of new tokens or when a certain condition is met.
 
+!!! use-cases "When this helps"
+    - Check whether the chat template and tokenizer both added a start token.
+    - Diagnose why the model continues the conversation as the user after answering.
+    - Batch examples of different lengths for fine-tuning.
+
 ---
 
 ## 6. Token embeddings {#6-embedding}
 
-An input **token embedding** is a learned vector that the model looks up by token ID. Model layers transform that vector to incorporate information from nearby positions. For document retrieval, an [embedding model](#41a-embedding-models) produces a vector for an entire query or passage. How well vector similarity reflects the intended meaning depends on training and on the comparison metric.
+An embedding represents an object as a vector of numbers. For text, specify what the vector represents.
+
+!!! distinction "Commonly confused terms"
+    - An **input token embedding** is a learned vector. The model looks it up by token ID. Subsequent layers transform it using information from surrounding positions.
+    - A **retrieval embedding** represents a whole query or document passage. A [retrieval model](#41a-embedding-models) produces it. How well vector proximity captures the intended meaning depends on training and the similarity metric.
 
 For example, [cosine similarity](#41a-embedding-models) is used to compare the directions of two non-zero vectors. A value close to 1 indicates that the directions of the vectors are almost the same. Two fragments with such vectors may still differ in important details, such as the order of the items in the order.
 
@@ -159,7 +175,10 @@ V1 = (4, 0) ----> x          x <---- V2 = (0, 8)
 
 The resulting vector `(3, 2)` is the output of one head at the second position. The model passes it on for further processing.
 
-**Does a weight of ¾ mean the model has a 75% chance of repeating the first token?** No. Here softmax assigned weights to two positions in the text the model has already read. The first contributes with weight ¾ and the second with weight ¼. At the [next step](#10-kv-cache), the same values V₁ and V₂ get different weights. To obtain the probabilities of possible continuations, the model later applies softmax to scores over the vocabulary.
+!!! misconception "Common misconception"
+    “An attention weight of ¾ means the model has a 75% chance of repeating the first token.”
+
+    An attention head combining two value vectors with weights ¾ and ¼ computes `¾ × V₁ + ¼ × V₂`. The same vectors may get different weights at the [next step](#10-kv-cache). Continuation probabilities come from a separate softmax over vocabulary scores.
 
 ---
 
@@ -177,6 +196,12 @@ In a typical multi-headed attention mechanism, each head has its own process for
 ## 10. The KV cache {#10-kv-cache}
 
 For positions the model has already processed, the attention layer stores keys K and values V in a **KV cache**. When the model adds a third token, it can reuse the keys and values for the first two positions.
+
+!!! use-cases "When this helps"
+    - Budget GPU memory for context after loading the weights.
+    - Explain why memory use grows as a conversation gets longer.
+    - Estimate how many long requests the server can handle concurrently.
+    - Identify computations you can skip when generating the next token.
 
 To process the next token, the attention head compares its query Q with the cached keys K and the new token’s own key. If you edit the first token in the input, the representation of the second can also change. You can no longer assume that the cached K and V for the entire phrase are valid. How much the cache stores and at what precision depends on the implementation.
 
@@ -204,14 +229,23 @@ The first position’s weight changed from ¾ to ¼ even though its key and valu
 !!! analogy "Everyday analogy"
     Back in the recording studio, suppose you add drums to the vocal and guitar tracks. You now want the guitar to stand out. You already have the first two recordings and their labels. You assign the vocals, guitar and drums new weights of ¼, ½ and ¼ respectively. The vocal weight changed from ¾ to ¼ even though the recording stayed the same.
 
-**Practical consequence.** With full attention, KV cache memory grows with the number of stored positions, layers and K/V heads, the dimensions of their vectors and the bytes per element. GPU inference often keeps the cache in video memory. CPU inference typically keeps it in system RAM.
+**How much memory does one conversation’s KV cache need?** Suppose all 32 layers use full attention with 8 K/V heads each. At each position, each K/V head stores a key K and a value V, two vectors of 128 numbers each. Each FP16 number takes 2 bytes. For grouped-query attention (GQA), count the K/V heads even if there are more query heads.
+
+1. Across all layers one token needs `32 × 8 × 2 × 128 × 2 = 131,072` bytes, or 128 KiB.
+2. For 8192 positions including input and response tokens already processed, that’s `8192 × 128 KiB = 1 GiB`. Each GiB holds 1024 MiB, each MiB 1024 KiB and each KiB 1024 bytes.
+3. Four independent conversations of that length with no shared cache blocks need 4 GiB. If weights and buffers leave 3 GiB for the cache, the fourth full conversation won’t fit.
+
+This only counts K and V. Servers may reserve the entire window up front or allocate it in chunks. Check cache size in the startup log and peak memory at the expected concurrency. If some layers run on the CPU, check where their K and V reside.
 
 ### How FlashAttention and PagedAttention use memory {#10a-flash-paged-attention}
 
 When processing a long request, the server has to read data from the memory of the video card multiple times. It also needs to store the keys and values of the already processed tokens in the KV-cache. For these two tasks, different optimizations are used.
 
-- **FlashAttention** calculates the exact attention for blocks with less memory requests from the GPU. The speed of implementation depends on the length of the code, the hardware used, and the implementation details. [Dao et al., FlashAttention](https://arxiv.org/abs/2205.14135)
-- **PagedAttention** stores KV-cache in blocks, which are allocated as needed as the sequence grows in length. This reduces memory overhead when handling requests of varying lengths. It also allows for reusing of common blocks. [Kwon et al., PagedAttention](https://arxiv.org/abs/2309.06180)
+!!! distinction "Commonly confused terms"
+    - **FlashAttention** changes how attention is computed. Processing matrices in tiles reduces reads and writes to GPU memory. [Dao et al., FlashAttention](https://arxiv.org/abs/2205.14135)
+    - **PagedAttention** changes the KV cache layout. The server allocates blocks as sequences grow and can share blocks across requests. [Kwon et al., PagedAttention](https://arxiv.org/abs/2309.06180)
+
+You can combine both. If four requests share the first 1024 tokens, a server supporting prefix sharing can store their K and V once. In the 32-layer example, eliminating three copies saves `3 × 1024 × 128 KiB = 384 MiB`. FlashAttention alone doesn’t guarantee this saving.
 
 !!! analogy "Everyday analogy"
     The cook brings products from the storage room for several servings at once, and processes them in batches on the table. This makes it easier to handle FlashAttention: working in blocks reduces the number of data transfers. PagedAttention solves a different problem. As the order grows, identical boxes are allocated to the storage room as needed. The last box may remain half-empty, and after the order is delivered, other products will be placed in those boxes.
@@ -223,6 +257,13 @@ When processing a long request, the server has to read data from the memory of t
 ## 11. The context window {#11-context-window}
 
 The context window is the maximum number of tokens the model can process at once. Both the prompt and the response generated so far occupy space in that window.
+
+!!! use-cases "When this helps"
+    - Decide how many passages fit alongside the question and instructions.
+    - Leave room for the entire answer, including every row of a report.
+    - Check whether the latest request includes an agreement from early in the conversation.
+
+Suppose a 4096-token window reserves 600 tokens for instructions and the question and 1024 for the answer. That leaves `4096 − 600 − 1024 = 2472` for documents. At 500 tokens per passage including separators, four fit. A fifth would exceed the limit by 28 tokens. Input counts include special tokens.
 
 !!! analogy "Everyday analogy"
     Suppose there are 40 lines on the sheet. The conditions and their descriptions take up 32 lines. If we want to write the solution on the same sheet, then there are only 8 lines left. Each additional line of conditions reduces one line from the solution. This way, we can allocate space in the overall input and output window.
@@ -247,6 +288,12 @@ The two MedGemma 2 variants differ by a factor of two in context length. For a l
 ## 12. Perplexity {#12-perplexity}
 
 Perplexity indicates how well the model can predict the tokens in the text. The lower the perplexity, the better the model’s overall ability to predict these tokens.
+
+!!! use-cases "When this helps"
+    - Compare fine-tuning checkpoints on the same held-out text with identical tokenization.
+    - Check whether adapting to technical manuals hurt prediction on everyday support requests.
+
+Compute perplexity separately for manuals and customer requests. If fine-tuning lowers it on manuals but raises it on requests, one combined figure can hide the regression.
 
 !!! analogy "Everyday analogy"
     Try guessing the words in a familiar recipe as you reveal them one at a time. After “add salt to” you might expect “taste”. One unusual phrase will surprise you more. Perplexity summarizes how predictable the tokens in the entire text were for the model. A recipe with the quantities mixed up can still sound perfectly predictable.

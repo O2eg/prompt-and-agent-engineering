@@ -1,9 +1,9 @@
 {
   "classification-contract": {
-    "options": ["¿Cómo se debe conceder permiso para utilizar la solicitud?","¿Cómo se envía la solicitud a alguien para que la revise?","¿Cómo se prohíbe el uso de la solicitud?","¿Las solicitudes repetidas deben considerarse como errores sintácticos?"],
+    "options": ["Permitir la publicación de la foto","Enviar la foto a un moderador para que la revise","Impedir la publicación de la foto","Repetir la solicitud como si hubiera un error de sintaxis en el JSON"],
     "questions": [
-      {"prompt":"Existen cinco condiciones obligatorias que determinan si se puede conceder o no una solicitud. El campo «Face visible» no se considera una de estas condiciones obligatorias. ¿Cómo debe manejar un servicio tales solicitudes?","answers":[0],"explanation":"«Face visible» no forma parte de las cinco condiciones obligatorias. Ignorar este campo no impide la concesión del permiso.","revision":2},
-      {"prompt":"No hay restricciones conocidas. El atributo requerido está ausente. El clasificador ya ha devuelto el valor acordado, que es «null». ¿Qué sucede a continuación en la aplicación?","answers":[1],"explanation":"Según el contrato, «null» es un resultado separado. Este resultado es manejado por una persona que puede especificar el atributo que falta.","revision":2}
+      {"prompt":"Se conocen los cinco atributos obligatorios y todos permiten publicar la foto. Falta el campo opcional `Face visible` en la descripción. ¿Qué debe hacer el servicio?","answers":[0],"explanation":"La foto supera todas las comprobaciones obligatorias. La ausencia del campo opcional `Face visible` no impide publicarla.","revision":3},
+      {"prompt":"Ningún atributo conocido impide publicar la foto. Se desconoce el valor de un atributo obligatorio. El clasificador devuelve `null`, un valor admitido por el esquema. ¿Qué debe hacer la aplicación?","answers":[1],"explanation":"Según las reglas del servicio, `null` indica que un moderador debe verificar el dato que falta y tomar la decisión.","revision":3}
     ]
   },
   "rule-witness": {
@@ -13,10 +13,10 @@
     ]
   },
   "factorial-inference": {
-    "options": ["Verificar la hipótesis utilizando ejemplos recién marcados","Evaluar la calidad de estos ejemplos cuando se reproducen","Transferir la evaluación a otro conjunto de ejemplos, sin ningún retraso","Seleccionar una secuencia en la que se pueda elegir una sola respuesta correcta"],
+    "options": ["Probar la hipótesis con nuevas fotos etiquetadas","Medir la exactitud con copias de los mismos ejemplos","Atribuir la misma puntuación a otro conjunto sin probarlo","Elegir el orden a partir de un solo acierto"],
     "questions": [
-      {"prompt":"En los dos casos en que se aplicó la regla al principio, se obtuvieron los marcadores esperados. ¿Cuál es el siguiente paso, basado en este resultado?","answers":[0],"explanation":"Los dos ejemplos demuestran un efecto específico. Se necesitan ejemplos recién marcados para verificar la estabilidad de este efecto.","revision":2},
-      {"prompt":"Pruebas cuatro variantes de un prompt con registros etiquetados. ¿Cómo presentarías los errores para que se vea el coste de cada tipo de fallo?","answers":[2],"explanation":"En el caso de un permiso no obtenido, una negativa incorrecta o un fallo en el análisis, existen diferentes consecuencias. La proporción total de errores oculta estas diferencias.","options":["Comparar la longitud promedio de las respuestas para cada opción","Combine todos los errores en una sola categoría","Separar las fallas relacionadas con permisos falsos, restricciones y otros tipos de errores entre sí","Contar solo los errores que hayan sido analizados adecuadamente"],"revision":2}
+      {"prompt":"Con la regla al principio se obtuvieron las etiquetas esperadas en dos fotos. ¿Qué conviene hacer ahora?","answers":[0],"explanation":"Dos fotos muestran lo ocurrido en esta prueba. Comprueba si el efecto se mantiene con nuevos ejemplos etiquetados.","revision":2,"draftRevision":3},
+      {"prompt":"Pruebas cuatro prompts con las mismas fotos etiquetadas. ¿Cómo presentarías los errores de cada prompt para evaluar sus consecuencias?","answers":[2],"explanation":"Publicar una foto prohibida y bloquear una permitida tienen consecuencias distintas. Si el JSON está mal formado o incumple el esquema, falta una etiqueta válida. Una sola tasa oculta estas diferencias.","options":["Calcular la tasa de error solo entre las respuestas con etiqueta válida","Combinar errores de formato y decisiones erróneas en una sola tasa","Separar aprobaciones indebidas, rechazos erróneos y respuestas sin etiqueta válida","Agrupar todos los errores por longitud de la descripción de la foto"],"revision":3}
     ]
   },
   "order-test": {
@@ -27,10 +27,10 @@
     ]
   },
   "rule-code": {
-    "options": ["Verificar el campo utilizando una condición en el código","Extraer el atributo de la descripción","Combine las etiquetas de múltiples ejecuciones mediante votación","Tomar una decisión basada en la longitud de la descripción"],
+    "options": ["Aplicar una condición al campo en el código","Extraer el atributo de la descripción","Votar entre etiquetas de varias ejecuciones","Decidir según la longitud de la descripción"],
     "questions": [
-      {"prompt":"Se ha obtenido un campo booleano confiable. La regla de toma de decisiones es definitivamente una relación uno-a-uno. ¿Cómo se puede aplicar esta regla?","answers":[0],"explanation":"Se puede aplicar una condición uno-a-uno al valor verificado. Esto se puede probar utilizando una función regular.","revision":2},
-      {"prompt":"El servicio prohíbe la publicación de fotos de personas famosas. Todavía no existe un campo para ingresar el nombre de la persona famosa; solo se proporciona una descripción textual de la foto. ¿Qué parte de la tarea puede ser asignada al modelo antes de verificar las reglas en el código?","answers":[1],"explanation":"El modelo puede convertir el texto libre en un formato que pueda ingresarse como campo. Luego, la aplicación aplica las reglas establecidas.","revision":2}
+      {"prompt":"El campo booleano ya está verificado y la regla de decisión es inequívoca. ¿Cómo debe aplicarla el programa?","answers":[0],"explanation":"Una función puede aplicar la regla al valor booleano verificado. Pruébala con ambos valores.","revision":2,"draftRevision":3},
+      {"prompt":"El servicio prohíbe publicar fotos de personas famosas. Solo tienes una descripción de la foto y falta el indicador de si aparece alguien famoso. ¿Qué puedes encargar al modelo antes de aplicar la regla en el código?","answers":[1],"explanation":"El modelo puede deducir de la descripción si aparece alguien famoso. La aplicación aplica la regla al valor verificado.","revision":2,"draftRevision":3}
     ]
   },
   "factorial": {
@@ -110,11 +110,11 @@
     ]
   },
   "classification-error": {
-    "options": ["Autorización incorrecta","Rechazo incorrecto","Respuesta que no se puede interpretar","Rechazo correcto","Autorización correcta"],
+    "options": ["Aprobación indebida","Rechazo erróneo","Respuesta sin etiqueta válida","Rechazo correcto","Aprobación correcta"],
     "questions": [
-      {"prompt":"La regla prohíbe publicar la imagen. Se esperaba false, pero el modelo devolvió un JSON válido con el valor true. ¿Cómo clasificarías el resultado?","answers":[0],"explanation":"La aplicación puede leer el JSON. El error está en la decisión. El valor true permite publicar una imagen que la regla prohíbe."},
-      {"prompt":"El valor de referencia es false, pero la generación se interrumpió justo después de la llave de apertura. ¿En qué contador registrarías este fallo?","answers":[2],"explanation":"Una llave de apertura no basta para extraer una etiqueta booleana. Primero hay que registrar que no se pudo analizar la respuesta."},
-      {"prompt":"Se conocen todos los atributos obligatorios y está permitido usar la imagen. El modelo devuelve un JSON válido con false. ¿Cómo clasificarías el resultado?","answers":[1],"explanation":"Según la referencia, el uso está permitido. Al devolver false, el modelo rechaza una imagen que sí se puede usar."}
+      {"prompt":"La regla prohíbe publicar la imagen. Se esperaba false, pero el modelo devolvió un JSON válido con el valor true. ¿Cómo clasificarías el resultado?","answers":[0],"explanation":"La aplicación puede leer el JSON. El error está en la decisión. El valor true permite publicar una imagen que la regla prohíbe.","revision":2},
+      {"prompt":"Se esperaba `false`, pero la generación se interrumpió justo después de `{`. ¿Cómo clasificarías la respuesta?","answers":[2],"explanation":"Una llave de apertura por sí sola no forma un JSON válido. El análisis falla y no hay etiqueta que comparar con la referencia. Comprueba el formato y el tipo del campo antes de evaluar la decisión.","revision":2},
+      {"prompt":"Se conocen todos los atributos obligatorios y está permitido usar la imagen. El modelo devuelve un JSON válido con false. ¿Cómo clasificarías el resultado?","answers":[1],"explanation":"Según la referencia, el uso está permitido. Al devolver false, el modelo rechaza una imagen que sí se puede usar.","revision":2}
     ]
   },
   "counterfactual": {
@@ -249,7 +249,7 @@
   "unknown-type": {
     "options": ["{\"can_be_used\":null}","{\"can_be_used\":\"null\"}","{\"can_be_used\":false}","{}"],
     "questions": [
-      {"prompt":"El servicio espera que el valor sea «null» en el caso de una tarjeta incompleta. ¿En qué respuesta existe la clave, pero el valor está escrito incorrectamente como una cadena de texto?","answers":[1],"explanation":"Brazos. Los símbolos de comillas convierten «null» en una cadena de texto. Sin los símbolos de comillas, «null» representa un valor JSON separado. En un objeto vacío, este campo simplemente no existe."}
+      {"prompt":"El servicio espera el valor JSON `null` en el campo `can_be_used`. ¿Qué respuesta contiene la clave pero da por error su valor como cadena de texto?","answers":[1],"explanation":"Con comillas, `\"null\"` es una cadena. Sin comillas, `null` es un valor propio de JSON. En un objeto vacío falta el campo.","draftRevision":2}
     ]
   },
   "seal-change": {

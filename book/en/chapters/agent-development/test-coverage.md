@@ -4,6 +4,11 @@ Suppose your CI report shows code coverage rising from 82% to 90%. Your manager 
 
 The *code coverage* report shows which parts of the program ran during measurement. It helps you locate code the tests never exercised. To judge test quality, look at **what each test expected and which errors it could detect**.
 
+!!! misconception "Common misconception"
+    “A test that executes every line of a function will catch every bug in it.”
+
+    Suppose a test calculates an order total and checks only that no exception was raised. Even if shipping is added twice, every line could run and the test still pass. Compare the total with an independent calculation from the order terms.
+
 ## Reading line and branch coverage reports {#agent-coverage-report}
 
 !!! principle "Engineering principle"

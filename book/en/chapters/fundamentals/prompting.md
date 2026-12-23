@@ -34,9 +34,11 @@ Let the two evaluators independently assess the author’s opinion regarding the
 
 **For this exercise.** To test the boundaries of the messages, save the Llama 3 example in `template.py`. Add the line `print(repr(prompt))` to the file, and then run `python3 template.py`. You only need Python 3. Check the spacing and text translation at the boundaries of the messages.
 
-**Prompt template.** A template provides text with placeholders. For example, the application fills in `Find order {number} in store {store}` to produce “Find order A-17 in store Passage”. It can then send this text in a message with the `user` role.
+!!! distinction "Commonly confused terms"
+    - A **prompt template** lets an application insert values into text. Filling in `Find order {number} in store {store}` gives “Find order A-17 in store Passage”, the content of a `user` message.
+    - A **chat template** converts messages with roles into the sequence the model expects. It marks where the user’s turn begins and where the model should start answering.
 
-The Chat template determines how the messages with roles are transformed into a sequence that the model expects. Models from the same family can use the same template. During local execution, check the configuration of the tokenizer. When interacting with the Chat API, the template is often used by the service itself.
+Models in one family may share a chat template. For local inference, check the tokenizer configuration. Chat APIs often apply the template for you.
 
 Here is an example in ChatML.
 
@@ -69,6 +71,11 @@ prompt = (
 A system prompt defines the model’s role, the behavior you expect and the constraints on its responses. It goes in the `system` block of the [chat template](#30-prompt-template-chat-template){.term-link}.
 
 The system’s instructions determine the behavior at the message level. Training based on preferences affects the model’s usual reactions. Before invoking the tool, the application checks the arguments and user permissions. Different tests are required to verify these three mechanisms.
+
+!!! misconception "Common misconception"
+    “If the system prompt forbids unconfirmed refunds, the app can skip that check.”
+
+    The model can still propose a refund without confirmation. In a test environment, send that call directly to the handler. Verify that the app rejects it before contacting the payment service and the amount refunded stays unchanged.
 
 ---
 
@@ -114,6 +121,10 @@ You can show the model what you expect by including examples in the prompt.
 
 **How this relates to [in-context learning](#33-in-context-learning-icl){.term-link}.** The model can use the examples at inference time without changing its weights.
 
+!!! use-cases "When this helps"
+    - Demonstrate how to label a review that praises the product but criticizes delivery.
+    - Test whether one example is enough for the model to use your date format.
+
 ---
 
 ## 33. In-context learning (ICL) {#33-in-context-learning-icl}
@@ -124,6 +135,10 @@ The ability of the model to “learn” from the examples provided in the prompt
     At the point of delivery, a sheet with three filled-out invoices is placed on the table. As long as the sheet is in front of the eyes, it’s easy to create a fourth invoice using it as a template. The next shift needs to place the sheet back there again. In other words, these examples demonstrate how to respond to the current request.
 
 **Connection to [Context Window](#11-context-window){.term-link}:** In-Context Learning is limited by the context window size. The more examples you want to provide, the more context is required. This is a direct trade-off.
+
+!!! distinction "Commonly confused terms"
+    - **In-context examples.** The model can use labeling examples in a conversation while they remain in the request. In a new chat, check whether the client sent them.
+    - **Fine-tuning (§23).** Labeled examples change model or adapter weights. The changes can affect requests that contain no examples.
 
 ---
 
@@ -155,6 +170,11 @@ We run the same task multiple times (when [temperature](#21-temperature){.term-l
     Imagine that one person calculated the purchase amount five times using different methods. The identical results help us detect any random arithmetic errors. If the original price is incorrect, then all five calculations might yield the same incorrect result.
 
 **When to apply self-consistency.** The results of several attempts can be easily compared when there is a verifiable answer for the task (e.g., a number, a label of a class, or an order number). For different successful variations of creative text, such voting doesn’t tell much about the quality of the work.
+
+!!! misconception "Common misconception"
+    “If four of five answers agree, the majority answer has an 80% chance of being right.”
+
+    Four of five runs gave the same result. If the prompt omits shipping costs, the model may repeatedly give the same low total. Check against the complete order.
 
 ### How ReAct combines reasoning and action {#34a-react}
 
@@ -201,6 +221,10 @@ At each step, the model receives the context that was gathered by the client or 
 
 In the [multi-step dialogue](#35-multi-turn-single-turn){.term-link}, 20 exchanges involving 500 tokens take up 10,000 tokens just for the history data. The results of the tool calls also take up space, if they are included in the next request.
 
+!!! use-cases "When this helps"
+    - Shorten chat history while retaining agreed requirements and unresolved questions.
+    - Find out why the agent asks again for an order number after automatic summarization.
+
 **Main strategies:**
 
 | Strategy | How it works | Trade-off |
@@ -246,6 +270,11 @@ If you ask the agent to summarize the conversation, its reply may simply join th
 ## 37. Prompt caching {#37-prompt-caching}
 
 The mechanism by which the server saves the results of processing the unmodified part of the prompt ([Prefill](#14-prefill-decode-phases){.term-link}), and reuses those results for subsequent requests.
+
+!!! distinction "Commonly confused terms"
+    - The **KV cache (§10)** stores keys and values for processed tokens. The model uses them to generate the continuation.
+    - **Prompt caching** reuses computation for a prefix shared by different requests. The server may retain part of the KV cache for this.
+    - **Response caching** lets the app return a stored answer to a repeated request. For order status, check freshness first.
 
 Place the general instructions and stable examples at the beginning, while placing the variable data after them. When the requests coincide in the middle, an earlier common prefix can be reused. The availability of the record, the minimum length of the prefix, the counting interval, the storage period, and the tariff depend on the service. cached tokens still occupy space in the context window.
 

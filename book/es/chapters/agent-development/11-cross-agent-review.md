@@ -7,6 +7,10 @@ Imagina que, a petición suya, el agente agregó una visualización de las const
 
 Dale al segundo agente los requisitos originales: «Cuando se itera a través de la historia sin cambios, cada construcción completada debe ser encontrada exactamente una vez». Deja que el agente de revisión elija los datos que se utilizarán en el proceso de verificación. Esto se puede hacer abriendo una nueva sesión en el cliente habitual, o utilizando otra herramienta como [Kimi Code CLI](https://github.com/MoonshotAI/kimi-code). La independencia de los resultados depende de si el segundo agente puede verificar los resultados sin ninguna indicación del autor sobre qué casos deben considerarse suficientes.
 
+!!! distinction "Conceptos que suelen confundirse"
+    - **Repetir la prueba del autor** verifica si se reproduce el resultado. Si solo cuenta filas en dos páginas de cinco compilaciones cada una, contará diez aunque falte una y otra se repita.
+    - **Comprobar el requisito de forma independiente** puede revelar omisiones. El revisor puede cotejar los ID de ambas páginas con la lista original y contar cuántas veces aparece cada compilación.
+
 Si insistes en ordenar las versiones de software según el tiempo, entonces la solicitud «Confirmar que el ordenamiento según el tiempo es suficiente» indica el resultado deseado para el revisor. [Deja abierta la decisión controvertida para verificación](#agent-design-evidence). Pide una explicación sobre cuándo una versión podría desaparecer entre las páginas, y compara este escenario con las limitaciones de la base de datos.
 
 ## Qué información dar al agente revisor {#agent-review-input}
@@ -37,7 +41,7 @@ Al revisar un nuevo cuadro de diálogo, pregunta al agente a [compararlo con un 
 !!! principle "Principio de ingeniería"
     Varios agentes podrían notar diferentes manifestaciones del mismo error. **Agrupa las observaciones según las causas confirmadas, manteniendo todos los modos en los que se puede reproducir el error.** Verifica cada uno de ellos después de corregir el problema. Uno de los clientes podría seguir utilizando la implementación antigua.
 
-Un ejemplo de tarea para verificar la corrección de la API en el entorno de prueba del proyecto.
+Averigua qué casos comprobó cada agente por su cuenta. Por ejemplo, puedes encargar al revisor esta comprobación de la paginación en un entorno de pruebas.
 
 ```text
 Comprueba si se puede recorrer todo el historial de compilaciones sin omisiones ni duplicados.
@@ -48,7 +52,12 @@ de las conclusiones de leer el código. Señala los casos que no hayas podido ve
 Guarda el informe en md_reviews/build-history-pages.md sin modificar la implementación.
 ```
 
-Así es como podría verse un fragmento de informe. En este ejemplo, la API ordena las construcciones según el momento en que se crearon. Si hay varias construcciones con el mismo momento de creación, se las ordena según sus IDs. El valor devuelto por el cursor se refiere a la información que el cliente envía al servidor para obtener la siguiente página de datos.
+!!! misconception "Error frecuente"
+    «Si dos agentes aprobaron la paginación, seguro que no falta ningún elemento».
+
+    Ambos agentes pudieron usar compilaciones con horas de finalización distintas. Pide a uno que recorra tres con idéntica marca de tiempo, de dos en dos. Compara los tres ID con la lista original y verifica que cada uno aparezca una sola vez.
+
+Este es un ejemplo de informe. La API ordena las compilaciones de más reciente a más antigua por hora de finalización. En caso de empate, aparece primero el número mayor. El cliente envía el cursor recibido en la respuesta para pedir la página siguiente.
 
 ```markdown
 # Revisión del historial de compilaciones
@@ -63,19 +72,19 @@ En history.py, list_builds descartó las tres filas al aplicar finished_at < cur
 Lo comprobé mediante la API. No ejecuté la exportación del informe.
 ```
 
-Si el segundo agente informa que falta una línea en la exportación, verifica si la exportación utiliza la misma función `list_builds`. Por razones comunes, agrega otra forma de reproducir el problema en la descripción para R1. Si la exportación pierde una línea al guardar el archivo, toma nota de esto por separado.
+Si otro agente avisa de que falta una fila en la exportación, comprueba si esta también usa `list_builds`. Si la causa es la misma, añade a R1 la segunda forma de reproducir el fallo. Si la fila se pierde al escribir el archivo, registra otro problema.
 
 !!! analogy "Analogía cotidiana"
-    Imagina que las luces en dos habitaciones se apagaron al mismo tiempo. Si solo uno de los automáticos se activó, entonces, después de eliminar la causa del problema, las luces se revisan en ambas habitaciones. Es posible que la luz en la segunda habitación también se haya apagado al mismo tiempo.
+    Imagina que se apagan las luces de dos habitaciones a la vez. Aunque haya saltado un solo interruptor automático, comprueba ambas habitaciones tras resolver la avería. Puede que también se haya fundido una bombilla en la segunda.
 
 | Situación | Decisión antes de fusionar |
 | --- | --- |
-| El revisor detecta un elemento que falta, pero el autor tiene la lista completa. | Verifica los commits, los cambios locales, los datos con fecha de creación, los comandos y el entorno en el que se realizan las operaciones. Ejecuta nuevamente las solicitudes para el mismo conjunto de datos. |
-| Los agentes están de acuerdo sobre qué hacer cuando aparece una nueva construcción durante el proceso de inspección. | Encuentra los requisitos relacionados con el cambio de historia. Si no existe tal requisito, discuta el comportamiento esperado con el propietario de la función, y documenta los límites del lanzamiento actual. |
-| Se falló en cumplir un criterio obligatorio. | Den al autor un ejemplo de mala calidad. Después de la corrección, pidan al revisor que lo ejecute nuevamente en la nueva versión y que verifique un caso relacionado. |
-| Una simplificación que puede esperar… | Anota las consecuencias de retrasar el proceso, las responsabilidades involucradas y las condiciones necesarias para volver a la situación original. Para cualquier comentario que se retrase, incluye también la justificación detrás de ese comentario. |
+| El revisor detecta una omisión y el autor obtiene la lista completa. | Compara commits, cambios locales, precisión de las marcas de tiempo, datos, comandos y entorno. Repite las solicitudes con los mismos datos. |
+| Los agentes discrepan sobre qué hacer si aparece otra compilación durante la consulta. | Busca el requisito para historiales que cambian durante la paginación. Si falta, acuerda el comportamiento con el responsable de la funcionalidad y documenta el alcance de esta versión. |
+| Se incumple un criterio obligatorio. | Entrega al autor un ejemplo que reproduzca el fallo. Tras la corrección, pide al revisor que lo repita en la nueva revisión y compruebe un caso relacionado. |
+| La simplificación propuesta puede esperar. | Anota las consecuencias de aplazarla, quién se encargará y cuándo retomarla. Si rechazas una observación, explica el motivo. |
 
-Para la historia sin cambios, puede escribir el cursor en el momento y el número único de la última versión desde la página. En nuestro ejemplo, después de la versión 42, queda la versión 41 con el mismo timestamp. Si se elige el orden correcto, la próxima página mostrará versiones anteriores y versiones con el mismo timestamp pero con un número menor. Prueba este caso con tres timestamps idénticos, luego agrega una versión anterior y repite el proceso. Así, probará ambas condiciones.
+Si el historial no cambia, guarda en el cursor la hora de finalización y el número único de la última compilación de la página. Después de la 42 queda la 41 con la misma hora. La página siguiente incluye las compilaciones anteriores y las que tienen la misma hora y un número menor. Prueba con tres horas iguales, añade una compilación anterior y repite el recorrido para comprobar ambas partes de la condición.
 
 Bajo las [reglas de registro del proyecto](#agent-project-records), el agente responsable guarda los comandos y los resultados en el directorio `md_protocols/`. El agente encargado de la revisión registra las comprobaciones en un archivo nuevo, ubicado en el directorio `md_reviews/`. En la especificación se indican los hallazgos originales y las revisiones que incluyen las correcciones. Los enlaces a esos archivos son suficientes para que se entienda el contenido de las especificaciones.
 

@@ -2,6 +2,10 @@
 
 Las penalizaciones por repetición (`repeat_penalty`, `presence_penalty` y `frequency_penalty`) dependen de los tokens que han aparecido recientemente. Si la penalización cambia el orden de los candidatos antes de que el decodificador elija el de mayor puntuación, el resultado puede cambiar incluso con decodificación voraz.
 
+!!! use-cases "Cuándo te será útil"
+    - Comprobar si puedes reducir las repeticiones de un párrafo en una respuesta larga.
+    - Averiguar por qué al subir la penalización el modelo cambia los nombres de variables al volver a usarlas.
+
 ## 5.1 Penalización por repetición de tokens (repeat penalty) {#51-repeat-penalty}
 
 **Para este ejercicio.** A continuación se muestra un fragmento del cálculo. Para ejecutarlo en Python 3, añade antes del fragmento la línea `token, recent_tokens, logit, penalty = 7, [7, 9], -3, 1.2` y, al final, `print(logit)`. Luego cambia el 7 de la lista por un 8 y comprueba si se sigue aplicando la penalización.

@@ -2,7 +2,7 @@
 
 A GBNF grammar constrains the form of a response. At each step, the decoder considers only tokens that can extend the existing prefix without violating the grammar. You can trace the diagram on paper. To run the experiment, you’ll need a [sample request and a local server](#104-json-gbnf).
 
-Suppose, according to the grammar, `code` can be either `red` or `blue`. The numerical score of a token before it is converted into a probability is called a logit. Suppose the highest logit value is for the token `green`. The grammar will exclude this token. A greedy algorithm will choose the token with the highest logit value among the allowed tokens.
+Suppose the grammar allows only `red` and `blue` as values of `code`. A token’s score before conversion to a probability is called a logit. Suppose the token that would start `green` has the highest logit. The grammar rules it out. Greedy decoding selects the token with the highest logit among the allowed candidates.
 
 ```text
 root ::= "{\"code\":\"" ("red" | "blue") "\"}"
@@ -10,7 +10,7 @@ root ::= "{\"code\":\"" ("red" | "blue") "\"}"
 
 Read the `root` rule from left to right. First, you need to type `{"code":"`, then choose `red` or `blue`, and finally add `"}`. The `|` symbol separates the options. The `\"` inside the rule indicates that the closing quote should be included in the output. So, the result would be `{"code":"blue"}`.
 
-Within a line, eligibility is checked at each time a token is added, taking into account the already assigned symbols and tokenization processes. The probability of selecting a whole word may depend on several steps. Neither greedy selection nor ordinary random sampling examines the entire tree of possible responses.
+While generating a JSON string, the decoder checks each new token against the grammar, taking into account the characters already emitted and how the text is split into tokens. The probability of a whole word can depend on several steps. Neither greedy decoding nor ordinary random sampling explores the entire tree of possible continuations.
 
 ```text
 output so far: {"code":"

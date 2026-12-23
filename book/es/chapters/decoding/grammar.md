@@ -16,6 +16,11 @@ La forma en que se transmite el esquema de respuesta depende del endpoint de la 
 
 llama.cpp convierte la parte del JSON Schema que está soportada en una gramática. Sin embargo, es posible que algunas limitaciones se pierdan durante este proceso. Verifica que el objeto resultante sea válido utilizando las herramientas de validación proporcionadas por su esquema. [Soporte para JSON Schema en llama.cpp](https://github.com/ggml-org/llama.cpp/blob/7de1119facdc7d8184594929e9182774beaf16c4/grammars/README.md#json-schemas--gbnf)
 
+!!! misconception "Error frecuente"
+    «Si la respuesta pasa la validación de JSON Schema, la clasificación es correcta».
+
+    Supón que el esquema admite `positive`, `negative` y `neutral`. Para «Llegó roto y lo devolví enseguida», `positive` pasa la validación de valores permitidos. Contrasta la etiqueta con la reseña para detectar el error.
+
 Para este ejemplo, considera una tarea de clasificación separada con tres posibles etiquetas de sentimiento (`positive`, `negative` y `neutral`) y un campo numérico requerido llamado `confidence`. La tarea de cinco etiquetas en la Parte 1, que incluye `mixed`, necesita su propio esquema.
 
 ```json

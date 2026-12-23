@@ -56,10 +56,17 @@ Cada token del vocabulario tiene un identificador numérico. Cada vez que aparec
 
 Un **tokenizador** convierte el texto en una secuencia de identificadores de tokens. Varios modelos pueden compartir tokenizador. Si cambia el vocabulario o el conjunto de reglas, un mismo texto puede dividirse de otra manera.
 
-!!! analogy "Analogía cotidiana"
-    Imagina que dos impresores componen la palabra «steamboat» con sellos. Uno tiene sellos para «steam» y «boat» y el otro, para «ste» y «amboat». Sobre el papel se lee la misma palabra, pero las listas de sellos son distintas. Un tokenizador divide el texto según su vocabulario y sus reglas. Puede incluso dividir una palabra en mitad de la raíz.
+!!! use-cases "Cuándo te será útil"
+    - Estimar el coste de procesar 1000 reseñas en varios idiomas.
+    - Averiguar por qué una solicitud ya no cabe en la ventana de contexto al cambiar de modelo.
+    - Comprobar si cada etiqueta de clase ocupa un solo token antes de comparar sus probabilidades.
 
 Para comparar dos tokenizadores, pásales exactamente la misma cadena, incluidos los espacios y la puntuación. Comprueba dónde empieza y acaba cada token en la cadena original. Aunque coincidan los límites, los dos vocabularios pueden asignar identificadores distintos al mismo fragmento. Para medir la longitud de un prompt, usa el tokenizador del modelo que vaya a recibirlo.
+
+Para estimar el coste de 1000 reseñas, toma 100 representativas por idioma. Calcula por separado la media de tokens de cada solicitud con instrucciones y de cada respuesta. Multiplica ambas medias por el número previsto de reseñas en ese idioma y aplica las tarifas de entrada y salida correspondientes (§56). Al comparar etiquetas, comprueba cómo se tokeniza cada una en su posición en la respuesta, incluido el posible espacio anterior.
+
+!!! analogy "Analogía cotidiana"
+    Imagina que dos impresores componen la palabra «steamboat» con sellos. Uno tiene sellos para «steam» y «boat» y el otro, para «ste» y «amboat». Sobre el papel se lee la misma palabra, pero las listas de sellos son distintas. Un tokenizador divide el texto según su vocabulario y sus reglas. Puede incluso dividir una palabra en mitad de la raíz.
 
 ---
 
@@ -84,11 +91,20 @@ Tokens especiales
 
 El conjunto de tokens especiales depende del tokenizador y de la plantilla de chat. Incluso sin EOS, la generación puede terminar al alcanzar el límite de tokens nuevos o al cumplirse otra condición de parada.
 
+!!! use-cases "Cuándo te será útil"
+    - Comprobar si la plantilla de chat y el tokenizador añadieron dos veces el marcador de inicio.
+    - Averiguar por qué el modelo sigue hablando en nombre del usuario tras responder.
+    - Agrupar ejemplos de distinta longitud en un lote para el ajuste fino.
+
 ---
 
 ## 6. Representaciones vectoriales de los tokens (embeddings) {#6-embedding}
 
-El **embedding de entrada de un token** es un vector que se aprende durante el entrenamiento y que el modelo busca mediante el identificador del token. Las capas del modelo transforman ese vector para incorporar información de otras posiciones del contexto. En la búsqueda de documentos, un [modelo de embeddings](#41a-embedding-models) genera un vector para toda una consulta o un pasaje. La relación entre la similitud de los vectores y la de sus significados depende del entrenamiento y de la métrica elegida.
+Un embedding representa un objeto mediante un vector de números. En textos conviene precisar qué objeto representa.
+
+!!! distinction "Conceptos que suelen confundirse"
+    - El **embedding de entrada de un token** es un vector aprendido. El modelo lo busca en una tabla por el ID del token. Las capas lo transforman teniendo en cuenta las posiciones vecinas.
+    - El **embedding de recuperación** representa una consulta completa o un fragmento de documento. Lo genera un [modelo de recuperación](#41a-embedding-models). El entrenamiento y la métrica determinan en qué medida la cercanía de los vectores refleja el significado buscado.
 
 Por ejemplo, [la similitud de coseno](#41a-embedding-models) se utiliza para comparar las direcciones de dos vectores que no son cero. Un valor cercano a 1 indica que las direcciones de los vectores son casi las mismas. Dos fragmentos que contengan tales vectores pueden aún tener diferencias importantes, como el orden de los elementos en el ordenamiento.
 
@@ -159,7 +175,10 @@ V1 = (4, 0) ----> x          x <---- V2 = (0, 8)
 
 El vector resultante `(3, 2)` es la salida de una cabeza en la segunda posición. El modelo sigue procesándolo en las operaciones siguientes.
 
-**¿Un peso de ¾ significa que el modelo tiene un 75 % de probabilidad de repetir el primer token?** No. Aquí softmax ha repartido el peso entre dos posiciones del texto que el modelo ya ha leído. La primera aporta ¾ y la segunda, ¼. En el [paso siguiente](#10-kv-cache), esos mismos valores V₁ y V₂ recibirán pesos distintos. Para calcular las probabilidades de las posibles continuaciones, el modelo aplica softmax más adelante a las puntuaciones de los tokens del vocabulario.
+!!! misconception "Error frecuente"
+    «Un peso de atención de ¾ significa que el modelo repetirá el primer token con un 75 % de probabilidad».
+
+    Una cabeza de atención que combina dos vectores de valor con pesos ¾ y ¼ calcula `¾ × V₁ + ¼ × V₂`. En el [paso siguiente](#10-kv-cache) pueden cambiar los pesos de esos vectores. Las probabilidades de continuación se calculan aparte aplicando softmax a las puntuaciones del vocabulario.
 
 ---
 
@@ -177,6 +196,12 @@ En la atención multicabeza convencional, cada cabeza tiene sus propias transfor
 ## 10. La caché KV {#10-kv-cache}
 
 Cada capa de atención guarda las claves K y los valores V de las posiciones ya procesadas en una **caché KV**. Cuando el modelo añade un tercer token, puede reutilizar las claves y los valores de las dos primeras posiciones.
+
+!!! use-cases "Cuándo te será útil"
+    - Calcular cuánta memoria de GPU reservar para el contexto tras cargar los pesos.
+    - Explicar por qué aumenta el uso de memoria al alargarse una conversación.
+    - Estimar cuántas solicitudes largas puede procesar el servidor a la vez.
+    - Identificar qué cálculos se pueden omitir al generar el siguiente token.
 
 Para procesar el token nuevo, la cabeza de atención compara su consulta Q con las claves K de la caché y con la clave del propio token. Si modificas el primer token de la entrada, la representación del segundo también puede cambiar. Por tanto, ya no puedes dar por válidos todos los pares K y V de la frase guardados en la caché. La cantidad de datos que se conservan y su precisión dependen de la implementación.
 
@@ -204,14 +229,23 @@ El peso de la primera posición ha pasado de ¾ a ¼, aunque su clave y su valor
 !!! analogy "Analogía cotidiana"
     Volvamos al estudio de grabación. Imagina que añades una batería a las pistas de voz y guitarra. Esta vez quieres que destaque la guitarra. Ya tienes las dos primeras grabaciones y sus etiquetas. Asignas a la voz, la guitarra y la batería los pesos ¼, ½ y ¼, respectivamente. El peso de la voz ha pasado de ¾ a ¼ sin que haya cambiado la grabación.
 
-**Consecuencia práctica.** Con atención completa, la memoria que ocupa la caché KV crece con el número de posiciones almacenadas, de capas y de cabezas K/V, con la dimensión de los vectores y con los bytes por elemento. Al ejecutar la inferencia en una GPU, la caché suele residir en la memoria de vídeo. En una CPU, suele ocupar la RAM del sistema.
+**¿Cuánta memoria ocupa la caché KV de una conversación?** Supón que las 32 capas usan atención completa con 8 cabezas K/V cada una. Por posición, cada cabeza guarda una clave K y un valor V, dos vectores de 128 números cada uno. Cada número FP16 ocupa 2 bytes. Con atención de consultas agrupadas (GQA), cuenta las cabezas K/V aunque haya más cabezas de consulta Q.
+
+1. En todas las capas, un token requiere `32 × 8 × 2 × 128 × 2 = 131 072` bytes, es decir, 128 KiB.
+2. Para 8192 posiciones, contando la entrada y los tokens de respuesta ya procesados, son `8192 × 128 KiB = 1 GiB`. Cada GiB contiene 1024 MiB, cada MiB 1024 KiB y cada KiB 1024 bytes.
+3. Cuatro conversaciones independientes de esa longitud sin bloques compartidos requieren 4 GiB. Si los pesos y búferes dejan 3 GiB para la caché, la cuarta conversación completa no cabe.
+
+El cálculo solo incluye K y V. El servidor puede reservar toda la ventana al arrancar o asignarla por bloques. Comprueba el tamaño de la caché en el registro de inicio y el pico de memoria con la concurrencia prevista. Si algunas capas se ejecutan en CPU, averigua dónde se guardan sus K y V.
 
 ### Cómo utilizan la memoria FlashAttention y PagedAttention {#10a-flash-paged-attention}
 
 Al procesar una solicitud larga, el servidor tiene que leer datos de la memoria de la tarjeta gráfica varias veces. También necesita almacenar las claves y los valores de los tokens que ya han sido procesados en la caché. Para estas dos tareas, se utilizan diferentes optimizaciones.
 
-- **FlashAttention** calcula la atención exacta para los bloques que requieren menos memoria de la GPU. La velocidad de implementación depende de la longitud del código, del hardware utilizado y de los detalles de la implementación. [Dao et al., FlashAttention](https://arxiv.org/abs/2205.14135)
-- **PagedAttention** almacena la caché de tipos KV en bloques, los cuales se asignan según sea necesario a medida que la secuencia crece en longitud. Esto reduce el sobrecargo de memoria cuando se manejan solicitudes de diferentes longitudes. También permite la reutilización de bloques comunes. [Kwon et al., PagedAttention](https://arxiv.org/abs/2309.06180)
+!!! distinction "Conceptos que suelen confundirse"
+    - **FlashAttention** cambia cómo se calcula la atención. Procesar matrices por bloques reduce las lecturas y escrituras en la memoria de la GPU. [Dao et al., FlashAttention](https://arxiv.org/abs/2205.14135)
+    - **PagedAttention** cambia cómo se organiza la caché KV. El servidor asigna bloques a medida que crecen las secuencias y puede compartirlos entre solicitudes. [Kwon et al., PagedAttention](https://arxiv.org/abs/2309.06180)
+
+Ambas técnicas son compatibles. Si cuatro solicitudes comparten los primeros 1024 tokens, un servidor que comparte prefijos puede guardar sus K y V una sola vez. En el ejemplo de 32 capas, ahorrar tres copias libera `3 × 1024 × 128 KiB = 384 MiB`. Activar FlashAttention por sí solo no garantiza ese ahorro.
 
 !!! analogy "Analogía cotidiana"
     El cocinero trae los productos del almacén para varias porciones al mismo tiempo, y los procesa en lotes sobre la mesa. Esto facilita el manejo de FlashAttention: trabajar en bloques reduce el número de transferencias de datos. PagedAttention resuelve un problema diferente. A medida que el pedido crece, se asignan cajas idénticas al almacén según sea necesario. La última caja puede quedar medio vacía, y después de que el pedido se entrega, otros productos se colocarán en esas cajas.
@@ -223,6 +257,13 @@ Al procesar una solicitud larga, el servidor tiene que leer datos de la memoria 
 ## 11. La ventana de contexto {#11-context-window}
 
 La ventana de contexto representa el número máximo de tokens que el modelo puede procesar al mismo tiempo. Tanto el prompt como la respuesta generadas hasta ahora ocupan espacio en esa ventana.
+
+!!! use-cases "Cuándo te será útil"
+    - Decidir cuántos fragmentos caben junto con la pregunta y las instrucciones.
+    - Reservar espacio para la respuesta completa, por ejemplo, todas las filas de un informe.
+    - Verificar si la última solicitud incluye lo acordado al inicio del chat.
+
+En una ventana de 4096 tokens, reserva 600 para las instrucciones y la pregunta y 1024 para la respuesta. Quedan `4096 − 600 − 1024 = 2472` para documentos. Si cada fragmento ocupa 500 tokens con separadores, caben cuatro. El quinto excedería el límite en 28 tokens. La entrada ya incluye los tokens especiales.
 
 !!! analogy "Analogía cotidiana"
     Supongamos que hay 40 líneas en la hoja. Las condiciones y sus descripciones ocupan 32 líneas. Si queremos escribir la solución en la misma hoja, entonces solo quedan 8 líneas disponibles. Cada línea adicional de condiciones reduce una línea de la solución. Así, podemos asignar espacio en la ventana de entrada y salida.
@@ -247,6 +288,12 @@ Las dos variantes de MedGemma 2 difieren en cuanto al factor de duración del co
 ## 12. Perplejidad {#12-perplexity}
 
 La perplejidad indica hasta qué punto el modelo consigue predecir los tokens de un texto. Cuanto menor es, mejor predice el modelo ese conjunto de tokens.
+
+!!! use-cases "Cuándo te será útil"
+    - Comparar puntos de control del ajuste fino con el mismo texto reservado y la misma tokenización.
+    - Comprobar si adaptar el modelo a manuales técnicos empeoró la predicción de consultas de soporte habituales.
+
+Calcula la perplejidad por separado en manuales y consultas. Si tras el ajuste baja en los manuales y sube en las consultas, una cifra conjunta puede ocultar el deterioro.
 
 !!! analogy "Analogía cotidiana"
     Intenta adivinar las palabras de una receta familiar, a medida que se revelan una por una. Después de «añadir sal», podrías esperar que aparezca la palabra «sabor». Una frase inusual puede sorprenderte aún más. La perplejidad resumiría cuán predecibles eran los tokens en todo el texto para el modelo. Una receta con las cantidades mezcladas puede seguir sonando perfectamente predecible.

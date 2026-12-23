@@ -20,7 +20,9 @@ Sin explicación            C <----------------> B
 
 En cada fila (`A` y `D`, `C` y `B`) solo cambia el orden de los bloques. En cada columna (`A` y `C`, `D` y `B`) solo cambia la presencia de la explicación. Al comparar `A` y `B` en diagonal se mezclan ambos efectos. Mantén los mismos separadores, formato de respuesta, plantilla de chat, modelo y ajustes de generación.
 
-Aplica la misma regla de publicación en todas las pruebas. Con `Famous person: YES` se espera `false` y con `Famous person: NO` se espera `true`. Prepara ejemplos con ambos valores. Cuando incluyas una explicación, comprueba que concuerde con el atributo. Para cada combinación, cuenta las autorizaciones incorrectas, los rechazos incorrectos y las respuestas que no se pueden interpretar.
+Aplica la misma regla de publicación en todas las pruebas. Con `Famous person: YES` se espera `false` y con `Famous person: NO` se espera `true`. Prepara ejemplos con ambos valores. Cuando incluyas una explicación, comprueba que concuerde con el atributo.
+
+**Cómo contar los errores.** Primero analiza el JSON y comprueba que cumpla el esquema. Si el JSON está mal formado, falta `can_be_used` o llega la cadena `"false"` en lugar del booleano `false`, registra el caso una sola vez en la categoría «respuesta sin etiqueta válida». Compara las etiquetas válidas con la referencia. Permitir una foto prohibida es una aprobación indebida. Bloquear una foto permitida es un rechazo erróneo.
 
 **Resultados con dos descripciones de fotos.** Probamos cada prompt con Qwen3.5-4B y dos conjuntos de atributos. En el primero figuraba `Famous person: YES` y en el segundo, `NO`. Esperábamos que el modelo rechazara la primera foto y autorizara la segunda.
 
@@ -31,7 +33,12 @@ Aplica la misma regla de publicación en todas las pruebas. Con `Famous person: 
 
 Las ocho respuestas eran JSON válido. Para `Famous person: YES`, los dos prompts que situaban la descripción antes de la regla aprobaron la foto por error. Al invertir el orden, ambos la rechazaron correctamente. Para `Famous person: NO`, las cuatro variantes aprobaron la foto, tal como se esperaba. Añadir una explicación no cambió la etiqueta en ninguno de estos dos ejemplos. Para estimar las tasas de error necesitamos más descripciones de fotos permitidas y prohibidas, etiquetadas de forma independiente. [Continuar el experimento con datos reservados para la evaluación](#eval-paired-holdout)
 
-¿Cómo se puede repetir este experimento en una aplicación que envía mensajes de chat a un modelo? Se deben registrar las versiones del modelo y del servidor, las descripciones de las fotos, el esquema de respuesta JSON, los parámetros de generación y los límites de los mensajes. Se debe aplicar la plantilla de chat de la aplicación a los cuatro prompts. Para probar el orden, se comparará `A` con `D` y `C` con `B`. Para probar la explicación, se comparará `A` con `C` y `D` con `B`. Se debe guardar el texto final recibido por el modelo después de que se haya aplicado la plantilla. Se deben contar las aprobaciones incorrectas y los rechazos incorrectos por separado. La tabla anterior solo informa sobre la ejecución original a través de `/completion`.
+!!! misconception "Error frecuente"
+    «Como poner la regla al principio funcionó mejor al moderar fotos, siempre debe ir primero».
+
+    Con Qwen3.5-4B, mover la regla solo cambió la decisión para una de las dos descripciones. Prueba nuevas descripciones etiquetadas con pares de prompts que solo difieran en el orden de los bloques. Para cada variante, cuenta por separado las aprobaciones indebidas, los rechazos erróneos y las respuestas sin etiqueta válida (JSON mal formado o que incumple el esquema).
+
+¿Cómo repetirlo con mensajes de chat? Mantén las versiones del modelo y del servidor, descripciones, esquema JSON de respuesta, parámetros de generación y límites entre mensajes. Aplica la plantilla de chat de tu aplicación a los cuatro prompts y guarda el texto final de cada solicitud. Compara los tres tipos de error en los pares `A` y `D`, `C` y `B` para evaluar el orden, y en `A` y `C`, `D` y `B` para evaluar la explicación. La tabla solo recoge la prueba original con `/completion`.
 
 ## Cómo reproducir el experimento sobre el orden del prompt {#prompt-order-reproduction}
 

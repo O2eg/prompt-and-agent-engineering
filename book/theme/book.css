@@ -420,6 +420,62 @@ html:lang(zh) .markdown-body pre code {
 .analogy > :first-child { margin-top: 0; }
 .analogy > :last-child { margin-bottom: 0; }
 .markdown-body .analogy > .admonition-title { margin: 0 0 .5em; color: var(--text); }
+/* The icons travel with the offline book. The title remains searchable text. */
+.principle {
+  --note-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M10.3 1h3.4l.5 2.7 2.1.9 2.3-1.6 2.4 2.4-1.6 2.3.9 2.1 2.7.5v3.4l-2.7.5-.9 2.1 1.6 2.3-2.4 2.4-2.3-1.6-2.1.9-.5 2.7h-3.4l-.5-2.7-2.1-.9L5.4 21 3 18.6l1.6-2.3-.9-2.1-2.7-.5v-3.4l2.7-.5.9-2.1L3 5.4 5.4 3l2.3 1.6 2.1-.9ZM16 12a4 4 0 1 0-8 0 4 4 0 1 0 8 0Z'/%3E%3C/svg%3E");
+}
+.result-check {
+  --note-ink: var(--text);
+  --note-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='m7.5 12 3 3 6-6'/%3E%3C/svg%3E");
+}
+.analogy {
+  --note-ink: radial-gradient(circle closest-side, var(--accent) 26%, currentColor 32%);
+  --note-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath fill='none' stroke='black' stroke-width='4' stroke-linecap='round' d='M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12M5.64 18.36l2.12-2.12m8.48-8.48 2.12-2.12'/%3E%3C/svg%3E");
+}
+.use-cases {
+  --note-color: #75dfc5;
+  --note-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9H9Zm1 4h4M12 17v-6m-2-2 2 2 2-2'/%3E%3C/svg%3E");
+}
+.distinction {
+  --note-color: #a7c7ff;
+  --note-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7.5'/%3E%3Cpath d='m16 16 5.5 5.5'/%3E%3C/svg%3E");
+}
+.misconception {
+  --note-color: #ffc184;
+  --note-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 4a2 2 0 0 1 3.4 0l8 14a2 2 0 0 1-1.7 3H4a2 2 0 0 1-1.7-3ZM12 9v4m0 4v.1'/%3E%3C/svg%3E");
+}
+html[data-theme="light"] .use-cases { --note-color: #096958; }
+html[data-theme="light"] .distinction { --note-color: #2656a1; }
+html[data-theme="light"] .misconception { --note-color: #914400; }
+.markdown-body :is(.use-cases, .distinction, .misconception) {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-inline-start: 3px solid var(--note-color);
+  border-radius: 0 6px 6px 0;
+  background: var(--panel);
+  break-inside: avoid;
+}
+.markdown-body :is(.use-cases, .distinction, .misconception) > :is(p, ul) { margin: .45em 0 0; }
+.markdown-body :is(.use-cases, .distinction, .misconception) > ul { padding-inline-start: 1.65em; }
+:is(.use-cases, .distinction) li::marker { color: var(--note-color); }
+.markdown-body :is(.use-cases, .distinction, .misconception) > .admonition-title {
+  margin: 0;
+  color: var(--note-color);
+  line-height: 1.4;
+}
+.markdown-body :is(.principle, .result-check, .analogy, .use-cases, .distinction, .misconception) > .admonition-title {
+  position: relative;
+  padding-inline-start: 1.65em;
+}
+:is(.principle, .result-check, .analogy, .use-cases, .distinction, .misconception) > .admonition-title::before {
+  content: "";
+  position: absolute;
+  inset: calc(.5lh - .65em) auto auto 0;
+  width: 1.3em;
+  height: 1.3em;
+  background: var(--note-ink, currentColor);
+  mask: var(--note-icon) center / contain no-repeat;
+}
 .markdown-body tr td.rel-cell-conflict { color: #ffb4b4; background: #3f1717; }
 .markdown-body tr td.rel-cell-synergy { color: #9df0b7; background: #12351f; }
 html[data-theme="light"] .markdown-body tr td.rel-cell-conflict { color: #991b1b; background: #fee2e2; }
@@ -473,9 +529,10 @@ html[data-theme="light"] .markdown-body tr td.rel-cell-synergy { color: #166534;
 }
 .markdown-body .topic-catalog {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  container: topic-catalog / inline-size;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: .55rem;
+  gap: .75rem;
   padding-block: 1rem;
 }
 .markdown-body .topic-catalog > p { grid-column: 1 / -1; margin: 0 0 .25rem; }
@@ -490,9 +547,17 @@ html[data-theme="light"] .markdown-body tr td.rel-cell-synergy { color: #166534;
   font-size: .82rem;
   cursor: pointer;
 }
-.topic-column { display: grid; gap: .55rem; }
+.topic-column { display: grid; gap: inherit; }
 .topic-column:not(:has(> .topic-category:not([hidden]))) { display: none; }
 .topic-catalog:has(.topic-category[hidden]) { grid-template-columns: 1fr; }
+@container topic-catalog (width < 46.75rem) {
+  .topic-column { grid-column: 1 / -1; }
+}
+@container topic-catalog (width < 23rem) {
+  .topic-catalog > .admonition-title { padding-inline-end: 0; }
+  .topic-catalog > p:has(.topic-toggle-all) { grid-row: 2; justify-self: start; }
+  .topic-catalog > p:has(.topic-toggle-all[hidden]) { display: none; }
+}
 .topic-category {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -505,12 +570,21 @@ html[data-theme="light"] .markdown-body tr td.rel-cell-synergy { color: #166534;
   font-weight: 600;
   line-height: 1.5;
 }
-.topic-category summary { cursor: pointer; border-radius: inherit; }
+.topic-category summary {
+  position: relative;
+  padding-inline: 1.95rem 2.5rem;
+  text-indent: -1.15rem;
+  cursor: pointer;
+  border-radius: inherit;
+}
 .topic-category summary::marker { color: var(--accent-fg); }
 .topic-category summary::after {
   content: attr(data-count);
-  float: right;
-  margin-inline-start: .4rem;
+  position: absolute;
+  inset-inline-end: .8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  text-indent: 0;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--muted);

@@ -4,7 +4,13 @@ En la primera lectura, fíjate en [qué aprende un modelo durante el preentrenam
 
 ## Cómo aprende un modelo a predecir el siguiente token {#pretraining-next-token}
 
-En el **preentrenamiento** autorregresivo, el modelo aprende a continuar un texto. El propio texto proporciona los tokens que debe predecir. Esta forma de obtener ejemplos de entrenamiento se llama *aprendizaje autosupervisado*. Supongamos que «Snow falls tonight» se divide en exactamente tres tokens. Para calcular la pérdida, tomamos los dos primeros («Snow», «falls») como **entradas** y los que les siguen («falls», «tonight») como **objetivos**. Las probabilidades de la tabla son ilustrativas.
+En el **preentrenamiento** autorregresivo, el modelo aprende a continuar un texto. El propio texto proporciona los tokens que debe predecir. Esta forma de obtener ejemplos de entrenamiento se llama *aprendizaje autosupervisado*.
+
+!!! use-cases "Cuándo te será útil"
+    - Preparar pares de instrucción y respuesta de referencia para el ajuste fino y elegir qué tokens incluir en la pérdida.
+    - Verificar que el programa empareje cada posición de entrada con el token siguiente.
+
+Supongamos que «Snow falls tonight» se divide en exactamente tres tokens. Para calcular la pérdida, tomamos los dos primeros («Snow», «falls») como **entradas** y los que les siguen («falls», «tonight») como **objetivos**. Las probabilidades de la tabla son ilustrativas.
 
 | Prefijo visible | Token que viene a continuación | Probabilidad que le asigna el modelo | Pérdida en bits |
 | --- | --- | --- | --- |
@@ -17,7 +23,9 @@ Si cada posición del texto de entrenamiento tiene un solo token objetivo, su p�
 
 **¿Cómo aprende el modelo a partir de la pérdida?** Los pesos del modelo son valores ajustables, como los coeficientes que transforman un vector de entrada en una consulta Q. El gradiente indica cómo variaría la pérdida si modificáramos ligeramente cada peso. El optimizador usa esa información para ajustar los pesos para reducir la pérdida.
 
-Aquí «peso» tiene dos sentidos. Los coeficientes que intervienen en el cálculo de Q quedan almacenados en el modelo entrenado. En cambio, los pesos de atención, como 3/4 y 1/4 en el apartado 8, se calculan de nuevo para cada entrada.
+!!! distinction "Conceptos que suelen confundirse"
+    - Los **pesos del modelo**, como los coeficientes que transforman un vector de entrada en una consulta Q, cambian durante el entrenamiento y se guardan en el modelo.
+    - El modelo recalcula los **pesos de atención** (como ¾ y ¼ en §8) para cada entrada.
 
 **De la pérdida a la [perplejidad](#12-perplexity).** Con logaritmos en base 2, la pérdida media de la tabla es `(1 + 3) / 2 = 2` bits. Al elevar 2 a esa potencia obtenemos 4. Con logaritmos naturales, la pérdida media es `ln 4` nats. La operación inversa da el mismo resultado, `exp(ln 4) = 4`. [Modelado causal del lenguaje](https://huggingface.co/docs/transformers/tasks/language_modeling) y [perplejidad](https://huggingface.co/docs/transformers/perplexity)
 
@@ -40,11 +48,21 @@ pérdida          −log₂ P(falls)      −log₂ P(tonight)   (dado el prefij
 
 Un modelo base aprende a continuar el texto que recibe. Ante una pregunta, puede responderla, añadir otra a la lista o generar cualquier otra continuación plausible. El **ajuste para seguir instrucciones** entrena al modelo con ejemplos de lo que se espera que haga cuando recibe una instrucción.
 
+!!! use-cases "Cuándo te será útil"
+    - Elegir entre las versiones base y de chat de un modelo para un asistente de soporte.
+    - Averiguar por qué un modelo local amplía la lista de preguntas y deja sin responder la primera.
+
 **Qué implica para tus prompts.** Si usas un modelo de chat, presenta los mensajes en el formato que se utilizó durante el entrenamiento. [Cómo aplicar la plantilla de chat](#30-prompt-template-chat-template)
 
 ---
 
 ## 22. Aprendizaje a partir de preferencias humanas (RLHF, DPO y PPO) {#22-rlhf-dpo-ppo}
+
+Al entrenar con preferencias humanas, el modelo aprende qué respuesta prefiere el evaluador entre varias opciones.
+
+!!! use-cases "Cuándo te será útil"
+    - Decidir cómo aprovechar en el ajuste fino las elecciones guardadas de los operadores entre dos respuestas.
+    - Determinar si necesitas entrenar otro modelo para puntuar respuestas.
 
 Supongamos que un revisor compara dos respuestas a la misma pregunta y prefiere la que describa con precisión la política de devolución. Existen varias formas de entrenar un modelo utilizando ese par de datos.
 
@@ -61,6 +79,11 @@ El entrenamiento de las preferencias influye en las respuestas que un modelo tie
 ## 23. Ajuste fino y adaptadores (LoRA y QLoRA) {#23-fine-tuning-lora-qlora}
 
 El **ajuste fino** consiste en seguir entrenando un modelo ya entrenado con datos elegidos para una tarea o un ámbito concreto.
+
+!!! use-cases "Cuándo te será útil"
+    - Enseñar al modelo a distinguir categorías de consultas que sigue confundiendo tras aclarar la instrucción y añadir ejemplos.
+    - Estimar si la memoria de la GPU alcanza para ajustar todos los pesos o conviene probar un adaptador.
+    - Preparar adaptadores intercambiables para distintas tareas con un mismo modelo base.
 
 - El **ajuste fino completo** actualiza todos los pesos del modelo base. Para entrenarlo hace falta memoria para los pesos, los gradientes, el estado del optimizador y los resultados intermedios. Para un modelo pequeño puede bastar un solo dispositivo. En modelos más grandes, el número de dispositivos depende del tamaño del modelo, la precisión numérica, la longitud de las secuencias y la memoria disponible.
 - **LoRA (Low-Rank Adaptation)** mantiene fijos los pesos del modelo base y entrena pares de matrices que introducen ajustes de bajo rango en las capas elegidas. El tamaño del adaptador depende del rango, del número de capas y de las dimensiones de las matrices.
@@ -81,6 +104,16 @@ Entrada x+                                +--> (+) --> salida
 
 El adaptador solo tiene `100 × 4 + 4 × 100 = 800` parámetros entrenables. La dimensión intermedia de 4 limita a 4 el rango de la matriz de actualización. La capa sigue usando los 10 000 pesos originales para calcular la salida, pero esos pesos permanecen fijos durante el entrenamiento del adaptador.
 
+**Cómo estimar la memoria para el ajuste fino.** Supón un modelo de 4000 millones de parámetros y un adaptador de 10 millones. Una GPU almacena los pesos y todo lo necesario para actualizarlos. Cada parámetro entrenable requiere aquí cuatro números FP32 de 4 bytes (peso, gradiente y dos valores de estado de Adam), es decir, `4 × 4 = 16` bytes. Para la parte congelada cuenta solo los pesos. Aquí 1 GB equivale a mil millones de bytes.
+
+| Método | Pesos congelados | Parámetros entrenables, gradientes y estado de Adam | Total |
+| --- | --- | --- | --- |
+| Ajuste completo en FP32 | Ninguno | 4000 millones × 16 bytes | 64 GB |
+| LoRA con base FP16 | 4000 millones × 2 bytes = 8 GB | 10 millones × 16 bytes = 0,16 GB | 8,16 GB |
+| QLoRA con base de 4 bits | 4000 millones × 4 bits / 8 = 2 GB | 10 millones × 16 bytes = 0,16 GB | 2,16 GB |
+
+Con 8 GB libres solo cabe probar QLoRA en este ejemplo. Faltan las escalas de cuantización, capas con otra precisión, resultados intermedios y búferes. Ejecuta varios pasos de entrenamiento con actualización de pesos en una copia del adaptador. Mide el pico de memoria con el ejemplo más largo y el tamaño de lote elegido. Si cambias de precisión u optimizador, recalcula los bytes por parámetro entrenable.
+
 !!! analogy "Analogía cotidiana"
     Imagina que se ha aplicado una capa transparente sobre el mapa de la ciudad, con indicaciones de rutas alternativas temporales. La ruta hacia la estación de tren ha cambiado, aunque nada se ha eliminado del propio mapa. Una ruta alternativa obsoleta puede incluso prolongar el viaje. De manera similar, un adaptador LoRA separado puede empeorar los resultados en situaciones donde los pesos subyacentes permanecen inmutables.
 
@@ -91,6 +124,10 @@ Antes de entrenar el modelo adicionalmente, prepara las preguntas de prueba y la
 ## 24. Cuantización de pesos, GGUF, GPTQ, AWQ y EXL2 {#24-quantization-gguf-gptq-awq-exl2}
 
 La cuantización reduce la precisión numérica de los pesos del modelo, para ahorrar memoria y, potencialmente, acelerar la inferencia.
+
+!!! use-cases "Cuándo te será útil"
+    - Elegir una variante que quepa en tu GPU junto con su caché KV.
+    - Valorar el ahorro de memoria cuando el modelo debe copiar sin errores los números de pedido del texto al JSON.
 
 | Formato o método | Finalidad |
 | --- | --- |
@@ -103,19 +140,30 @@ La cuantización reduce la precisión numérica de los pesos del modelo, para ah
 
 Las etiquetas Q8, Q5 y Q4 designan familias de métodos de cuantización con distintas precisiones. El espacio que ocupa el modelo y su velocidad de ejecución también dependen de los factores de escala, de la combinación de tipos de tensores y de las operaciones que admite el hardware.
 
+**¿Cabrá el modelo durante la generación?** Supón que tienes 8 GiB libres en la GPU. El registro de prueba indica 4,5 GiB para los pesos cuantizados. Reserva 1 GiB para búferes y otros gastos. Para la caché KV quedan `8 − 4,5 − 1 = 2,5 GiB`. Si en FP16 cada conversación de 8192 posiciones ocupa 1 GiB (§10), caben dos y sobran 0,5 GiB. Tres exigirían 8,5 GiB en total. La precisión de los pesos por sí sola no determina la de la caché.
+
 !!! analogy "Analogía cotidiana"
     Si las dimensiones de los paneles se registran con arreglo a los centímetros más cercanos, la documentación se vuelve más sencilla. Para un estante, tal precisión puede ser suficiente. Sin embargo, la unión entre dos componentes no estará perfectamente alineada. Consulta la tarea específica para la cual se requieren las mediciones.
 
-Compara la versión original con la versión cuantificada en algunos ejemplos. Esto es especialmente importante para los códigos y las tareas que requieren valores precisos. Además, mide el uso de la memoria y la latencia en el hardware objetivo.
+Prueba ambos modelos, original y cuantizado, con los mismos correos con números de pedido. Analiza el JSON y coteja cada número carácter por carácter con la referencia, incluidos guiones y ceros iniciales. Cuenta aparte las respuestas imposibles de analizar. Si no se admite perder ningún número, investiga incluso un único fallo. Mide pico de memoria y latencia con dos solicitudes largas simultáneas.
 
 ---
 
 ## 25. Destilación de conocimiento {#25-distillation}
 
-En la destilación de conocimiento, un modelo «alumno» aprende a imitar a un modelo «profesor». En la versión clásica, el alumno aprende de las distribuciones de probabilidad del profesor. En la destilación a nivel de secuencia, aprende de los textos que genera el profesor. Para esta segunda variante basta con disponer de pares de solicitudes y respuestas. [Kim y Rush, Sequence-Level Knowledge Distillation](https://aclanthology.org/D16-1139/)
+En la destilación, el modelo alumno aprende a imitar al profesor. Por ejemplo, uno pequeño puede aprender a clasificar consultas por tema como lo hace uno grande.
+
+!!! use-cases "Cuándo te será útil"
+    - Abaratar la clasificación masiva de consultas si el modelo grande acierta pero cada llamada es cara.
+    - Transferir la extracción de campos de documentos a un modelo pequeño que puedas ejecutar en local.
+    - Comprobar si un modelo menor responde antes a consultas habituales con la exactitud requerida.
+
+En la destilación clásica, el alumno aprende de la distribución de probabilidades del profesor. En la destilación a nivel de secuencia aprende de las respuestas generadas por el profesor. Para esta última bastan pares de solicitud y respuesta. [Kim y Rush, Sequence-Level Knowledge Distillation](https://aclanthology.org/D16-1139/)
 
 !!! analogy "Analogía cotidiana"
-    Supongamos que el profesor elige la respuesta `A`. Solo basándose en esa elección, el estudiante no puede determinar cuán cerca estuvo `B` de ganar. Las distribuciones del 51 % y 49 %, o del 99 % y el 1 %, tienen el mismo ganador, pero asignan probabilidades muy diferentes a las alternativas.
+    Supón que el profesor elige `A`. Si solo ve esa letra, el alumno no sabe si el profesor asignó a `A` y `B` un 51 % y un 49 % o un 99 % y un 1 %. En ambos casos gana `A`, pero solo en el primero `B` queda cerca.
+
+Antes de entrenar al alumno, reserva consultas con categorías conocidas. Compara los errores, el tiempo de respuesta y el coste de ambos modelos. Examina aparte cuándo el alumno repitió un error del profesor.
 
 ---
 
@@ -128,11 +176,21 @@ Un modelo de mezcla de expertos (MoE) contiene varias subredes llamadas «expert
 
 En cada capa MoE de Mixtral 8×7B, un enrutador elige dos de los ocho expertos para procesar cada token. También intervienen las capas compartidas. Conviene distinguir cuántos parámetros se activan por token, cuánta memoria hace falta para guardar todos los pesos y cuánto tarda el usuario en recibir la respuesta. [Arquitectura de Mixtral](https://arxiv.org/abs/2401.04088)
 
+!!! misconception "Error frecuente"
+    «Si se activan dos de ocho expertos, basta una cuarta parte de la memoria para todos los pesos».
+
+    El enrutador puede elegir otra pareja para el siguiente token. Para almacenar todos los pesos cuenta cada experto y las capas compartidas. El número de activos ayuda a estimar el cómputo por paso.
+
 ---
 
 ## 27. Olvido catastrófico durante el ajuste fino {#27-catastrophic-forgetting}
 
-Durante [ajuste fino](#23-fine-tuning-lora-qlora){.term-link}, un modelo puede **perder habilidades** que previamente funcionó bien. Una pérdida severa de capacidades anteriores se llama olvido catastrófico.
+El olvido catastrófico ocurre cuando el [ajuste fino](#23-fine-tuning-lora-qlora){.term-link} con datos nuevos perjudica considerablemente tareas que el modelo dominaba.
+
+!!! use-cases "Cuándo te será útil"
+    - Elegir qué habilidades conservar antes del ajuste fino.
+    - Averiguar por qué un adaptador mejora la clasificación por tema pero omite más números de pedido.
+    - Decidir si desplegar el modelo actualizado para todas las tareas de soporte.
 
 **¿Qué cambia al usar [LoRA](#23-fine-tuning-lora-qlora)?** Los pesos del modelo base permanecen fijos durante el entrenamiento, pero al activar el adaptador cambian las salidas de las capas en las que interviene. El modelo puede rendir peor en tareas que antes resolvía bien. Si guardas el adaptador por separado y conservas intacto el modelo base, puedes desactivarlo para recuperar el comportamiento original. [Experimentos con LoRA](https://arxiv.org/abs/2405.09673)
 
@@ -142,8 +200,14 @@ Compara el mismo modelo con el adaptador activado y desactivado en dos conjuntos
 
 ## 28. Sobreajuste y subajuste {#28-overfitting-underfitting}
 
-- **Sobreajuste.** El modelo funciona bien con los datos de entrenamiento, pero su rendimiento empeora considerablemente con ejemplos nuevos de la misma distribución.
-- **Subajuste.** El modelo ha aprendido demasiado poco del patrón subyacente para poder funcionar bien, incluso con los ejemplos de entrenamiento.
+Supón que el clasificador comete más errores tras el ajuste. Compara ejemplos de entrenamiento, consultas nuevas del mismo tipo y la tarea anterior. Cada prueba responde a una pregunta distinta.
+
+!!! distinction "Conceptos que suelen confundirse"
+    - **Sobreajuste.** El modelo acierta en el entrenamiento pero empeora mucho con ejemplos nuevos de la misma distribución.
+    - **Subajuste.** El modelo apenas aprendió los patrones y falla incluso con ejemplos de entrenamiento.
+    - **Olvido catastrófico (§27).** El modelo empeora en la tarea anterior. Evalúalo con los mismos ejemplos de esa tarea antes y después del ajuste.
+
+**Una sola tarea.** Acertar el tema en 99 de 100 consultas de entrenamiento y en 68 de 100 nuevas del mismo tipo supone una diferencia de 31 puntos porcentuales. Para detectar olvido faltan los resultados de la tarea anterior antes y después del ajuste.
 
 !!! analogy "Analogía cotidiana"
     Imagina a un estudiante que puede resolver problemas de práctica comunes, pero se encuentra en dificultades cada vez que el examinador reformula los mismos problemas. Esa situación se asemeja al fenómeno del sobreajuste. Un estudiante que tiene dificultades incluso con problemas comunes puede necesitar seguir aprendiendo el método subyacente.
@@ -165,7 +229,10 @@ Pruebas estándar de las capacidades del modelo
 | ARC | Razonamiento científico |
 | TruthfulQA | Resistencia a las alucinaciones |
 
-**Al diseñar un prompt.** Las pruebas de referencia miden el rendimiento medio del modelo en determinadas tareas. Falta averiguar cómo funciona en *tu* aplicación. Un modelo con mejor puntuación en MMLU puede dar peores resultados al generar JSON. Pruébalo siempre con tus propios datos.
+!!! misconception "Error frecuente"
+    «El primer modelo de la clasificación también será el mejor para nuestra tarea».
+
+    Supón que necesitas extraer datos de facturas. MMLU mide el rendimiento en preguntas de distintas disciplinas. Compara los modelos con las mismas facturas por la proporción de campos JSON correctos.
 
 **Pruebas modernas (2024–2025):**
 
@@ -188,6 +255,10 @@ Pruebas estándar de las capacidades del modelo
 ## 29a. Cómo influyen los datos de entrenamiento en el comportamiento del modelo {#29a-training-data data-toc-label="29a. Datos de entrenamiento"}
 
 Los datos de entrenamiento afectan los idiomas, los hechos, los métodos de solución y las suposiciones que el modelo tiende a reproducir con más frecuencia. La arquitectura, los objetivos de entrenamiento, las preferencias, el contexto disponible y el proceso de decodificación también influyen en las respuestas específicas que produce el modelo.
+
+!!! use-cases "Cuándo te será útil"
+    - Averiguar por qué cambiar de idioma encareció el procesamiento de consultas.
+    - Comprobar si se usaron copias de ejemplos de evaluación en el entrenamiento.
 
 **Conceptos clave:**
 

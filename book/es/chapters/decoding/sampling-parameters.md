@@ -6,6 +6,10 @@
 | --- | --- | --- | --- |
 | `temperature` | float | 0.0 – 2.0+ | Ajusta la escala de los [logits](#logits){.term-link} antes de elegir el token. |
 
+!!! use-cases "Cuándo te será útil"
+    - Generar varios titulares para un artículo y comparar la variedad de expresiones.
+    - Medir con qué frecuencia cambia la etiqueta al volver a clasificar una misma reseña.
+
 ### Cómo modifica la temperatura los logits {#_2}
 
 Para una temperatura positiva `T`, el decodificador divide el logit de cada token por `T` antes de calcular las probabilidades. En la fórmula, `logits[i]` representa la puntuación del token en el índice `i`, y `temperature` es el valor de `T`.
@@ -79,6 +83,11 @@ Si top_p = 0.9 y el token más probable tiene una probabilidad de 0.95, él solo
 | `min_p` | float (0–1) | 0.05 | 0.0 |
 
 Min-P toma los candidatos que han pasado los filtros anteriores. Multiplica la probabilidad más alta de ese conjunto por `min_p` y conserva los tokens cuya probabilidad sea igual o superior al resultado.
+
+!!! misconception "Error frecuente"
+    «Con `min_p = 0.1` el decodificador descarta todos los tokens con menos de un 10 % de probabilidad».
+
+    El umbral depende del líder. Si su probabilidad es 0,6, el mínimo es `0,1 × 0,6 = 0,06`. Un candidato con 0,08 pasa el filtro.
 
 ### Cómo calcular el umbral de min-P {#_4}
 

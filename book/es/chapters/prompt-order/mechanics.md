@@ -12,7 +12,10 @@ Si el modelo permite publicar una foto prohibida, comprueba primero si la regla 
 
 Al procesar un token, cada cabeza de atención reparte el peso entre las posiciones visibles. Una vez aplicada la función softmax, los pesos de esa fila de la matriz de atención suman uno. Otra cabeza, otra capa u otra posición tendrá su propia distribución. Los pesos se calculan para cada solicitud, también en las posiciones que se generan al responder.
 
-La explicación «el modelo agotó los datos antes de leer la regla» puede llevar a confusión. Lo que limita la entrada es el tamaño de la ventana de contexto. Si el sistema recorta el bloque inicial, ese texto sí queda fuera del alcance del modelo. Antes de interpretar el resultado, guarda el prompt final tras aplicar la plantilla y cuenta sus tokens. [Atención por producto escalar escalado](https://arxiv.org/abs/1706.03762)
+!!! misconception "Error frecuente"
+    «Al leer la descripción de la foto, el modelo agotó toda su atención en los datos».
+
+    En cada posición la cabeza de atención vuelve a distribuir los pesos entre las posiciones visibles. Leer la descripción no agota la atención de las palabras siguientes. El truncamiento sí puede eliminar la regla de publicación. Comprueba que siga presente tras aplicar la plantilla y el límite de tokens. [Cálculo de los pesos de atención](https://arxiv.org/abs/1706.03762)
 
 ## Cómo investigar una decisión incorrecta sobre la publicación de una foto {#6_1}
 
@@ -122,4 +125,4 @@ Para ver el número de posiciones, agrega `print(len(a), len(d))` antes del bucl
 
 Es imposible predecir, basándose en el número de parámetros del modelo, dónde es mejor ubicar la regla de clasificación: antes o después de la descripción del objeto. Los resultados están influenciados por varios factores, como el entrenamiento para seguir las instrucciones, la plantilla de chat, el tokenizador, la longitud de la entrada y la forma en que se decodifica. Para los modelos que combinan expertos, también es importante distinguir entre el número total de parámetros y el número de parámetros activos por token.
 
-Al transferir el «prompt» a otro modelo, repite la comparación de los dos órdenes de bloques, utilizando las mismas descripciones de las fotografías, con las soluciones conocidas proporcionadas por los moduladores. Guarda los resultados en un archivo de protocolo en formato Markdown, por ejemplo, `md_protocols/20261210T093000Z-prompt-order-eval.md`. Anota el nombre y la revisión del modelo, el método de cuantificación, la plantilla de mensaje y los parámetros para la generación. Compara los permisos falsos y las restricciones falsas por separado. La regla para elegir el orden puede ser formulada para los modelos probados y las condiciones de esta prueba.
+Al probar el prompt con otro modelo, compara ambos órdenes de los bloques con las mismas descripciones de fotos y las decisiones de los moderadores como referencia. Guarda los resultados en un archivo Markdown como `md_protocols/20261210T093000Z-prompt-order-eval.md`. Anota el nombre exacto y la revisión del modelo, el método de cuantización, la plantilla de mensajes y los parámetros de generación. Para cada orden, cuenta por separado las aprobaciones indebidas, los rechazos erróneos y las respuestas sin etiqueta válida. Limita tus conclusiones sobre el orden a los modelos y las condiciones de la prueba.

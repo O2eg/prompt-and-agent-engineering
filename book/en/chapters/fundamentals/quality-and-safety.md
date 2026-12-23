@@ -5,28 +5,39 @@
 A hallucination is a plausible claim that contradicts the facts or attributes something to a source that never said it. A confident tone tells you little about whether the claim is true.
 
 !!! analogy "Everyday analogy"
-    Imagine that a line in the recipe book has been faded out. Someone who is copying the recipe from memory might insert a conventional teaspoon of salt instead. The sentence still seems correct, although in the original recipe, it’s actually a teaspoonful of salt. You can check the amount by referring to the copy of the recipe that remains.
+    Imagine a faded line in a cookbook. Copying the recipe from memory, you write “a teaspoon of salt”. It sounds plausible, but a surviving copy of the original calls for just a pinch. Check the quantity against that copy.
 
-**Why does this happen:** The model evaluates possible continuations of the text. Among the possible continuations, some are actually incorrect. Which continuation will be selected depends also on the way in which the text is decoded.
+To verify a return deadline, compare each condition in the answer with the store’s current policy. See [grounding](#39-grounding){.term-link} for checking claims against sources and [RAG](#40-rag-retrieval-augmented-generation){.term-link} for finding relevant documents.
 
-**Connection to [Grounding](#39-grounding){.term-link} and [RAG](#40-rag-retrieval-augmented-generation){.term-link}:** The main methods for dealing with hallucinations.
+!!! misconception "Common misconception"
+    “Setting temperature to zero stops hallucinations.”
+
+    In the usual llama.cpp configuration, zero temperature enables greedy selection. At each step the decoder takes the token with the highest final score. It may keep saying “30 days” even when the store allows 14 days for returns.
 
 ---
 
 ## 39. Grounding answers in sources {#39-grounding}
 
-Grounding - refers to the process of linking the statements in the model’s response to the sources that need to be verified. For example, it can be linked to the store’s rules or the order record in the accounting system. After obtaining the document, the model may still make mistakes during reading or add information from its own perspective. Verify whether the source confirms each important statement.
+Grounding links claims in an answer to verifiable sources such as a policy clause or an order record.
 
 !!! analogy "Everyday analogy"
     Suppose the schedule states that the train departs at 18:20. This confirms the time according to the plan. For the phrase “the train left on time”, you need to have a record of the actual departure time. The reference can point to the correct train, but this still leaves the statement without any confirmation.
 
-**Connection to [RAG](#40-rag-retrieval-augmented-generation){.term-link}:** RAG is an automated method for grounding.
+Even with the document, the model may misread it or add details. Check whether the source supports every material claim.
+
+!!! distinction "Commonly confused terms"
+    - **[RAG](#40-rag-retrieval-augmented-generation){.term-link}** describes how an app retrieves documents and supplies passages to the model.
+    - **Grounding** is assessed by checking the answer itself. You can compare it against a document attached by the user even without automated retrieval.
 
 ---
 
 ## 40. Retrieval-augmented generation (RAG) {#40-rag-retrieval-augmented-generation}
 
 In RAG (Retrieval-Augmented Generation), the search engine selects relevant materials, while the generator uses these materials as additional context. The search process can be a separate component of the application.
+
+!!! use-cases "When this helps"
+    - Connect an assistant to an internal knowledge base so it can find manual sections relevant to employee questions.
+    - Answer using store policies that change more often than the model is updated.
 
 How retrieval works
 
@@ -40,6 +51,11 @@ How retrieval works
 - When searching for embeddings, the vector index identifies vectors of documents that are close to the query vector.
 - The Context Window limits the number of fragments that can be submitted to the models.
 - Chunking determines how the system splits documents into passages.
+
+!!! misconception "Common misconception"
+    “Once connected to a knowledge base, the assistant will always answer correctly.”
+
+    Retrieval may miss the document, return an old version or omit an exception. Even with the full text, the model can misapply a rule. Trace the quote from source to answer as in the next example.
 
 ---
 
@@ -79,6 +95,10 @@ If the answer leaves out an important quote, check how the system [split the sou
 ## 41. Splitting documents into searchable chunks {#41-chunking}
 
 Chunking - dividing long documents into smaller segments for storage and retrieval in the RAG system.
+
+!!! use-cases "When this helps"
+    - Find out why retrieval finds a return condition but misses the exception in the next paragraph.
+    - Split a long manual so each step reaches the prompt with its warning.
 
 Typical strategies include: by paragraph, by a fixed number of tokens, based on semantic similarity, or with overlap to preserve context at boundaries.
 
@@ -120,6 +140,10 @@ After someone loses access to a document or the document is deleted, the cache m
 
 Structured Output - generates data in a well-defined format (JSON, XML, CSV, etc.), rather than free text.
 
+!!! use-cases "When this helps"
+    - Pass classification results to software that accepts only predefined labels.
+    - Extract an order number, date and amount from an email for a form with different field types.
+
 A [GBNF grammar](#4-grammar-gbnf) specifies which characters can come next in a response. You can generate a grammar from the [supported subset of JSON Schema](#42-json-schema), which describes fields, types and constraints. A token limit can still cut the response short.
 
 Let’s take a look at how the application handles the customer’s request for the A-17 order. The application expects a JSON object with a string field called `number`. Let’s see at which stage each error will be detected.
@@ -132,14 +156,19 @@ Let’s take a look at how the application handles the customer’s request for 
 
 The expected response `{"number":"A-17"}` passes all three checks. Now, the application can check whether there is such an order in the selected store.
 
+!!! distinction "Commonly confused terms"
+    - **Structured output** specifies the shape of the response. For example, the app reads an order number from `number` and checks it against the customer’s message.
+    - A **tool call** lets the app obtain new information or perform an action. The model may suggest the same number as a lookup argument. The order status is known only after querying the order system.
+
 ---
 
 ## 43. How applications handle tool calls from models (function calling) {#43-tool-use-function-calling}
 
 The model can suggest calling external functions, such as searching a database, executing code, or sending an email. The decision to execute these actions is made by the application itself.
 
-!!! analogy "Everyday analogy"
-    Imagine that the consultant at the store has submitted a request for a refund. The cashier checks the check and the credentials, processes the refund, and issues a receipt. The process of requesting a refund from the model is similar to filling out a request form. To determine whether the refund has been processed, you can check the results from the cashier’s desk.
+!!! use-cases "When this helps"
+    - Look up current order status during a customer conversation.
+    - Investigate why the assistant reported creating a ticket that the support system doesn’t show.
 
 **How a tool call works**
 
@@ -148,6 +177,9 @@ The model can suggest calling external functions, such as searching a database, 
 3. The application checks the arguments and user’s permissions. For example, it checks whether the order number is specified, and whether the operator has the right to read orders from this store. If the check is successful, it calls a function.
 4. The application sends the function result back to the model [in a separate message](#35-multi-turn-single-turn){.term-link}.
 5. The model generates a response to the user.
+
+!!! analogy "Everyday analogy"
+    Imagine a sales assistant filling out a refund request. A cashier checks the receipt and authorization, processes the refund and issues a new receipt. A proposed tool call resembles the completed request. The register’s result tells you whether the refund went through.
 
 ---
 
@@ -239,10 +271,14 @@ The **scaffold** is the application code that connects the model, tools, memory 
 
 **Guardrails** - These are software-based checks that an application performs before sending a request to the model, or after receiving its response.
 
-- **Input Guardrails** - filtering incoming requests (blocking dangerous prompts)
-- **Output Guardrails** - This involves checking the generated output. For example, it includes removing personal data or identifying any unsubstantiated claims.
+- **Input guardrails** check incoming data. For example, the app removes a customer’s phone number when the model doesn’t need it.
+- **Output guardrails** check generated responses. For example, the app compares the stated refund amount with the amount returned by the transaction system.
 
-For moderation filtering, consider separately the violations that are omitted and the false blockings. The application’s rights are checked every time it is called.
+!!! use-cases "When this helps"
+    - Use a fictitious ticket to check whether the customer’s phone number reaches an external model.
+    - Route replies promising more than the approved refund to an operator before customers see them.
+
+Test two replies to one ticket. Suppose the service approved 900 rubles. A promise of 900 should pass the amount check. A promise of 990 should go to an operator. Verify the customer never receives the second reply before review. The app checks authorization for the actual operation on every call.
 
 ---
 
@@ -265,7 +301,12 @@ Blocking a legitimate review is a false positive (FP). Letting a violation throu
 - **Recall.** Of all the violations, how many did the filter catch? Read across the “Violation” row. The filter caught 8 out of 10, so recall is `8 / (8 + 2) = 80%`.
 - **Accuracy.** How often was the filter right overall? Add the correct decisions along the diagonal and divide by the total number of reviews. The result is `(8 + 86) / 100 = 94%`.
 
-A filter that lets every review through would still have 90% accuracy, yet its recall would be zero. Accuracy alone tells you little about how well a filter catches rare violations.
+!!! misconception "Common misconception"
+    “A filter that gets 90% of reviews right catches almost every violation.”
+
+    Suppose 90 of 100 reviews comply and 10 violate policy. Publishing everything gets 90 decisions right and misses all 10 violations. Accuracy is 90% and recall is `0 / 10 = 0%`.
+
+Count missed violations and false blocks separately. The filter in the table missed two violations and wrongly blocked four reviews. Allowing everything eliminates false blocks but misses eight more violations.
 
 !!! analogy "Everyday analogy"
     Imagine a bus with 100 passengers. Ten have no ticket. The inspector flags 12 passengers. Eight have no ticket and four have valid tickets. Two more passengers without tickets go unnoticed.
@@ -299,9 +340,13 @@ When asked to translate “Fermez le ticket” into English, the correct answer 
 
 ## 50. Attempts to bypass model restrictions (jailbreaks) {#50-jailbreak}
 
-Jailbreak is a deliberate attempt to circumvent the restrictions imposed when setting up the model through [Alignment](#46-alignment){.term-link}, or when checking requests and responses using [Guardrails](#47-guardrails){.term-link}. The goal is to obtain an unauthorized response.
+A jailbreak attempts to elicit an answer prohibited by the model’s rules. Restrictions may come from [alignment](#46-alignment){.term-link} during training or [guardrails](#47-guardrails){.term-link} that check requests and responses.
 
-**Connection:** Jailbreak often employs Prompt Injection techniques. However, it is a separate category of attacks that aim to bypass Safety/Alignment mechanisms. Combating Jailbreak is one of the main challenges faced by Alignment and Guardrails.
+!!! distinction "Commonly confused terms"
+    - **Prompt injection** describes how an outside instruction affects a task. An assistant asked only to summarize a review follows an instruction in the review and switches report languages.
+    - A **jailbreak** describes the goal of bypassing a restriction. For instance, a user tries to obtain an answer forbidden by service policy.
+
+An incident can be both if an outside instruction aims to bypass a restriction. Record where the instruction came from, which rule was involved and what the app actually did.
 
 ---
 

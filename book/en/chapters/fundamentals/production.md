@@ -6,6 +6,10 @@ On your first pass, start by [comparing two versions of a prompt](#eval-paired-h
 
 A reasoning model may use extra tokens for intermediate steps before producing a final answer. What the application can see depends on the service’s API. For example, in thinking mode the DeepSeek API returns `reasoning_content` and `content` separately. Other APIs may return only the answer or include a brief reasoning summary. [DeepSeek API thinking mode](https://api-docs.deepseek.com/guides/thinking_mode/) and [reasoning in the OpenAI API](https://developers.openai.com/api/docs/guides/reasoning/)
 
+!!! use-cases "When this helps"
+    - Find out why a short answer was billed for more tokens than its visible text contains.
+    - Measure time to the first user-visible output when a service streams intermediate reasoning first.
+
 If the API returns intermediate results and the final answer in separate fields, read the JSON from the field containing the final answer (for example, `content`). To evaluate the latency, measure how much time the user waits for this specific answer to be returned.
 
 ### Setting a reasoning token budget {#51-thinking-budget}
@@ -91,7 +95,7 @@ Group tickets with near duplicates before splitting
 Holdout --> compare A and B on the same tickets
 ```
 
-**Pair comparison.** Send the same model for each customer’s request twice - with both the old and new versions of the prompt. Keep the model settings the same for both requests. For each request, compare both responses with the reference. Decide in advance how to handle the responses that the program couldn’t interpret properly. In the training table, this is considered an error. Out of 100 independent requests, each request will be placed in exactly one row of the table.
+**Paired comparison.** Send each ticket to the same model twice, once with the old prompt and once with the new one. Keep the model settings fixed. Compare each answer with the reference. Decide in advance how to score a response the program cannot parse. In this example it counts as an error. Each of the 100 independent tickets belongs in exactly one row of the table.
 
 | Results for two prompts on the same ticket | Number of tickets | Change in correct answers |
 | --- | ---: | ---: |
@@ -100,7 +104,12 @@ Holdout --> compare A and B on the same tickets
 | The new prompt fixed an error | 15 | +15 |
 | The new prompt introduced an error | 5 | −5 |
 
-Out of 100 requests, the model that used the old prompt correctly processed `70 + 5 = 75`. With the new prompt, it processed `70 + 15 = 85`. The accuracy rate increased from 75% to 85%, which means an increase of **10 percentage points**. It’s worth discussing the five new errors separately. Even with this increase in accuracy, the number of incorrect responses may still exceed the limit set in the [acceptance criteria](#task-acceptance).
+Of 100 tickets, the old prompt got `70 + 5 = 75` right and the new one `70 + 15 = 85`. Accuracy rose from 75% to 85%, a gain of **10 percentage points**.
+
+!!! misconception "Common misconception"
+    “Ten more correct answers mean the new prompt fixed exactly ten errors.”
+
+    Suppose the new prompt fixes 15 errors and introduces 5 on the same 100 tickets. Net gain is `15 − 5 = 10` correct answers. Inspect the five new errors separately. In moderation, false approvals may breach the [acceptance criterion](#task-acceptance).
 
 **Quick tour · 2/5** · [Find out where the passage went missing →](#rag-evidence)
 
@@ -131,6 +140,10 @@ First, decide what constitutes the correct answer. For the label of a category, 
 
 You can ask a second language model, such as ChatGPT or Claude, to evaluate an answer. Give the judge the original question, the answer under review, reference facts and a scoring rubric. Ask it to apply the rubric and explain its verdict. This lets you compare answers from the same model under different prompts.
 
+!!! use-cases "When this helps"
+    - Compare two answers when many wordings work and exact matches tell you little.
+    - Flag a reply for human review if the judge finds that what the reply promises the customer conflicts with the order record.
+
 **Sources of bias in response evaluation**
 
 - **Verbosity bias.** A judge may prefer a longer answer even when it adds no useful information.
@@ -151,6 +164,10 @@ You can ask a second language model, such as ChatGPT or Claude, to evaluate an a
 ## 54. How the position of evidence affects the answer (Lost in the Middle) {#54-lost-in-middle}
 
 In the study *Lost in the Middle*, the position of the relevant document was changed in the task of answering questions, as well as the position of the desired pair in the task of finding values based on a key. For several models, transferring the necessary information to the middle of the long input reduced the accuracy. The extent of this effect depended on the model and the specific task. Such measurements describe the accuracy of the responses, but they do not themselves determine the cause at the level of individual attention units. [Liu et al., Lost in the Middle](https://aclanthology.org/2024.tacl-1.9/)
+
+!!! use-cases "When this helps"
+    - Diagnose why the model answers correctly from one document but fails when others are added.
+    - Test whether passage order matters when all retrieved passages fit.
 
 **How to test your RAG pipeline.** Take a question with a known answer, along with a set of documents, where only one document contains the answer. Place the document with the answer at the beginning, then in the middle, and finally at the end of the list of documents in the prompt. Keep the question in the same position relative to the list of documents. Repeat this process for several questions and different contexts. Check whether each option fits into the window, and compare the proportion of correct answers for each position. For arranging instructions in the classifier, a [separate experiment](#2) is needed.
 
@@ -208,6 +225,10 @@ In a large book, even summaries of chapters may not fit into one request. They c
 
 In this application, the costs depend on the tariff, the length of the input and output, the number of hits in the cache, and the number of repeated calls. It’s convenient to compare the cost of a single successful task.
 
+!!! distinction "Commonly confused terms"
+    - **Cost per call** covers processing one request and generating its response.
+    - **Cost per solved task** includes failed attempts. Repeated calls to a cheaper model can raise the final cost of an accepted solution.
+
 ### Reducing the cost of model calls {#56-cost-optimization}
 
 Consider the input and output separately, based on the tariff chosen for the model. If the provider considers the presence of cache tokens or reasoning tokens separately, use the detailed consumption information provided in the API response.
@@ -248,7 +269,12 @@ Compare the costs for solving one problem using the [alternative models](#57-mod
 
 ## 57. Choosing a model for your task {#57-model-selection}
 
-One of the biggest mistakes that novice prompt engineers make is using the most powerful model for all tasks. This is expensive, slow, and often doesn’t lead to any improvement in quality. Choosing a model is an engineering decision, and there must be a clear trade-off involved.
+Before choosing a model, define what passes at each step. Sorting emails may require only a correct topic. Resolving a complaint may also require finding the applicable contract clause and explaining the decision.
+
+!!! misconception "Common misconception"
+    “The most capable model is best for every step.”
+
+    Suppose two models classify mail equally well, but the pricier one makes fewer contract errors. Try calling it only for complaints. Compare errors, latency and cost across all mail.
 
 ### Comparing models on your own data {#57-decision-framework}
 
@@ -275,7 +301,11 @@ Start by addressing the required requirements of the application. For example, i
 
 Suppose on Tuesday, you changed the model’s instructions. On Friday, you received a complaint regarding the response given on Monday. Based on the current text of the instructions, it’s difficult to determine which rule was applied at the time of the request. Keep each revision of the prompt under a separate identifier, and record it in the call log. This way, you can find the previous version of the instructions, compare the revisions, and, if necessary, revert to the working version.
 
-**The template version and the actual request.** One template with the field `{question}` can handle many different questions. To reproduce a specific request, you need to have the filled-in values, the parts of the text that were used, the extracted fragments of the document, and the way in which the messages were assembled. Determine in advance which data is allowed to be stored and how access to it should be restricted. If only the template identifier can be saved, indicate which part of the request has been successfully recovered.
+!!! distinction "Commonly confused terms"
+    - The **template version** identifies the instructions in effect at request time. One version can take thousands of different `{question}` values.
+    - The **actual request** includes substituted values, selected chat history and retrieved passages. To replay it, you also need message assembly order.
+
+Decide in advance what you may store and how to restrict access. If only the template ID survives, state how much of the request you could reconstruct.
 
 ### Prompt registries and CI/CD checks {#58-prompt-registry}
 
@@ -301,6 +331,10 @@ The model name can refer to an updateable alias or a specific version of the mod
 ## 59. Handling failed model calls and choosing a fallback {#59-error-handling}
 
 Imagine that the buyer sees the message “Unable to obtain the order status”. To choose the next action, the application needs to know where the request failed, and whether the service has already completed the operation.
+
+!!! distinction "Commonly confused terms"
+    - A **retry** gives the same service another chance, for example by requesting order status again after a brief outage.
+    - A **fallback** takes another route. If fresh status is unavailable, the app may offer to connect the customer to an operator.
 
 ### When to retry and what to tell the user {#59-retry-patterns}
 
@@ -331,18 +365,32 @@ Suppose a customer asks about pickup and the model gives the wrong deadline. A *
 
 Span `s1` covers the entire request. All three child spans refer to it. The longest, `s3`, takes 310 ms. Those 310 ms are already included in the parent’s 360 ms. To find the cause of the wrong answer, inspect each span.
 
-- **s2. Retrieving the delivery and pickup policies.** The `lookup_policy` tool found `P1@v3` and `P2@v4` in index `i7`. Only `P1@v3`, the passage on courier delivery, made it into the prompt.
-- **s3. Generation.** The application used prompt `pickup-v3` and model revision `m2`. The call used 260 input tokens and 18 output tokens. The first token arrived after 140 ms and generation ended normally.
+- **s2. Delivery and pickup policy retrieval.** The `lookup_policy` tool found `P1@v3` and `P2@v4` in index `i7`.
+- **s3. Generation.** Only `P1@v3` on courier delivery times reached the model. Prompt `pickup-v3` and model revision `m2` used 260 input and 18 output tokens. The first token arrived after 140 ms. Generation ended normally.
 - **s4. Checking the answer.** The JSON matches the schema, but source `P1@v3` covers courier delivery and the customer asked about pickup. The application forwards the answer to an operator to check the pickup deadline.
 
-The model finished within its token budget. Retrieval found the passage from `P2@v4` about how long an order stays at the pickup point, but that passage was dropped while assembling the context. With this trace you can replay document selection on a de-identified example and [check the source](#rag-evidence). HTTP status 200 alone would tell you very little. When a production system retries a call, record an ID for each attempt. Store only the necessary attributes and define who can access the records and how long to keep them. [Traces, metrics and logs in OpenTelemetry](https://opentelemetry.io/docs/concepts/observability-primer/)
+The model finished within budget. Retrieval found `P2@v4` on how long orders stay at the pickup point, but context assembly dropped it. Use the trace to replay selection on a de-identified example and [check the answer against the source](#rag-evidence). HTTP status 200 alone couldn’t show this.
 
 **What to track across requests.** A rise in the 95th percentile of time to first token (p95 TTFT) means latency rose at the boundary of the slowest 5% of requests. A growing share of truncated answers points to a completion problem. A falling share of answers supported by their sources on a labeled sample indicates a drop in quality. These measures have different denominators and causes. Compare them before and after release, separating results by model, prompt and index version.
 
 !!! analogy "Everyday analogy"
     **Tracking a package.** For one package you can see which warehouse received it, where it went and where the address got mixed up. That’s a trace. Across all packages, you can count late deliveries and deliveries to the wrong address. If the truck arrived on time at the wrong address, a faster truck won’t help.
 
-If such a trace is collected by OpenTelemetry, [verify that the fields of the model and the tool match those specified in the GenAI agreement](#otel-reference).
+**Combining spans from different services into one trace.** Suppose one service retrieves documents and another calls the model. How can you tell which calls belong to the same customer request?
+
+**OpenTelemetry (OTel)** is an open set of specifications, libraries and tools for collecting and transmitting data about application behavior. This data, called telemetry, includes [traces, metrics and logs](https://opentelemetry.io/docs/concepts/observability-primer/). OpenTelemetry lets you follow one request through both services.
+
+1. Instrument the app and both services with OpenTelemetry libraries. Propagate trace and current span IDs in HTTP request headers so each service can create a child span in the same trace.
+2. In retrieval code, attach retrieved passage IDs (`P1@v3`, `P2@v4`) to span `s2`. When calling the model, record the IDs actually in the prompt (only `P1@v3`) on span `s3`. Timings alone won’t reveal a missing passage.
+3. Export spans to a trace backend such as Jaeger. Open the trace by `trace_id` and compare both lists. This check needs neither document text nor customer details.
+
+Record attempt IDs for retries. Restrict trace access and set a retention period.
+
+**Why use OpenTelemetry here?** Services written in Python and Go can follow the same conventions, including [field names](#otel-reference) for model and tool calls. Route spans through the OpenTelemetry Collector and you can usually switch compatible backends by changing Collector settings alone, leaving both services untouched.
+
+**Alternatives to OpenTelemetry for tracing.** Teams already using Datadog can use Datadog APM libraries. To trace agent steps in Python, you can decorate retrieval and model functions with LangSmith’s `@traceable`. [Check what the decorator records](#langsmith-data) before using real data.
+
+<span id="langsmith-data"></span>**What LangSmith records.** With tracing enabled, `@traceable` may capture arguments and return values including the customer’s question and retrieved text. If you only need passage IDs, set `LANGSMITH_HIDE_INPUTS=true` and `LANGSMITH_HIDE_OUTPUTS=true` before starting the app. Send approved IDs separately as metadata. Test with a fictitious order. The exported trace should contain both ID lists and omit the question and document text. Check metadata and error messages too.
 
 ### Rolling out an AI assistant and knowing when to roll back {#production-rollout}
 
@@ -359,6 +407,10 @@ A rollback affects future calls. If the agent sent a ticket creation request dur
 ## 60. Connecting tools through the Model Context Protocol (MCP) {#60-mcp}
 
 MCP (Model Context Protocol) defines the exchange of messages between applications and servers. The client reads a **resource**(e.g., a document), inserts parameters into the **prompt template**, or calls **tools** (e.g., searching in a calendar).
+
+!!! use-cases "When this helps"
+    - Connect project documentation search to several MCP-compatible agent clients.
+    - Decide how to give an agent access to a command reference and a test runner.
 
 ### MCP architecture {#60-mcp-architecture}
 
