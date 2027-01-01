@@ -1,6 +1,7 @@
 """Check language navigation across all distributed offline books."""
 
 from html.parser import HTMLParser
+from importlib.util import find_spec
 import json
 from pathlib import Path
 import re
@@ -87,6 +88,20 @@ class BookPage(HTMLParser):
 
 
 class EditionLinks(unittest.TestCase):
+    @unittest.skipUnless(find_spec("markdown"), "Building the book requires Markdown")
+    def test_windows_build_uses_url_separators_in_edition_switch(self):
+        import ntpath
+        from unittest.mock import patch
+
+        import build
+
+        languages = {"en": {"language_name": "English"}, "ru": {"language_name": "Русский"}}
+        with patch.object(build, "os", path=ntpath):
+            links = build.edition_switch(build.BOOK / "en", None, languages)
+            nested = build.edition_switch(build.BOOK / "en", DIST / "my books" / "en" / "book.html", languages)
+        self.assertIn('href="../ru/book.html"', links)
+        self.assertIn('href="../../ru/book.html"', nested)
+
     def test_skill_catalog_and_localized_textbook_links(self):
         root = DIST.parent / "skills"
         catalog = root / "README.md"
