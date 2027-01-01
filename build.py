@@ -162,7 +162,8 @@ def edition_switch(edition, output, languages):
             )
             continue
         target = DIST / code / "book.html"
-        href = quote(os.path.relpath(target, current_output.parent))
+        relative = os.path.relpath(target, current_output.parent)
+        href = quote(relative.replace(os.path.sep, "/"))
         # A topic can be available in several editions before every translation is ready.
         local = BOOK / code / "quiz-sections.json"
         topics = " ".join(json.loads(local.read_text(encoding="utf-8"))) if local.is_file() else ""
